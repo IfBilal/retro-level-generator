@@ -47,7 +47,7 @@ ALL_OF = re.compile(rf"{_LEAD0}(?:all(?:\s+of)?(?:\s+the)?|every)\s+(?:(?P<ent>{
 ALL_THE = re.compile(rf"{_LEAD0}the\s+{_NOTNUM}(?P<ent>{_NOUN})\s+{_COP}{_REL}")           # "the enemies should come after the last pipe" = all of them
 REST_OF = re.compile(rf"{_LEAD0}(?:the\s+)?(?:rest|remaining(?:\s+ones)?|others?)(?:\s+of\s+the\s+(?P<ent>{_NOUN}))?\s+{_COP}{_REL}")
 BEFORE_AFTER = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
-BETWEEN = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}between\s+(?:the\s+)?(?:(?P<fs>(?P<o1>{_ORDW}) and (?:the )?(?P<o2>{_ORDW}))\s+|(?:two|2)\s+)?(?P<ref>{_NOUN})")
+BETWEEN = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}between\s+(?:the\s+)?(?:(?P<fs>(?P<o1>{_ORDW}) and (?:the )?(?P<o2>{_ORDW}))\s+|(?P<ft>(?:first|last)\s+(?:two|2))\s+|(?:two|2)\s+)?(?P<ref>{_NOUN})")
 _PATTERNS = (("ord", ORDINAL), ("each", EACH), ("all", ALL_OF), ("allthe", ALL_THE), ("rest", REST_OF), ("num", BEFORE_AFTER), ("btw", BETWEEN))
 # words for before / after that people use; only when a reference follows ("in front of THE first pipe"), so ordinary sentences are untouched
 _BEFORE_SYN = re.compile(r"\b(?:in front of|ahead of|to the left of|on the left of|left of|prior to)\s+(?=(?:the|all|each|every)\b)")
@@ -206,6 +206,10 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
                 if n_ref < o2:
                     return _fail(text, f"There is no {g['o2']} {ref_topic} when only {n_ref} are asked for.")
                 slot = o1
+            elif g.get("ft"):                                              # 'between the first two / the last two pipes'
+                if n_ref < 2:
+                    return _fail(text, f"'Between the {g['ft']}' needs at least two {ref_surface}.")
+                slot = 1 if g["ft"].startswith("first") else n_ref - 1
             else:                                                          # 'between them / the pipes': exactly two reference objects
                 if n_ref != 2:
                     return _fail(text, f"'Between' needs exactly two {ref_surface}: say '2 {ref_surface}' (for 3 or more, say between which two, for example 'between the first and second').")

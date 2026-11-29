@@ -1,0 +1,59 @@
+# Root-cause analysis: where do wrong levels come from?
+
+Machine: RTX 4050 Laptop (6 GB), torch 2.14.1+cu126, frozen model `step_0018000` (EMA, fp16 bundle), fast mode (25 DDIM steps), CFG w = 7.5 unless stated.
+Everything below was measured on this machine; commands and raw rows are in `reports/exact_count_eval/`. Counting uses a judge written for this audit
+(`scripts/eval_exact_counts.py`, `scripts/eval_positions.py`), not the repo's detector, and judges **what the player sees** (the repaired display grid) as well as the raw grid.
+
+## 0. Short answer
+
+| Stage of the pipeline | Is it a source of wrong levels? | Evidence |
+|---|---|---|
+| **Sentence -> meaning** (rule-based parser) | **Yes, and the largest source of *silent* errors.** Eight kinds of silent misreading, all fixed and fuzz-tested | section 1 |
+| **Caption vocabulary** (what the model was trained to be told) | A limit, not an error: 3 and 4 share "a few", 5 to 9 share "several" | E1 |
+| **Training data labels** | **No.** The caption is literally true in 100 % of the checked windows for one / two, 3-4 for "a few" | E1 |
+| **Text encoder** (MiniLM + adapter) | **No.** A linear probe recovers the count bucket from the frozen states with 99 to 100 % accuracy on unseen captions | E4 |
+| **U-Net (the model itself)** | **Yes: it cannot count.** One window, "two enemies": exactly 2 in 18 to 35 % of draws; "a few enemies" averages 7.3 where the data averages 3.4 | E1, E2 |
+| **Guidance scale w = 7.5** | **Yes: it amplifies the bias.** "a few enemies": mean 3.55 at w = 1 (data 3.44), 7.0 at w = 7.5; "three pipes" exact 47 % at w = 1, 5 % at w = 7.5 | E2 |
+| **Model structure defects** | **Yes.** Pipe fragments in 25 % of raw windows (4 % in real data), tall double-lip pipes 6.7 % (0 % real) | E3 |
+| **Planner + search** (plan counts per window, draw 32 candidates, keep the first exact one) | This is what makes counts right; its limits are budgets and time | sections 3, 4 |
+| **Verifier** | **Yes, three defects found and fixed** (fragments counted as pipes, enemy standing over a pipe counted as "after", raw vs displayed disagreement) | section 2 |
+| **UI** | **Yes, four wording defects found and fixed** | section 5 |
+
+So: **the model alone is not accurate about numbers and cannot be made to be by prompting.** The product gets exact numbers because a deterministic layer plans the counts
+per window, draws many candidates, checks the generated tiles and redraws; that layer, the parser in front of it and the verifier behind it are where the remaining
+errors were, and they are now measured and mostly closed.
+
+## 1. Sentence -> meaning (found by reading 70 realistic sentences, then by generative fuzzing)
+
+Silent misreadings (the sentence was accepted but a different level was built), each now fixed with a regression test:
+
+| Sentence | What was built | Cause |
+|---|---|---|
+| "4 pipes and 3 enemies, *enemies* on the far left" | 2 enemies | a bare plural repeat reset the explicit count to the default |
+| "5 pipes and 4 enemies but *the enemies* should come after all the pipes" | 2 enemies, position ignored | same, plus "after all the pipes" unknown |
+| "make 4 enemies and 3 pipes, all the enemies after the last pipe" | 2 enemies | "all the enemies" read as a bare plural |
+| "3 pipes and 3 enemies, the last enemy after the last pipe" | 4 enemies | "the last enemy" counted as an extra enemy |
+| "2 enemies in front of the first pipe and 2 behind the last pipe" | 6 pipes, 2 enemies | synonyms unknown, "first pipe" counted as a pipe |
+| "the first enemy before the first pipe and the second enemy after the last pipe" | positions ignored | ordinals unsupported |
+| "between 2 and 4 pipes" | 4 pipes | range read as a position phrase |
+| "five pipes and five enemies, one enemy after each pipe" | **an enemy lost** | more than 8 ordered parts were silently merged |
+
+Result: 18 sentence styles x 10 seeds on the real model: 180/180 correct (judged on the displayed level); two generative fuzz tests (2,770 position sentences, 1,500 plain
+sentences) find 0 misreadings, and injected bugs are caught (tests/test_positional_fuzz.py, tests/test_normalizer_fuzz.py).
+
+## 2. Verifier (found while judging the real model)
+
+1. Pipe fragments (a lone `>`, or a body fused into a block cluster) were counted as pipes: right levels were "unmet" after 15 to 17 s of futile resampling.
+2. The region border can cut through a pipe: an enemy standing on the last pipe's right half was counted as "after the last pipe" (the app said "met").
+3. Raw and displayed grids can differ (the sanitizer deletes broken pieces): the audit judge now reports both.
+
+## 3. Model (E1 to E4)
+
+See `rca/RCA_TABLES.md` and `rca/E4_*.json`.
+
+## 4. UI (found by driving the app in Chrome)
+
+False banner "NOT everything you wrote was applied: several became a few" for exact numbers of 5 or more; misleading preview text promising an "unconditioned level" that is never
+built; a stray "unknown words" fragment; the default width 48 refused sentences that need more room (now widened automatically and the page says so).
+
+(final measurements: see the end of this file)

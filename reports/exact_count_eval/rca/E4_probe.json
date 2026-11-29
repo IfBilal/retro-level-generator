@@ -1,0 +1,42 @@
+{
+ "pipe count bucket (mean-pooled)": {
+  "probe_accuracy_unseen_captions": 0.998,
+  "majority_baseline": 0.657,
+  "n_test": 534
+ },
+ "pipe count bucket (max-pooled)": {
+  "probe_accuracy_unseen_captions": 0.996,
+  "majority_baseline": 0.657,
+  "n_test": 534
+ },
+ "enemy count bucket (mean-pooled)": {
+  "probe_accuracy_unseen_captions": 1.0,
+  "majority_baseline": 0.307,
+  "n_test": 534
+ },
+ "enemy count bucket (max-pooled)": {
+  "probe_accuracy_unseen_captions": 1.0,
+  "majority_baseline": 0.307,
+  "n_test": 534
+ },
+ "coin count bucket (mean-pooled)": {
+  "probe_accuracy_unseen_captions": 0.993,
+  "majority_baseline": 0.723,
+  "n_test": 534
+ },
+ "coin count bucket (max-pooled)": {
+  "probe_accuracy_unseen_captions": 0.994,
+  "majority_baseline": 0.723,
+  "n_test": 534
+ },
+ "platform count bucket (mean-pooled)": {
+  "probe_accuracy_unseen_captions": 0.994,
+  "majority_baseline": 0.378,
+  "n_test": 534
+ },
+ "platform count bucket (max-pooled)": {
+  "probe_accuracy_unseen_captions": 0.991,
+  "majority_baseline": 0.378,
+  "n_test": 534
+ }
+}

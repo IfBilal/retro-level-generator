@@ -360,3 +360,11 @@ def test_a_window_with_a_broken_fragment_is_a_worse_candidate_than_a_clean_one()
     dirty_new = clean.copy()
     dirty_new[11, 13] = T.PIPE_TR                                         # a fragment in the NEW half of window 1
     assert A.window_miss(dirty_new, 1, sc, plan, set()) == 1
+
+
+def test_between_the_first_two_and_the_last_two_pipes():
+    assert wants("5 pipes and 2 enemies, 2 enemies between the last two pipes") == [{"pipe": [4, 4]}, {"enemy": [2, 2]}, {"pipe": [1, 1]}]
+    assert wants("4 pipes and 3 enemies, 3 enemies between the first two pipes") == [{"pipe": [1, 1]}, {"enemy": [3, 3]}, {"pipe": [3, 3]}]
+    assert wants("2 pipes and 1 enemy, 1 enemy between the last two pipes") == [{"pipe": [1, 1]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}]
+    with pytest.raises(ValueError):
+        A.check_feasible(normalize("1 pipe and 2 enemies, 2 enemies between the last two pipes"), 80)       # one pipe has no neighbour

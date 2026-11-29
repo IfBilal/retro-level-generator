@@ -1,0 +1,18 @@
+{
+ "frozen MiniLM": {
+  "count words (pipe): 1v2": 0.9449,
+  "1v few": 0.908,
+  "2v few": 0.9349,
+  "few v several": 0.9771,
+  "different object, same count: pipe v enemy (one)": 0.5992,
+  "pipe v coin (one)": 0.5638
+ },
+ "adapter output (U-Net input)": {
+  "count words (pipe): 1v2": 0.9896,
+  "1v few": 0.9581,
+  "2v few": 0.9713,
+  "few v several": 0.989,
+  "different object, same count: pipe v enemy (one)": 0.9748,
+  "pipe v coin (one)": 0.9579
+ }
+}
