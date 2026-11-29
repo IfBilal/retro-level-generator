@@ -82,3 +82,13 @@ def test_time_guard_applies_on_the_cloud_profile_and_on_any_machine_without_a_gp
     with pytest.raises(RuntimeError, match="stop here"):
         svc.run("one pipe", seed=1, w=7.5, width=48, fast=True, time_budget_s=explicit)
     assert seen["tb"] == expected
+
+
+def test_clamped_caption_is_not_reported_when_the_exact_number_is_enforced():
+    """Browser audit: '5 pipes' showed 'NOT everything you wrote was applied: several became a few' although 5 pipes were planned and delivered."""
+    from text2mario.app.service import unfollowed_notes
+    from text2mario.text.normalizer import normalize
+    assert unfollowed_notes(normalize("5 pipes and 4 enemies")) == []
+    assert unfollowed_notes(normalize("ten coins")) == []
+    vague = unfollowed_notes(normalize("lots of enemies"))                                   # a vague amount really is approximated
+    assert any("enemy" in v for v in vague)

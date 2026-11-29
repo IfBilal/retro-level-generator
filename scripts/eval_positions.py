@@ -87,6 +87,14 @@ CASES = {
     "o_first_before_second_after": dict(text="5 pipes and 4 enemies, the first enemy before the first pipe and the second enemy after the last pipe", pipes=5, enemies=4, before=1, after=3, exhaustive=True),
     # --- between
     "b_one_between_rest_after": dict(text="4 pipes and 3 enemies, the first enemy between the first and second pipe and the other 2 enemies after the last pipe", pipes=4, enemies=3, between=[(1, 1)], after=2, exhaustive=True),
+    # --- sentence styles added after reading realistic phrasings
+    "e_one_before_each": dict(text="4 pipes and 4 enemies, 1 enemy before each pipe", pipes=4, enemies=4, before=1, between=[(1, 1), (2, 1), (3, 1)], after=0, exhaustive=True),
+    "e_one_after_each": dict(text="3 pipes and 3 enemies, 1 enemy after each pipe", pipes=3, enemies=3, before=0, between=[(1, 1), (2, 1)], after=1, exhaustive=True),
+    "e_between_each_pair": dict(text="4 pipes and 3 enemies, 1 enemy between each pair of pipes", pipes=4, enemies=3, before=0, between=[(1, 1), (2, 1), (3, 1)], after=0, exhaustive=True),
+    "s_in_front_behind": dict(text="5 pipes and 4 enemies, 2 enemies in front of the first pipe and 2 behind the last pipe", pipes=5, enemies=4, before=2, after=2, exhaustive=True),
+    "s_after_all_the_pipes": dict(text="5 pipes and 4 enemies but the enemies should come after all the pipes", pipes=5, enemies=4, before=0, after=4, exhaustive=True),
+    "s_noun_omitted": dict(text="3 pipes, 2 enemies before the first and 1 after the last", pipes=3, enemies=3, before=2, after=1, exhaustive=True),
+    "s_last_enemy_before": dict(text="3 pipes and 3 enemies, the last enemy before the first pipe", pipes=3, enemies=3, before=3, after=0, exhaustive=True),
     "b_two_pipes_three_between": dict(text="two pipes, 3 enemies between them", pipes=2, enemies=3, between=[(1, 3)], before=0, after=0, exhaustive=True),
 }
 

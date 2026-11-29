@@ -66,4 +66,4 @@ adherence:
     irregular block cluster: 2
     loose block: 6
   count_as:              # which detector topics count towards a requested topic
-    pipe: [pipe, upside down pipe, broken pipe]
+    pipe: [pipe, upside down pipe]   # a broken fragment is NOT a pipe: the sanitizer removes it from what the player sees, so counting it made right levels 'unmet' (GPU audit: 15-17 s of futile resampling)

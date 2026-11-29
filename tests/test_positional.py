@@ -234,7 +234,7 @@ def test_an_enemy_standing_over_the_last_pipe_is_not_after_it():
             g[11, c], g[11, c + 1] = T.PIPE_TL, T.PIPE_TR
             g[12:15, c], g[12:15, c + 1] = T.PIPE_BL, T.PIPE_BR
         for c in enemy_cols:
-            g[14, c] = T.ENEMY_ID
+            g[10 if c in (63, 64) else 14, c] = T.ENEMY_ID                      # an enemy over a pipe stands ON its lip (row 10 above the lip at row 11)
         return g
     ok = A.evaluate(level([3, 8, 70, 74]), n, scene_of, 80)
     assert ok["status"] == "met", ok["unmet"]
@@ -306,3 +306,21 @@ def test_ranges_and_comparisons_are_refused_not_guessed(t):
 def test_filler_word_exactly_is_not_reported_as_unknown():
     n = normalize("I want exactly 4 pipes")
     assert not any(w.startswith("UNKNOWN_WORDS") for w in n.warnings) and n.scenes[0].want == {"pipe": [4, 4]}
+
+
+def test_a_broken_pipe_fragment_is_not_counted_as_a_pipe():
+    """GPU audit: 5 complete pipes + a lone '>' tile were judged as 6 pipes (unmet after the whole attempt budget) although the player sees exactly 5."""
+    import numpy as np
+
+    from text2mario.data import tiles as T
+    n = normalize("5 pipes and 4 enemies")
+    g = np.zeros((16, 80), np.uint8)
+    g[15] = T.GROUND
+    for c in (10, 24, 43, 60, 74):
+        g[11, c], g[11, c + 1] = T.PIPE_TL, T.PIPE_TR
+        g[12:15, c], g[12:15, c + 1] = T.PIPE_BL, T.PIPE_BR
+    g[11, 30] = T.PIPE_TR                                              # a stray right half: a broken fragment
+    for c in (15, 33, 50, 66):
+        g[14, c] = T.ENEMY_ID
+    r = A.evaluate(g, n, [0] * 9, 80)
+    assert r["status"] == "met", r["unmet"]

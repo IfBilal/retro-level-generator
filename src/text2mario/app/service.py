@@ -104,8 +104,12 @@ NOT_FOLLOWED = ("POSITION_NOT_PLANNED", "POSITION_MIDDLE", "UNKNOWN_WORDS", "POS
 def unfollowed_notes(norm: Normalized) -> list[str]:
     """Plain sentences for the parts of the sentence that were ignored or only approximated (empty = everything was followed)."""
     codes = list(norm.warnings) + [w for sc in norm.scenes for w in sc.warnings]
+    exact = {t for sc in norm.scenes for t, (lo, hi) in sc.want.items() if lo == hi}          # amounts asked for as an exact number
     seen, out = set(), []
     for c in codes:
+        if c.startswith("CLAMPED:") and c.split(":")[1] in exact:
+            continue            # 'several -> a few' only changes the CAPTION sent to the model; an exact number is planned and verified on the level (browser audit: 5 pipes
+                                # were delivered exactly while the banner said part of the sentence was not applied)
         if c.startswith(NOT_FOLLOWED) and c not in seen:
             seen.add(c)
             out.append(explain_warning(c))
