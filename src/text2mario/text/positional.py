@@ -10,8 +10,15 @@ Explain-me:
   In/Out: rewrite(text) -> None (nothing positional) | Rewrite(text=new sentence, warnings=[...]) | Rewrite(text=original, warnings=["CONTRADICTION_POSITION:..."]).
   Previous: text/normalizer.py (_split_scenes calls it).  Next: the normal scene pipeline, then generate/adherence.py (region check).
   Try: configs/generate/app.yaml -> adherence.capacity_per_16_cols decides how many windows each part gets.
-  Limits (said to the user, never hidden): one reference object kind per sentence; 'between' needs exactly two reference objects; 'the rest'
-  of a total that is neither before nor after goes somewhere among the reference objects (warning POSITION_MIDDLE).
+  Slot model: with n reference objects (pipes) there are n+1 SLOTS: before pipe 1, between pipe i and i+1, after the last pipe.  Every clause fills
+  a slot with a count; the slots become the ordered scenes (consecutive pipes are merged into one scene).  Clause forms understood:
+    numbers      "3 enemies before the first pipe", "2 after the last pipe", "4 enemies between the first and second pipe", "3 between them"
+    all / rest   "all the enemies after the last pipe", "the rest after the last pipe", "the other 2 enemies after the last pipe"
+    ordinals     "the first enemy before the first pipe and the second enemy after the last pipe": enemies are numbered LEFT TO RIGHT, so
+                 "enemy 2 after the last pipe" puts enemies 2..total after it (total - 2 + 1 of them); "the first enemy before the first pipe" puts
+                 one enemy before it; "the first enemy between the first and second pipe" puts one there (and none before pipe 1).
+  Limits (said to the user, never hidden): one reference object kind per sentence; 'between them' needs exactly two reference objects; what is not placed by
+  any clause goes somewhere among the reference objects (warning POSITION_MIDDLE).
 """
 from __future__ import annotations
 
@@ -20,12 +27,22 @@ from dataclasses import dataclass, field
 
 from text2mario.text import normalizer as N
 
-_WORD = r"(?!(?:and|then|with|or|but|plus|so|before|after|between|the|to)\b)[a-z]+"
+_ORDW = "first|second|third|fourth|fifth|sixth"
+_ORD = {w: i + 1 for i, w in enumerate(_ORDW.split("|"))}
+_COP = r"(?:is\s+|are\s+|goes\s+|go\s+|should\s+be\s+|should\s+go\s+|stands?\s+|comes?\s+)?"
+_WORD = r"(?!(?:and|then|with|or|but|plus|so|before|after|between|the|to|is|are|goes|go|should|be|stands?|comes?)\b)[a-z]+"
 _NOUN = rf"{_WORD}(?: {_WORD})?"
 _NUM = r"(?:\d+|" + "|".join(sorted((w for w in N.NUMBERS if N.NUMBERS[w] <= 20), key=len, reverse=True)) + r"|an?)"
 _LEAD = r"(?:(?:and|,)\s+)?(?:the\s+(?:first|last|other|remaining|rest)\s+)?"
-BEFORE_AFTER = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?(?P<rel>before|after)\s+the\s+(?P<which>first|last)(?:\s+(?P<ref>{_NOUN}))?")
-BETWEEN = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?between\s+(?:the\s+)?(?:(?P<fs>first and (?:the )?second)\s+|(?:two|2)\s+)?(?P<ref>{_NOUN})")
+_LEAD0 = r"(?:(?:and|,)\s+)?"
+_REL = rf"(?P<rel>before|after)\s+the\s+(?P<which>first|last)(?:\s+(?P<ref>{_NOUN}))?"
+# priority order: the first pattern that claims a stretch of text wins
+ORDINAL = re.compile(rf"{_LEAD0}(?:the\s+)?(?P<ord>{_ORDW})\s+(?P<ent>{_NOUN})\s+{_COP}(?:{_REL}|between\s+the\s+(?P<o1>{_ORDW})\s+and\s+(?:the\s+)?(?P<o2>{_ORDW})\s+(?P<ref2>{_NOUN}))")
+ALL_OF = re.compile(rf"{_LEAD0}(?:all(?:\s+of)?(?:\s+the)?|every)\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
+REST_OF = re.compile(rf"{_LEAD0}(?:the\s+)?(?:rest|remaining(?:\s+ones)?|others?)(?:\s+of\s+the\s+(?P<ent>{_NOUN}))?\s+{_COP}{_REL}")
+BEFORE_AFTER = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
+BETWEEN = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}between\s+(?:the\s+)?(?:(?P<fs>(?P<o1>{_ORDW}) and (?:the )?(?P<o2>{_ORDW}))\s+|(?:two|2)\s+)?(?P<ref>{_NOUN})")
+_PATTERNS = (("ord", ORDINAL), ("all", ALL_OF), ("rest", REST_OF), ("num", BEFORE_AFTER), ("btw", BETWEEN))
 
 
 @dataclass
@@ -75,18 +92,27 @@ def rewrite(text: str) -> Rewrite | None:
     """See the module docstring.  `text` is already lower-cased and whitespace-normalised."""
     if not re.search(r"\b(before|after|between)\b", text):
         return None
-    btw = BETWEEN.search(text)
-    clauses = list(BEFORE_AFTER.finditer(text))
-    if btw and clauses:
-        return _fail(text, "Use either 'before the first / after the last' or 'between', not both in one sentence.")
-    if btw:
-        return _between(text, btw)
+    clauses = _clauses(text)
     if not clauses:
         return None
-    return _before_after(text, clauses)
+    return _build(text, clauses)
 
 
 _LEFTOVER = re.compile(r"\b(?:before|after|between|beyond|past|rest|remaining|others?|first|second|third|last|\d+(?:st|nd|rd|th)|start|end|beginning)\b")
+
+
+def _clauses(text: str) -> list[dict]:
+    """Every positional clause in the sentence as a dict {kind, m, span}; overlapping matches are resolved by pattern priority."""
+    taken: list[tuple[int, int]] = []
+    out = []
+    for kind, rx in _PATTERNS:
+        for m in rx.finditer(text):
+            a, b = m.span()
+            if any(a < y and x < b for x, y in taken):
+                continue
+            taken.append((a, b))
+            out.append({"kind": kind, "m": m, "span": (a, b)})
+    return sorted(out, key=lambda c: c["span"][0])
 
 
 def _rest_scene(text: str, spans: list[tuple[int, int]]):
@@ -100,56 +126,148 @@ def _rest_scene(text: str, spans: list[tuple[int, int]]):
     return N._scene(re.sub(r"\s+", " ", rest)), rest
 
 
-def _before_after(text: str, clauses: list) -> Rewrite | None:
-    ents: dict[str, dict] = {}                       # entity topic -> {"surface", "before", "after"}
-    ref_topic = ref_surface = None
+def _build(text: str, clauses: list[dict]) -> Rewrite | None:
+    # ---- 1. which object is the reference (the pipe) and how many are there
+    refs = {_topic(c["m"].groupdict().get("ref") or c["m"].groupdict().get("ref2")) for c in clauses} - {None}
+    rest, rest_text = _rest_scene(text, [c["span"] for c in clauses])
+    if _LEFTOVER.search(rest_text):                  # a position phrase we did not understand is left over: never rewrite around it (it would vanish)
+        return None
+    want = rest.want if rest else {}
+    if len(refs) > 1:
+        return _fail(text, "Only one kind of reference object (for example the pipe) is supported in one sentence.")
+    ref_topic = next(iter(refs), None)
+    ref_surface = next((c["m"].groupdict().get("ref") or c["m"].groupdict().get("ref2") for c in clauses
+                        if _topic(c["m"].groupdict().get("ref") or c["m"].groupdict().get("ref2"))), None)
+    if ref_topic is None:                            # 'between them': the one other object kind asked for exactly twice
+        ent_topics = {_topic(c["m"].groupdict().get("ent")) for c in clauses} - {None}
+        twos = [t for t, (lo, hi) in want.items() if t not in ent_topics and lo == hi == 2]
+        ref_topic = twos[0] if len(twos) == 1 else None
+    if ref_topic is None:
+        return None if any(c["kind"] == "btw" for c in clauses) else _fail(
+            text, "After 'the last' / 'the first' say what it is (for example 'after the last pipe').")
+    ref_surface = _surface(text, ref_topic) or (ref_surface if _topic(ref_surface) == ref_topic else None) or ref_topic
+    n_ref = _exact(want, ref_topic)
+    if n_ref is None:
+        return _fail(text, f"Say exactly how many {ref_topic}s you want, in the same sentence (for example '3 {ref_topic}s'), so I can place things before the first and after the last.")
+
+    # ---- 2. every clause fills a slot of an entity: 0 = before pipe 1, i = between pipe i and i+1, n = after the last pipe
+    ents: dict[str, dict] = {}
     last_ent = None
-    for m in clauses:
-        if (m["rel"], m["which"]) not in (("before", "first"), ("after", "last")):
-            return None                              # 'before the last pipe' etc.: not supported, the old 'NOT controlled' notice applies
-        ent_s = m["ent"] or last_ent or _noun_before(text[:m.start()], _topic(m["ref"]))
+    for c in clauses:
+        g, kind = c["m"].groupdict(), c["kind"]
+        ent_s = g.get("ent") or last_ent or _noun_before(text[:c["span"][0]], ref_topic)
         if ent_s is None:
             return _fail(text, "I could not tell what to put before / after the pipe: say for example '3 enemies before the first pipe'.")
         last_ent = ent_s
         et = _topic(ent_s)
-        rt = _topic(m["ref"]) if m["ref"] else ref_topic or next((_topic(x["ref"]) for x in clauses if x["ref"]), None)
-        if et is None or rt is None:
-            return None if m["ref"] else _fail(text, "After 'the last' / 'the first' say what it is (for example 'after the last pipe').")
-        if ref_topic not in (None, rt):
-            return _fail(text, "Only one kind of reference object (for example the pipe) is supported in one sentence.")
-        if et == rt:
+        if et is None:
+            return None
+        if et == ref_topic:
             return _fail(text, f"'{ent_s}' cannot be placed before or after itself.")
-        ref_topic, ref_surface = rt, m["ref"] or ref_surface or _surface(text, rt) or rt
-        e = ents.setdefault(et, {"surface": ent_s, "before": 0, "after": 0})
-        e[m["rel"]] += _num(m["q"])
-    rest, rest_text = _rest_scene(text, [m.span() for m in clauses])
-    if _LEFTOVER.search(rest_text):                  # a position phrase we did not understand is left over: never rewrite around it (it would vanish)
-        return None
-    want = rest.want if rest else {}
-    n_ref = _exact(want, ref_topic)
-    if n_ref is None:
-        return _fail(text, f"Say exactly how many {ref_topic}s you want, in the same sentence (for example '3 {ref_topic}s'), so I can place things before the first and after the last.")
-    first_items, last_items, mid_items, warns = [], [], [], ["POSITION_PLANNED"]
+        e = ents.setdefault(et, {"surface": ent_s, "slots": {}, "ord_before": 0, "ord_after": None, "rest": [], "first_between": None})
+        if kind == "btw" or (kind == "ord" and g.get("o1")):
+            if g.get("fs") or g.get("o1"):
+                o1, o2 = _ORD[g["o1"]], _ORD[g["o2"]]
+                if o2 != o1 + 1:
+                    return _fail(text, "Between needs two neighbouring pipes, for example 'between the first and second pipe'.")
+                if n_ref < o2:
+                    return _fail(text, f"There is no {g['o2']} {ref_topic} when only {n_ref} are asked for.")
+                slot = o1
+            else:                                                          # 'between them / the pipes': exactly two reference objects
+                if n_ref != 2:
+                    return _fail(text, f"'Between' needs exactly two {ref_surface}: say '2 {ref_surface}' (for 3 or more, say between which two, for example 'between the first and second').")
+                slot = 1
+            if kind == "ord":
+                if _ORD[g["ord"]] != 1:
+                    return _fail(text, "For 'between' I understand 'the first enemy between the first and second pipe' (the leftmost enemy); say a number for the others.")
+                e["first_between"] = slot
+                e["slots"][slot] = e["slots"].get(slot, 0) + 1
+            else:
+                e["slots"][slot] = e["slots"].get(slot, 0) + _num(g["q"])
+            continue
+        if (g["rel"], g["which"]) not in (("before", "first"), ("after", "last")):
+            return None                              # 'before the last pipe' etc.: not supported, the old 'NOT controlled' notice applies
+        slot = 0 if g["rel"] == "before" else n_ref
+        if kind == "num":
+            e["slots"][slot] = e["slots"].get(slot, 0) + _num(g["q"])
+        elif kind == "all":
+            e.setdefault("all", []).append(slot)
+        elif kind == "rest":
+            e["rest"].append(slot)
+        else:                                        # ordinal: enemies are numbered left to right
+            k = _ORD[g["ord"]]
+            if slot == 0:
+                e["ord_before"] = max(e["ord_before"], k)
+            else:
+                e["ord_after"] = k if e["ord_after"] is None else min(e["ord_after"], k)
+
+    # ---- 3. resolve the counts of each entity (needs the exact total whenever a clause is relative: all / rest / ordinal-after)
+    first_items = {}                                 # slot -> list of "N surface"
+    mid_items, warns = [], ["POSITION_PLANNED", f"POSITION_REF:{ref_topic}"]     # the marker tells the verifier which object the others are placed against
     for et, e in ents.items():
         total = _exact(want, et)
-        used = e["before"] + e["after"]
         if total is None and et in want:
             return _fail(text, f"Use an exact number for the {e['surface']} (not a vague word) when you say where they go.")
+        slots = dict(e["slots"])
+        needs_total = bool(e.get("all") or e["rest"] or e["ord_after"] is not None)
+        if needs_total and total is None:
+            return _fail(text, f"Say how many {e['surface']} there are in total (for example '4 {e['surface']}'), so I can tell which ones are 'all', 'the rest' or 'the second'.")
+        for slot in e.get("all", []):
+            slots[slot] = slots.get(slot, 0) + total
+        if e["ord_before"]:
+            slots[0] = max(slots.get(0, 0), e["ord_before"])
+        if e["ord_after"] is not None:
+            if total < e["ord_after"]:
+                return _fail(text, f"The {e['ord_after']}th {e['surface']} cannot be after the last {ref_topic}: only {total} {e['surface']} in total.")
+            slots[n_ref] = total - e["ord_after"] + 1               # enemies are numbered left to right: #j and everything right of it
+        if e["first_between"] is not None and slots.get(0, 0) > 0:
+            return _fail(text, f"The first {e['surface']} is between the {ref_topic}s, so none can be before the first {ref_topic}.")
+        if len(e["rest"]) > 1:
+            return _fail(text, f"'The rest' is used twice for the {e['surface']}: say how many go where.")
+        if e["rest"]:
+            slots[e["rest"][0]] = slots.get(e["rest"][0], 0) + total - sum(slots.values())
+            if slots[e["rest"][0]] < 0:
+                return _fail(text, f"That is more {e['surface']} than the total of {total}.")
+        used = sum(slots.values())
         mid = (total if total is not None else used) - used
         if mid < 0:
-            return _fail(text, f"That is {e['before']} before + {e['after']} after = {used} {e['surface']}, but the total is only {total}.")
-        if e["before"]:
-            first_items.append(_phrase(e["before"], e["surface"]))
-        if e["after"]:
-            last_items.append(_phrase(e["after"], e["surface"]))
+            if e["ord_before"] or e["ord_after"] is not None:
+                return _fail(text, f"The numbered {e['surface']} contradict each other: they are counted from the left, so the ones before the first {ref_topic} "
+                                   f"and the ones after the last {ref_topic} would be {used} but there are only {total}.")
+            return _fail(text, f"That places {used} {e['surface']}, but the total is only {total}.")
+        if mid and any(0 < sl < n_ref and k for sl, k in slots.items()):     # a leftover next to a 'between' has no defined place: ask, never guess
+            return _fail(text, f"{used} {e['surface']} are placed between the {ref_topic}s but {total} in total: say where the other {mid} go, or use the same number.")
+        for slot, k in slots.items():
+            if k:
+                first_items.setdefault(slot, []).append(_phrase(k, e["surface"]))
         if mid:
             mid_items.append(_phrase(mid, e["surface"]))
             warns.append("POSITION_MIDDLE")
     other = [_phrase(int(lo), t) for t, (lo, hi) in want.items() if t not in ents and t != ref_topic and lo == hi]
-    middle = " and ".join([_phrase(n_ref, ref_surface)] + mid_items + other)
-    scenes = [" and ".join(first_items), middle, " and ".join(last_items)]
+
+    # ---- 4. slots -> ordered scenes: [slot 0 items] pipe [slot 1 items] pipe ... [slot n items]; consecutive pipes share a scene
+    segs: list[list] = []                            # ["pipes", count] or ["items", [text, ...]]
+    pend = 0
+    for i in range(n_ref + 1):
+        if i > 0:
+            pend += 1
+        if first_items.get(i):
+            if pend:
+                segs.append(["pipes", pend])
+                pend = 0
+            segs.append(["items", first_items[i]])
+    if pend:
+        segs.append(["pipes", pend])
+    biggest = max((s for s in segs if s[0] == "pipes"), key=lambda s: s[1], default=None)
     forbid = "".join(f" and no {t}" for t in (rest.forbid if rest else []))
-    return Rewrite(" then ".join(s + forbid for s in scenes if s), warns)
+    scenes = []
+    for s in segs:
+        if s[0] == "pipes":
+            extra = (mid_items + other) if s is biggest else []
+            scenes.append(" and ".join([_phrase(s[1], ref_surface)] + extra))
+        else:
+            scenes.append(" and ".join(s[1]))
+    return Rewrite(" then ".join(x + forbid for x in scenes), warns)
 
 
 def _surface(text: str, topic: str) -> str | None:
@@ -157,35 +275,3 @@ def _surface(text: str, topic: str) -> str | None:
     toks = N._tokens(text)
     spans, _ = N._match_nouns(toks)
     return next((" ".join(toks[a:b]) for a, b, t, *_ in spans if t == topic), None)
-
-
-def _between(text: str, m) -> Rewrite | None:
-    rt = _topic(m["ref"])
-    ent_s = m["ent"] or _noun_before(text[:m.start()], rt)
-    et = _topic(ent_s)
-    rest, _ = _rest_scene(text, [m.span()])
-    want = rest.want if rest else {}
-    if rt is None and m["ref"] in ("them", "those"):          # 'between them': the one other object kind asked for twice
-        twos = [t for t, (lo, hi) in want.items() if t != et and lo == hi == 2]
-        rt = twos[0] if len(twos) == 1 else None
-    if et is None or rt is None or et == rt:
-        return None
-    n_ref, n_ent = _exact(want, rt), _num(m["q"])
-    ref_surface = _surface(text, rt) or rt
-    if m["fs"] and n_ref and n_ref >= 2:                         # "between the first and second pipe": enemies sit between pipe 1 and pipe 2 only
-        other = [_phrase(int(lo), t) for t, (lo, hi) in want.items() if t not in (et, rt) and lo == hi]
-        forbid = "".join(f" and no {t}" for t in (rest.forbid if rest else []))
-        total = _exact(want, et)
-        if total is not None and total != n_ent:
-            return _fail(text, f"{n_ent} {ent_s} between the first and second {ref_surface} but {total} in total: say where the other {abs(total - n_ent)} go, or use the same number.")
-        rest_pipes = _phrase(n_ref - 1, ref_surface) + (" and " + " and ".join(other) if other else "")
-        return Rewrite(" then ".join(x + forbid for x in (f"1 {ref_surface}", _phrase(n_ent, ent_s), rest_pipes)), ["POSITION_PLANNED"])
-    if n_ref != 2:
-        return _fail(text, f"'Between' needs exactly two {ref_surface}: say '2 {ref_surface}' (for 3 or more, say between which two, for example 'then').")
-    total = _exact(want, et)
-    if total is not None and total != n_ent:
-        return _fail(text, f"{n_ent} {ent_s} between the {ref_surface} but {total} in total: say where the other {abs(total - n_ent)} go, or use the same number.")
-    other = [_phrase(int(lo), t) for t, (lo, hi) in want.items() if t not in (et, rt) and lo == hi]
-    forbid = "".join(f" and no {t}" for t in (rest.forbid if rest else []))
-    scenes = [f"1 {ref_surface}" + (" and " + " and ".join(other) if other else ""), _phrase(n_ent, ent_s), f"1 {ref_surface}"]
-    return Rewrite(" then ".join(s + forbid for s in scenes), ["POSITION_PLANNED"])

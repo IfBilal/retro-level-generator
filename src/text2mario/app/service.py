@@ -122,6 +122,8 @@ def explain_warning(code: str) -> str:
     if code.startswith("CONTRADICTION_ORDINAL:"):
         _, t, n_ref, n_have = code.split(":")
         return f"You refer to {t} number {n_ref} but ask for only {n_have}."
+    if code.startswith("POSITION_REF:"):
+        return ""                                            # internal marker for the verifier, nothing to tell the user
     if code.startswith("CONTRADICTION:"):
         return f"The sentence asks for and rules out the same thing ({code.split(':', 1)[1]})."
     return WARNING_TEXT.get(code, code.replace("_", " ").lower())

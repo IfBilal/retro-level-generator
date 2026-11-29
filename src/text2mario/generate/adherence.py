@@ -237,10 +237,14 @@ def evaluate(content: np.ndarray, norm, scene_of: list[int], width: int) -> dict
         return {"status": "not_applicable", "constraints": [], "unmet": []}
     a = anchors(content)
     bounds = region_bounds(scene_of, width)
+    ref = next((w.split(":", 1)[1] for w in norm.warnings if w.startswith("POSITION_REF:")), None)
+    ref_spans = [(x, x + int(_A.get("ref_width", {}).get(ref, 1))) for x in a.get(ref, [])] if ref else []
     rows = []
     for c in cons:
         lo_c, hi_c = bounds[min(c["scene"], len(bounds) - 1)]
         pos = [x for x in a[c["topic"]] if lo_c <= x < hi_c]
+        if ref and c["topic"] != ref and c["hi"] > 0:                  # 'before / after the pipe': an object standing OVER a pipe is neither before nor after it,
+            pos = [x for x in pos if not any(s <= x < e for s, e in ref_spans)]    # so it does not count (a prohibition still sees it: hi == 0 rows keep every object)
         rows.append({**c, "got": len(pos), "met": c["lo"] <= len(pos) <= c["hi"], "anchors": pos, "region": [lo_c, hi_c]})
     unmet = [r for r in rows if not r["met"]]
     return {"status": "met" if not unmet else "unmet", "constraints": rows, "unmet": unmet}

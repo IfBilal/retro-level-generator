@@ -150,3 +150,108 @@ def test_between_the_first_and_second_pipe():
         [{"pipe": [1, 1]}, {"enemy": [3, 3]}, {"pipe": [3, 3]}]
     with pytest.raises(ValueError):
         A.check_feasible(normalize("2 enemies after the last"), 48)               # nothing to be after: a sentence, not a guess
+
+
+# ---------------------------------------------------------------- the sentence styles added after the GPU audit (all / rest / ordinals / between + after)
+def wants(t):
+    return [s.want for s in normalize(t).scenes]
+
+
+def test_all_the_enemies_keeps_the_total_instead_of_replacing_it():
+    """Audit: 'make 4 enemies and 3 pipes, all the enemies after the last pipe' used to become 2 enemies (BARE_PLURAL_DEFAULT)."""
+    for t in ("make 4 enemies and 3 pipes, all the enemies after the last pipe", "4 enemies and 3 pipes, every enemy after the last pipe",
+              "3 pipes and 4 enemies, all of the enemies after the last pipe"):
+        n = normalize(t)
+        assert [s.want for s in n.scenes] == [{"pipe": [3, 3]}, {"enemy": [4, 4]}], t
+        assert "POSITION_PLANNED" in n.warnings and "POSITION_NOT_PLANNED" not in n.warnings
+    assert wants("3 pipes and 3 enemies, all enemies before the first pipe") == [{"enemy": [3, 3]}, {"pipe": [3, 3]}]
+
+
+def test_the_rest_and_the_other_n():
+    assert wants("4 pipes and 5 enemies, 2 enemies before the first pipe, the rest after the last pipe") == [{"enemy": [2, 2]}, {"pipe": [4, 4]}, {"enemy": [3, 3]}]
+    assert wants("4 pipes and 5 enemies, 2 enemies before the first pipe and the other 3 after the last pipe") == [{"enemy": [2, 2]}, {"pipe": [4, 4]}, {"enemy": [3, 3]}]
+    assert wants("5 enemies and 2 pipes, the rest before the first pipe, 1 enemy after the last pipe") == [{"enemy": [4, 4]}, {"pipe": [2, 2]}, {"enemy": [1, 1]}]
+
+
+def test_ordinals_are_read_left_to_right():
+    """'the first enemy before the first pipe, the second enemy after the last pipe': enemy 1 is leftmost, so enemies 2..total are all after the last pipe."""
+    t = "5 pipes and 4 enemies, the first enemy before the first pipe and the second enemy after the last pipe"
+    assert wants(t) == [{"enemy": [1, 1]}, {"pipe": [5, 5]}, {"enemy": [3, 3]}]
+    assert wants("3 pipes and 2 enemies, the first enemy before the first pipe and the second enemy after the last pipe") == \
+        [{"enemy": [1, 1]}, {"pipe": [3, 3]}, {"enemy": [1, 1]}]
+    assert wants("3 pipes and 3 enemies, the first enemy after the last pipe") == [{"pipe": [3, 3]}, {"enemy": [3, 3]}]
+
+
+def test_between_and_after_in_one_sentence():
+    t = "4 pipes and 3 enemies, the first enemy between the first and second pipe and the other 2 enemies after the last pipe"
+    assert wants(t) == [{"pipe": [1, 1]}, {"enemy": [1, 1]}, {"pipe": [3, 3]}, {"enemy": [2, 2]}]
+    assert wants("4 pipes and 3 enemies, 1 enemy between the second and third pipe and 2 after the last pipe") == \
+        [{"pipe": [2, 2]}, {"enemy": [1, 1]}, {"pipe": [2, 2]}, {"enemy": [2, 2]}]
+    assert wants("3 pipes and 4 enemies, 2 enemies before the first pipe and 2 between the first and second pipe") == \
+        [{"enemy": [2, 2]}, {"pipe": [1, 1]}, {"enemy": [2, 2]}, {"pipe": [2, 2]}]
+
+
+@pytest.mark.parametrize("t", [
+    "3 pipes and 4 enemies, the second enemy before the first pipe and the first enemy after the last pipe",   # numbered from the left: contradictory
+    "3 pipes, all the enemies after the last pipe",                                                               # no total for 'all'
+    "3 pipes, the rest after the last pipe",
+    "3 pipes and 4 enemies, the third enemy between the first and second pipe",                                   # ordinal between: only 'the first' is defined
+    "3 pipes and 4 enemies, 2 enemies before the first pipe and 3 after the last pipe",                           # 5 > 4
+    "3 pipes and 6 enemies, 2 between the first and second pipe",                                                 # leftover next to a 'between'
+])
+def test_new_forms_refuse_what_they_cannot_place(t):
+    with pytest.raises(ValueError):
+        A.check_feasible(normalize(t), 80)
+
+
+def test_every_new_form_is_checked_per_region_and_stays_feasible_at_80():
+    for t in ("make 4 enemies and 3 pipes, all the enemies after the last pipe",
+              "5 pipes and 4 enemies, the first enemy before the first pipe and the second enemy after the last pipe",
+              "4 pipes and 3 enemies, the first enemy between the first and second pipe and the other 2 enemies after the last pipe"):
+        n = normalize(t)
+        A.check_feasible(n, 80)
+        f = A.scene_forbids(n)                                                      # objects asked for only in one part are ruled out of the others
+        assert all(("pipe" in f[i]) == (list(sc.want) == ["enemy"]) for i, sc in enumerate(n.scenes)), t
+
+
+def test_an_enemy_standing_over_the_last_pipe_is_not_after_it():
+    """GPU audit: the region border cut through the last pipe (cols 63-64) and an enemy on its right half (col 64) was counted as 'after the last pipe'."""
+    import numpy as np
+
+    from text2mario.data import tiles as T
+    n = normalize("5 pipes and 4 enemies, 2 enemies before the first pipe and 2 after the last pipe")
+    assert "POSITION_REF:pipe" in n.warnings
+    scene_of = [0, 1, 1, 1, 1, 1, 1, 2, 2]                                   # regions: [0,16) [16,64) [64,80)
+    assert A.region_bounds(scene_of, 80) == [(0, 16), (16, 64), (64, 80)]
+
+    def level(enemy_cols):
+        g = np.zeros((16, 80), np.uint8)
+        g[15] = T.GROUND
+        for c in (20, 28, 39, 52, 63):                                         # five pipes; the last one covers columns 63 and 64
+            g[11, c], g[11, c + 1] = T.PIPE_TL, T.PIPE_TR
+            g[12:15, c], g[12:15, c + 1] = T.PIPE_BL, T.PIPE_BR
+        for c in enemy_cols:
+            g[14, c] = T.ENEMY_ID
+        return g
+    ok = A.evaluate(level([3, 8, 70, 74]), n, scene_of, 80)
+    assert ok["status"] == "met", ok["unmet"]
+    bad = A.evaluate(level([3, 8, 64, 74]), n, scene_of, 80)                  # one 'after' enemy stands on the last pipe's right half
+    assert bad["status"] == "unmet" and [(r["topic"], r["got"]) for r in bad["unmet"]] == [("enemy", 1)]
+
+
+def test_a_prohibition_still_sees_an_enemy_standing_on_a_pipe():
+    import numpy as np
+
+    from text2mario.data import tiles as T
+    n = normalize("3 pipes and 5 enemies, 3 before the first pipe and 2 after the last pipe")
+    scene_of = [0, 1, 1, 1, 2]                                               # regions [0,16) [16,40) [40,48)
+    g = np.zeros((16, 48), np.uint8)
+    g[15] = T.GROUND
+    for c in (17, 24, 31):
+        g[11, c], g[11, c + 1] = T.PIPE_TL, T.PIPE_TR
+        g[12:15, c], g[12:15, c + 1] = T.PIPE_BL, T.PIPE_BR
+    for c in (2, 5, 9, 42, 44):
+        g[14, c] = T.ENEMY_ID
+    g[10, 25] = T.ENEMY_ID                                                   # an enemy on top of the middle pipe: forbidden in the pipe part
+    r = A.evaluate(g, n, scene_of, 48)
+    assert r["status"] == "unmet" and any(u["topic"] == "enemy" and u["hi"] == 0 and u["got"] == 1 for u in r["unmet"])
