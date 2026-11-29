@@ -26,7 +26,7 @@ from text2mario.utils import appcfg
 
 _A = appcfg.load()["adherence"]
 WINDOW, STRIDE = int(appcfg.load()["window"]), int(appcfg.load()["stride"])
-COUNTED = [t for t in CONCEPTS if t not in ("floor", "ceiling")] + ["floor gap"]      # 'floor gap' = a hole in the bottom row, counted on the tiles (count_audit.floor_gaps)
+COUNTED = [t for t in CONCEPTS if t not in ("floor", "ceiling")] + ["floor gap", "empty question block"]      # 'floor gap' = a hole in the bottom row, counted on the tiles (count_audit.floor_gaps)
 
 
 def enabled() -> bool:
@@ -186,6 +186,8 @@ def check_feasible(norm, width: int) -> None:
                 if shared and t in COUNTED and n_win[i] > 1 and lo + (1 if lo >= 3 else 0) > n_win[i] * per:        # one object per window at most and NO spare window: one unlucky window and the level cannot be exact
                     raise ValueError(f"{lo} x {t} do not fit in their part of a {width}-column level: that part has {n_win[i]} windows and one object fits per window, "
                                      f"with a spare window kept in case one misses. Ask for fewer or choose a wider level.")
+                if t in COUNTED and n_win[i] == 1 and lo > max(per, 2):                 # one window holds at most 2 objects of a kind that a caption word can name ('three' does not exist)
+                    raise ValueError(f"{lo} x {t} do not fit in their part of a {width}-column level: that part has only 1 window. Ask for fewer or choose a wider level.")
                 cap = int(_A["capacity_per_16_cols"].get(t, 99) * own[i] / WINDOW)
                 if t in COUNTED and lo > cap:
                     raise ValueError(f"{lo} x {t} do not fit in their part of a {width}-column level (about {cap} fit in {own[i]} columns). "

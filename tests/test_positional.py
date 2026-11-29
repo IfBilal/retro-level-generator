@@ -18,7 +18,7 @@ def test_user_example_becomes_enemy_pipe_enemy():
         n = normalize(t)
         assert [s.want for s in n.scenes] == [{"enemy": [3, 3]}, {"pipe": [3, 3]}, {"enemy": [2, 2]}], t
         assert "POSITION_PLANNED" in n.warnings and "POSITION_NOT_PLANNED" not in n.warnings
-        A.check_feasible(n, 48)
+        A.check_feasible(n, 80)                                      # at 48 the first part would get one window for 3 enemies: refused (the app widens)
 
 
 def test_synonyms_survive():
@@ -480,3 +480,18 @@ def test_in_the_gap_between_and_first_and_last_pipe():
         A.check_feasible(normalize("3 pipes, 2 enemies between the first pipe and the last pipe"), 80)
     n = normalize("4 pipes and 2 enemies, 1 enemy in the space between the third and fourth pipe and 1 before the first pipe")
     assert [s.want for s in n.scenes] == [{"enemy": [1, 1]}, {"pipe": [3, 3]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}]
+
+
+def test_question_block_means_the_question_block_not_the_used_one():
+    """GPU stress: levels were 'met' with a used (empty) block where a '?' block was asked, and the independent judge rightly disagreed."""
+    import numpy as np
+
+    from text2mario.data import tiles as T
+    from text2mario.generate.adherence import anchors
+    g = np.zeros((16, 32), np.uint8)
+    g[15] = T.GROUND
+    g[9, 5], g[9, 20] = T.QBLOCK, T.QEMPTY
+    a = anchors(g)
+    assert a["question block"] == [5] and a["empty question block"] == [20]
+    n = normalize("2 pipes and 1 question block")
+    assert "empty question block" in A.add_extras(n)                                        # with 'only what I describe' a used block is an unrequested object

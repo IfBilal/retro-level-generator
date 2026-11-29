@@ -11,7 +11,7 @@ from text2mario.text.normalizer import normalize
 
 ORDS = ["first", "second", "third", "fourth", "fifth", "sixth"]
 DIG = ["1st", "2nd", "3rd", "4th", "5th", "6th"]
-OBJ = {"coin": ("coin", "coins"), "enemy": ("enemy", "enemies"), "cannon": ("cannon", "cannons")}
+OBJ = {"coin": ("coin", "coins"), "enemy": ("enemy", "enemies"), "cannon": ("cannon", "cannons"), "question block": ("question block", "question blocks")}
 
 
 def noun(o, n):

@@ -52,7 +52,7 @@ def slots(g: np.ndarray) -> dict:
     return {"pipes": len(pl), "enemies": len(en), "slots": s, "over": over, "pipe_cols": pl, "enemy_cols": en}
 
 
-TILE_OF = {"enemy": [T.ENEMY_ID], "coin": [T.COIN], "cannon": [T.CANNON_TOP]}
+TILE_OF = {"enemy": [T.ENEMY_ID], "coin": [T.COIN], "cannon": [T.CANNON_TOP], "question block": [T.QBLOCK]}
 
 
 def object_slots(g: np.ndarray, topic: str, pl: list[int]) -> list[int]:
