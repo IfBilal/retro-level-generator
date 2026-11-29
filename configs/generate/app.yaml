@@ -5,7 +5,7 @@ cfg:
   default_w: 7.5      # frozen guidance scale (FROZEN.json)
   min_w: 1.0
   max_w: 10.0
-widths: [16, 48, 80, 112]   # generated content columns offered in the app (drill 9: add 64 -> (64-16)/8+1 = 7 windows)
+widths: [16, 48, 80, 112, 144, 176]   # generated content columns offered in the app (drill 9: add 64 -> (64-16)/8+1 = 7 windows)
 default_width: 48
 cuda_graph: true       # CUDA only: replay a captured graph of the U-Net forward (same maths, skips launch overhead); false = plain forward
 modes:
