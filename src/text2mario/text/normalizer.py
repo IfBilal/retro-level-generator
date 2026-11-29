@@ -367,7 +367,8 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
         ord_n = next((ORDINALS[t] if t in ORDINALS else int(re.sub(r"\D", "", t)) for t in near
                       if t in ORDINALS or re.fullmatch(r"\d+(?:st|nd|rd|th)", t)), None)
         # "the first pipe" / "before the pipe" refer to a pipe; "the first 3 pipes", "2 enemies" and "before a pipe" ask for objects
-        is_ref = q is None and (ord_n is not None or ("the" in near and any(t in REF_PREPS for t in near)))
+        is_ref = q is None and (ord_n is not None or ("the" in near and any(t in REF_PREPS for t in near))
+                                or any(t in ("each", "per", "every") for t in near))      # "1 enemy before EACH pipe" refers to pipes, it adds none
         if not neg and is_ref:
             if ord_n is not None:
                 ordinals[topic] = max(ordinals.get(topic, 0), ord_n)

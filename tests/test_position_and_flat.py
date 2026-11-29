@@ -88,3 +88,18 @@ def test_counts_are_also_judged_on_what_the_player_sees(monkeypatch):
     monkeypatch.setattr(sanitizer, "repair", delete_last_pipe)
     both = adherence.evaluate_both(g, n, [0] * 5, 48)
     assert both["status"] == "unmet" and both["constraints"][0]["got"] == 2
+
+
+def test_each_pipe_is_a_reference_not_an_extra_pipe():
+    """'exactly 3 pipes with 1 enemy before each pipe' used to parse as 4 pipes (then be refused); the count must stay 3."""
+    from text2mario.text.normalizer import normalize
+    for t in ("exactly 3 pipes with 1 enemy before each pipe", "three pipes and one enemy per pipe"):
+        assert normalize(t).scenes[0].want["pipe"] == [3, 3], t
+
+
+def test_partial_understanding_is_reported():
+    """A sentence with an ignored part must produce 'not followed' notes (the UI then refuses to say 'counts match')."""
+    from text2mario.app.service import unfollowed_notes
+    from text2mario.text.normalizer import normalize
+    assert unfollowed_notes(normalize("3 enemies before the first pipe and 2 enemies after the last pipe"))
+    assert not unfollowed_notes(normalize("one pipe and two enemies"))

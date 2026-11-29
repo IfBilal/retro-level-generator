@@ -66,8 +66,8 @@ def test_validate_prompt_boundaries(text, ok):
     assert S.validate_prompt(text)[0] is ok
 
 
-@pytest.mark.parametrize("device,profile,explicit,expected", [("cpu", "local", None, 45.0), ("cuda", "local", None, None), ("cuda", "cloud", None, 45.0),
-                                                              ("cpu", "cloud", None, 45.0), ("cpu", "local", 7.0, 7.0), ("cuda", "local", 3.0, 3.0)])
+@pytest.mark.parametrize("device,profile,explicit,expected", [("cpu", "local", None, 90.0), ("cuda", "local", None, None), ("cuda", "cloud", None, 90.0),
+                                                              ("cpu", "cloud", None, 90.0), ("cpu", "local", 7.0, 7.0), ("cuda", "local", 3.0, 3.0)])
 def test_time_guard_applies_on_the_cloud_profile_and_on_any_machine_without_a_gpu(monkeypatch, device, profile, explicit, expected):
     """Streamlit Community Cloud is CPU-only and T2M_PROFILE may not be set in its settings: a CPU server must still stop a hard search at 45 s."""
     seen = {}

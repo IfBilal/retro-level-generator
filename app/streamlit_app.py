@@ -55,7 +55,7 @@ def get_service():
     return LevelService()
 
 
-from text2mario.app.service import explain_warning, validate_prompt
+from text2mario.app.service import explain_warning, unfollowed_notes, validate_prompt
 
 
 def embed_game(html: str, height: int = 620) -> None:
@@ -76,7 +76,7 @@ def describe_count(r: dict, several_parts: bool) -> str:
     return f"{r['topic']}{where}: asked {asked}, got {r['got']}"
 
 
-def adherence_notice(level: dict) -> None:
+def adherence_notice(level: dict, unfollowed: list[str] | None = None) -> None:
     """Say plainly whether the counts the sentence asked for are in the generated tiles (judged on the RAW grid; nothing is edited)."""
     a = level["verification"].get("adherence")
     if not a or a["status"] == "not_applicable":
@@ -87,13 +87,18 @@ def adherence_notice(level: dict) -> None:
     if a["status"] == "met" and len(asked) >= 6 and all(r["hi"] == 0 for r in asked):
         st.success(f"Flat level confirmed: none of the {len(asked)} object kinds (enemies, pipes, coins, blocks, cannons, platforms, staircases...) "
                    "is in the generated tiles. Checked on the tiles, never edited.")
+    elif a["status"] == "met" and unfollowed:
+        # never claim a match for a sentence that was only partly understood
+        st.warning("Only part of your sentence was followed. The counts it understood are right (" + "; ".join(describe_count(r, parts) for r in asked)
+                   + "), but NOT everything you wrote was applied: " + " ".join(unfollowed))
     elif a["status"] == "met":
         st.success("Counts match your sentence (" + "; ".join(describe_count(r, parts) for r in asked) + "). "
                    f"Checked on the generated tiles, never edited; {a['attempts']} whole-level re-sample(s).")
     else:
         bad = "; ".join(describe_count(r, parts) for r in rows if not r["met"])
         why = " This server's time limit was reached first." if level["verification"].get("reason") == "time budget" else ""
-        st.warning(f"Could not match every count after {a['attempts']} whole-level re-sample(s): {bad}.{why} The level is shown as generated (not edited).")
+        st.warning(f"Could not match every count after {a['attempts']} whole-level re-sample(s): {bad}.{why} The level is shown as generated (not edited)."
+                   + (" Also, NOT everything you wrote was applied: " + " ".join(unfollowed) if unfollowed else ""))
 
 
 def badge(level: dict) -> None:
@@ -181,7 +186,7 @@ def studio() -> None:
     if shown is not None and shown != st.session_state.prompt:
         st.info("The level below was generated for an earlier sentence (shown here as plain text). Press Generate & Play to make one for the current sentence.")
         st.code(shown, language=None)           # plain text: the user's words are never interpreted as markdown
-    adherence_notice(lvl)
+    adherence_notice(lvl, unfollowed_notes(svc.preview(shown if shown is not None else st.session_state.prompt)))
     badge(lvl)
     t = res.seconds
     st.caption(f"{lvl['size']['cols']} columns | {t['generate_and_verify']} s to generate and verify | seed {lvl['generation']['seed']} "
@@ -221,6 +226,8 @@ def gallery() -> None:
 
 def about() -> None:
     st.title("About")
+    from text2mario.utils.gates import git_sha          # lets you check which commit this server runs ('unknown' if it has no .git)
+    st.caption(f"Code version (git commit): {git_sha()[:12]}")
     st.markdown(
         "**Model:** a small U-Net denoising-diffusion model (18.3 M parameters) over 16x16 tile windows with a frozen "
         "MiniLM text encoder; levels are built by sliding-window outpainting with a stride of 8 columns.\n\n"
