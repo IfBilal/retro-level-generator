@@ -224,3 +224,18 @@ What changed / why / see it: `src/text2mario/text/positional.py` (module docstri
 `python scripts/audit_positional.py --label x --cases user_example --seeds 9301`.
 Doc conflicts: earlier PROGRESS said audit2 was "not pushed"; those commits are on main. HANDOFF date was stale (fixed).
 Blocked / needs the GPU laptop: every speed/VRAM number (rule 14), CUDA-graph tests, real positional pass rates, any training (options A-D in NEW_LAPTOP.md section 4).
+
+
+## 2026-11-29 GPU audit on the RTX 4050 laptop (branch `work/gpu-audit`): exact numbers, exact places, nothing extra
+Goal set by the user: the level must be EXACTLY what the sentence says, every minute detail (counts, which side of which pipe, which object kind), not gameplay quality.
+Done (each has tests; fast suite 599 passed):
+- Root-cause analysis `reports/exact_count_eval/RCA.md`: data labels fine, encoder fine (probe 99-100%), the U-Net cannot count and CFG w=7.5 amplifies it; exact counts come from planner + verifier. No evidence to change the frozen w.
+- Parser (`text/normalizer.py`, `text/positional.py`): 8 silent misreadings fixed (see RCA section 1). Position grammar: before/after/in front of/behind, ordinals incl. "last", "each", "between (first two / last two / any pair)", "all the X between", numbered pipes ("2 enemies before the third pipe" = gap directly in front of pipe 3; the rest goes to the other side of a single cut), any object kind (coins, cannons, platforms ...), several kinds in one sentence. Generative fuzz tests: `tests/test_positional_fuzz.py`, `tests/test_normalizer_fuzz.py`.
+- Verifier (`generate/adherence.py`): pipe fragments are not pipes; an enemy over a pipe is neither before nor after it; display repair also removes lone half pipes (`generate/sanitizer.py`); floor relief of one tile is terrain, not a block object.
+- NEW "Only what I describe" (UI toggle, default on, `only_described_default`): every kind of object not in the sentence is ruled out and checked. Measured before: 43% of levels had an unrequested object.
+- NEW floor gaps are counted on the tiles ("3 gaps", "no pits", "flat ground" = no gaps).
+- UI: no false "NOT everything applied" for exact amounts, no "unconditioned level" text, auto-widen to the smallest width with room (the page says so).
+How to see it: `streamlit run app/streamlit_app.py`, type "3 pipes, 4 coins and 4 enemies, 2 coins before the first pipe, 2 coins after the last pipe, 1 enemy before the first pipe and 3 enemies after the last pipe" (auto-widens to 112); `python scripts/eval_positions.py --label x --seeds 3 --width 112 --only-described on`.
+Measured (RTX 4050, fast mode): 630-prompt re-audit on pristine seeds 628/630 (the 2 misses were a lone half pipe, now repaired); position cases and counts grid: see `reports/exact_count_eval/final_*`.
+Honest limits: a request that needs more windows than the level has is refused or widened, never faked; some dense sentences still end "unmet" within the time budget (the page lists exactly what is unmet); beatability is not proven; gates P3/P4/P5/P5b remain as recorded; "chunks of floor" is not counted.
+Assumptions: spare-window rule applies only when two object kinds share a part of the level; `max_extra_draws` 40 -> 120 (worst case slower, never wrong).

@@ -57,3 +57,17 @@ False banner "NOT everything you wrote was applied: several became a few" for ex
 built; a stray "unknown words" fragment; the default width 48 refused sentences that need more room (now widened automatically and the page says so).
 
 (final measurements: see the end of this file)
+
+## 5. Final measurements (RTX 4050, fast mode, frozen model, "Only what I describe" on)
+
+| Evaluation | Result |
+|---|---|
+| 630-prompt re-audit, pristine seeds 7000-7009 (team's audit script) | 628/630; the 2 misses were a lone half pipe in the floor, now repaired |
+| 24 sentence styles x 8 seeds at width 80 (`final_w80`): counts, before/after/between, ordinals, coins / cannons / gaps per place | 183/184 exact; the one miss was reported "unmet" by the app itself (budget); the dense 3-kind sentence is refused at 80 and auto-widened by the app |
+| Same styles at width 112 (`final_w112`) | 192/192 exact |
+| Counts grid (`final_counts`): 4 pipes + 3 enemies | 30/30 at widths 80 and 112, median 3.9 s / 5.6 s |
+| Raw model, same prompts, no planner | 0-5% exact for numbers above 2: the model alone does not count |
+| CPU only (cloud profile), 3 sentences | all met in 25-36 s (budget 90 s) |
+| Chrome, real UI, the 4-kind coins/enemies/pipes sentence | auto-widened to 112, every part matched, ruled-out kinds listed |
+
+Limits: some dense sentences end "unmet" inside the time budget and the page says exactly what is unmet; chunks of floor are not counted; beatability is not proven.
