@@ -38,6 +38,9 @@ adherence:
   exclusive_scenes: true # 'X, then Y': what is asked for only in another scene must not appear in this one (strict ordering); false = only the asked counts are checked
   default_floor: "full floor"   # added to a window caption that has no floor phrase (measured to raise exact-count rates); "" = off
   range_target: mid      # a vague quantity ("several" = 5-9) is planned at its middle; the check still accepts the whole range
+  stretch_per_window:    # when a before/between/after part has fewer windows than objects, a window may be asked for this many (measured on the GPU: scripts/eval_positions.py cases m_stretch_*)
+    coin: 2
+    enemy: 2
   max_new_per_window:    # most objects of a topic planned into the 8 NEW columns of one window
     pipe: 1        # measured per-window exact rate: 1 pipe ~55%, 2 pipes ~10-30%
     upside down pipe: 1

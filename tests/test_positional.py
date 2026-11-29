@@ -398,8 +398,7 @@ def test_mixed_objects_in_different_places():
     t = "3 pipes, 4 coins and 4 enemies, 2 coins before the first pipe, 2 coins after the last pipe, 1 enemy before the first pipe and 3 enemies after the last pipe"
     n = normalize(t)
     assert [s.want for s in n.scenes] == [{"coin": [2, 2], "enemy": [1, 1]}, {"pipe": [3, 3]}, {"coin": [2, 2], "enemy": [3, 3]}], n.warnings
-    with pytest.raises(ValueError, match="fit"):                  # 3 enemies + 2 coins share the last part: at 80 columns that part has no spare window
-        A.check_feasible(n, 80)
+    A.check_feasible(n, 80)                                       # measured on the GPU: 8/8 exact at 80 (a window may be asked for 2 coins / 2 enemies when a part is short of windows)
     A.check_feasible(n, 112)
 
 

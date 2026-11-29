@@ -169,7 +169,7 @@ def check_feasible(norm, width: int) -> None:
             n_win[si] += 1
         for i, sc in enumerate(norm.scenes):
             for t, (lo, _) in sc.want.items():
-                per = int(_A["max_new_per_window"].get(t, 1))
+                per = int(_A.get("stretch_per_window", {}).get(t, _A["max_new_per_window"].get(t, 1)))     # the planner may ask for this many new objects in one window when a part is short of windows
                 shared = sum(1 for tt, (l2, _) in sc.want.items() if tt in COUNTED and l2 > 0) >= 2     # two kinds in the same part compete for the same windows (measured: 3 enemies + 2 coins in 3 windows rarely came out exact)
                 if shared and t in COUNTED and n_win[i] > 1 and lo + (1 if lo >= 3 else 0) > n_win[i] * per:        # one object per window at most and NO spare window: one unlucky window and the level cannot be exact
                     raise ValueError(f"{lo} x {t} do not fit in their part of a {width}-column level: that part has {n_win[i]} windows and one object fits per window, "

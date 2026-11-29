@@ -174,6 +174,17 @@ class LevelService:
         Refusals that are not about room (contradiction, unsupported words ...) are raised unchanged."""
         from text2mario.generate import adherence
         norm = normalize(text)
+        # A sentence with many ordered parts needs ~2 windows per part to come out exact (measured: 6 parts in 9 windows missed a pipe in 2 of 6 dense sentences,
+        # same sentences are exact at 112): when auto-widening, move up to the narrowest offered width that gives each part two windows (if one exists).
+        stride, win = adherence.STRIDE, adherence.WINDOW
+        roomy = [x for x in sorted(VALID_WIDTHS) if x >= width and (x - win) // stride + 1 >= 2 * len(norm.scenes)]
+        target = roomy[0] if roomy else max(VALID_WIDTHS)
+        if len(norm.scenes) >= 4 and target > width and "POSITION_PLANNED" in norm.warnings:
+            try:
+                adherence.check_feasible(norm, target)
+                return target, f"Your sentence has {len(norm.scenes)} ordered parts, so the level was made {target} columns wide to give each part room."
+            except ValueError:
+                pass
         try:
             adherence.check_feasible(norm, width)
             return width, None

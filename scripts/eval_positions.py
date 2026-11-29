@@ -128,6 +128,13 @@ CASES = {
     "m_kth_pipe": dict(text="4 pipes and 5 coins, 2 coins after the second pipe", pipes=4, enemies=0, mix={"coin": [0, 3, 2, 0, 0]}, asked=("coin",)),
     "m_enemies_kth": dict(text="3 pipes and 5 enemies, 2 enemies before the third pipe", pipes=3, enemies=5, mix={"enemy": [0, 0, 2, 3]}),
     "m_cannons": dict(text="2 pipes and 3 cannons, 2 cannons before the first pipe and 1 cannon after the last pipe", pipes=2, enemies=0, mix={"cannon": [2, 0, 1]}, asked=("cannon",)),
+    # --- the user's own example style, exact numbers everywhere (stress: more objects than windows in a between part)
+    "u_user_example": dict(text="5 pipes, 3 coins between the first and second pipe, 2 enemies between the third and fourth pipe and 1 enemy before the first pipe",
+                           pipes=5, enemies=3, mix={"coin": [0, 3, 0, 0, 0, 0], "enemy": [1, 0, 0, 2, 0, 0]}, asked=("coin",)),
+    "m_stretch_coins": dict(text="4 pipes and 3 coins between the first and second pipe", pipes=4, enemies=0, mix={"coin": [0, 3, 0, 0, 0]}, asked=("coin",)),
+    "m_stretch_enemies": dict(text="4 pipes and 3 enemies between the second and third pipe", pipes=4, enemies=3, mix={"enemy": [0, 0, 3, 0, 0]}),
+    "u_digits_numbers": dict(text="6 pipes, 4 coins between pipe 2 and pipe 3, 2 enemies between pipe 4 and pipe 5, 1 coin after the last pipe",
+                             pipes=6, enemies=2, mix={"coin": [0, 0, 4, 0, 0, 0, 1], "enemy": [0, 0, 0, 0, 2, 0, 0]}, asked=("coin",)),
     "g_gaps_pipes": dict(text="3 pipes and 2 gaps", pipes=3, enemies=0, mix={}, gaps=2),
     "b_two_pipes_three_between": dict(text="two pipes, 3 enemies between them", pipes=2, enemies=3, between=[(1, 3)], before=0, after=0, exhaustive=True),
 }
@@ -178,7 +185,7 @@ def main():
                     j, jr = judge(gd, case), judge(g, case)
                     from text2mario.captions.detector import detect
                     asked = {"pipe", "enemy", "floor", "ceiling"} | set(case.get("asked", ())) | ({"coin line"} if "coin" in case.get("asked", ()) else set())
-                    extras = sorted({d.topic for d in detect(gd)} - asked)                    # kinds of objects in what the player sees that nobody asked for
+                    extras = sorted({d.topic for d in detect(gd) if not (d.topic in ("rectangular block cluster", "loose block") and min(r for r, _ in d.cells) >= gd.shape[0] - 2)} - asked)   # one-tile ground relief is terrain                    # kinds of objects in what the player sees that nobody asked for
                     row = {"case": name, "seed": seed, "width": a.width, "text": case["text"], "ok": j["all"], "ok_raw": jr["all"], "extras": extras, "checks": j["checks"],
                            "pipes": j["pipes"], "enemies": j["enemies"], "slots": j["slots"], "over": j["over"],
                            "app_says": v.get("adherence", {}).get("status"), "reason": v.get("reason"), "playable": v["status"],

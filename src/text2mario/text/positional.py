@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 
 from text2mario.text import normalizer as N
 
-_ORDW = "first|second|third|fourth|fifth|sixth"
+_ORDW = "first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth"
 _ORD = {w: i + 1 for i, w in enumerate(_ORDW.split("|"))}
 LAST = 10 ** 6                                        # "the last enemy": numbered by the total, resolved once the total is known
 _VERBS = r"(?:be|go|goes|come|comes|stand|stands|sit|sits|is|are|appear|appears|placed|put|located)"
@@ -55,8 +55,22 @@ _AFTER_SYN = re.compile(r"\b(?:behind|beyond|past|to the right of|on the right o
 _ALL_REF = re.compile(r"\b(before|after)\s+all(?:\s+of)?\s+the\s+")
 
 
+_ORD_NAMES = _ORDW.split("|")
+_DIGIT_ORD = re.compile(r"\b(10|[1-9])(?:st|nd|rd|th)\b")
+_NOUN_NUM2 = re.compile(rf"\b(?P<n>{_NOUN})s?\s+(?:(?:number|no\.?|#)\s*)?(?P<a>10|[1-9])\s+(?:and|to)\s+(?:(?P=n)s?\s+)?(?:(?:number|no\.?|#)\s*)?(?P<b>10|[1-9])\b(?!\s+(?!and\b|then\b)[a-z])")
+_NOUN_NUM1 = re.compile(rf"\b(?P<n>{_NOUN})\s+(?:(?:number|no\.?|#)\s*)?(?P<a>10|[1-9])\b(?!\s+(?!and\b|then\b)[a-z])")
+
+
+def _ordinals_to_words(text: str) -> str:
+    """'between the 1st and 2nd pipe' / 'between pipe 1 and pipe 2' / 'before pipe 3' -> the spelled-out ordinals the grammar reads ('the first and second pipe', 'the third pipe')."""
+    text = _DIGIT_ORD.sub(lambda m: _ORD_NAMES[int(m.group(1)) - 1], text)
+    text = _NOUN_NUM2.sub(lambda m: f"the {_ORD_NAMES[int(m.group('a')) - 1]} and {_ORD_NAMES[int(m.group('b')) - 1]} {m.group('n')}", text)
+    return _NOUN_NUM1.sub(lambda m: f"the {_ORD_NAMES[int(m.group('a')) - 1]} {m.group('n')}", text)
+
+
 def _canon_words(text: str) -> str:
     """'in front of the first pipe' -> 'before the first pipe'; 'after all the pipes' -> 'after the last pipes'; 'before all the pipes' -> 'before the first pipes'."""
+    text = _ordinals_to_words(text)
     text = _BEFORE_SYN.sub("before ", text)
     text = _AFTER_SYN.sub("after ", text)
     return _ALL_REF.sub(lambda m: f"{m.group(1)} the {'first' if m.group(1) == 'before' else 'last'} ", text)
