@@ -138,12 +138,13 @@ def main():
                     row = {"case": name, "seed": seed, "width": a.width, "refused": str(e)[:300]}
                 else:
                     g = np.array(res.level["raw_grid"], dtype=np.uint8)[:, LEAD:LEAD + a.width]
+                    gd = np.array(res.level["display_grid"], dtype=np.uint8)[:, LEAD:LEAD + a.width]       # what the player sees
                     v = res.level["verification"]
-                    j = judge(g, case)
-                    row = {"case": name, "seed": seed, "width": a.width, "text": case["text"], "ok": j["all"], "checks": j["checks"],
+                    j, jr = judge(gd, case), judge(g, case)
+                    row = {"case": name, "seed": seed, "width": a.width, "text": case["text"], "ok": j["all"], "ok_raw": jr["all"], "checks": j["checks"],
                            "pipes": j["pipes"], "enemies": j["enemies"], "slots": j["slots"], "over": j["over"],
                            "app_says": v.get("adherence", {}).get("status"), "reason": v.get("reason"), "playable": v["status"],
-                           "warnings": res.level["prompt"].get("warnings"), "grid": __import__("eval_exact_counts").ascii_grid(g), "canonical": res.level["prompt"]["canonical"],
+                           "warnings": res.level["prompt"].get("warnings"), "grid": __import__("eval_exact_counts").ascii_grid(g), "display": __import__("eval_exact_counts").ascii_grid(gd), "canonical": res.level["prompt"]["canonical"],
                            "seconds": round(time.time() - t0, 1)}
                 f.write(json.dumps(row) + "\n")
                 f.flush()

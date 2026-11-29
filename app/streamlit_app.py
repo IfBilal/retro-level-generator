@@ -154,7 +154,7 @@ def studio() -> None:
     norm = svc.preview(st.session_state.prompt)
     with st.expander("What the model will understand", expanded=not go):
         if not norm.scenes:
-            st.write("No recognised level words. An unconditioned level will be generated.")
+            st.write("Nothing I can build was recognised in this sentence yet (I know floors, gaps, pipes, enemies, coins, blocks, cannons, platforms and staircases).")
         for i, s in enumerate(norm.scenes, 1):
             st.markdown(f"**Scene {i}:** `{s.caption}`" + (f"  - avoid: {', '.join(s.forbid)}" if s.forbid else ""))
             notes = sorted({explain_warning(w) for w in s.warnings} - {""})
@@ -166,9 +166,6 @@ def studio() -> None:
     ok, msg = validate_prompt(st.session_state.prompt)
     if not ok:
         st.error(msg)
-    elif go and not norm.scenes:
-        st.warning("No recognised level words in that sentence; the model will make an unconditioned level. "
-                   "Try words like pipe, enemy, coin, platform, staircase, gap, cannon, question block.")
     if go and ok:
         with st.spinner("Generating, checking, and re-sampling if needed..."):
             try:

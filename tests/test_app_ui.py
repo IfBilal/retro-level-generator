@@ -47,12 +47,14 @@ def test_overlong_prompt_is_rejected():
     assert any("characters" in e.value for e in at.error)
 
 
-def test_unrecognised_words_warn_but_do_not_crash():
+def test_unrecognised_words_are_refused_with_the_real_reason_and_do_not_crash():
+    """Browser audit: the page used to promise 'the model will make an unconditioned level' and then refuse. Now it only says what it does."""
     at = fresh()
     at.text_area(key="prompt").set_value("xyzzy plugh frobnicate")
     go(at)
     assert not at.exception, at.exception
-    assert any("No recognised level words" in w.value for w in at.warning)
+    assert any("I could not find anything I can build" in e.value for e in at.error)
+    assert not any("unconditioned" in w.value for w in at.warning)
 
 
 def test_example_button_fills_the_prompt():

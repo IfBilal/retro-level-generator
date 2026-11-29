@@ -40,22 +40,37 @@ SEED_BASE = 9_100_000       # never used by any earlier audit (those used 1000-7
 
 
 def pipe_runs(g: np.ndarray) -> list[int]:
-    """Left column of every pipe = one maximal VERTICAL run of pipe halves in a column pair (so a tall pipe with two lips, which the model
-    sometimes draws, is ONE pipe; side-by-side pipes are separate).  A half pipe cut by the content edge counts by its visible column."""
+    """Left column of every COMPLETE pipe.  A pipe is a maximal vertical run of pipe halves in a column pair (a tall pipe with two lips is ONE pipe,
+    side-by-side pipes are separate) that is VALID by the paper's definition (doc 22 §3.4): an upright pipe has its lip '<>' on the top row, a hanging
+    pipe has it on the bottom row and hangs from row 0 or from a solid tile.  Body-only pieces and lone halves are FRAGMENTS (the display repair removes
+    them), not pipes.  A half pipe cut by the content edge counts by its visible column."""
     h, w = g.shape
     cols = []
     for c in range(w):
         left = np.isin(g[:, c], (T.PIPE_TL, T.PIPE_BL)) & (np.isin(g[:, c + 1], (T.PIPE_TR, T.PIPE_BR)) if c + 1 < w else False)
-        if c == 0:
-            left = left | np.isin(g[:, 0], (T.PIPE_TR, T.PIPE_BR))                  # right half cut off at the left edge
-        if c == w - 1:
-            left = left | np.isin(g[:, c], (T.PIPE_TL, T.PIPE_BL))                  # left half cut off at the right edge
-        run = False
-        for r in range(h):
-            if left[r] and not run:
+        edge_left = c == 0 and bool(np.isin(g[:, 0], (T.PIPE_TR, T.PIPE_BR)).any())
+        edge_right = c == w - 1 and bool(np.isin(g[:, c], (T.PIPE_TL, T.PIPE_BL)).any())
+        if edge_left or edge_right:
+            left = left | np.isin(g[:, c], (T.PIPE_TL, T.PIPE_BL, T.PIPE_TR, T.PIPE_BR))
+        r = 0
+        while r < h:
+            if not left[r]:
+                r += 1
+                continue
+            r0 = r
+            while r < h and left[r]:
+                r += 1
+            r1 = r - 1
+            top_lip = int(g[r0, c]) in (T.PIPE_TL, T.PIPE_TR)
+            bottom_lip = int(g[r1, c]) in (T.PIPE_TL, T.PIPE_TR)
+            hangs = r0 == 0 or bool(T_solid_above(g, r0, c))
+            if top_lip or (bottom_lip and hangs) or edge_left or edge_right:
                 cols.append(c)
-            run = bool(left[r])
     return cols
+
+
+def T_solid_above(g: np.ndarray, r0: int, c: int) -> bool:
+    return int(g[r0 - 1, c]) in T.SOLID and (c + 1 >= g.shape[1] or int(g[r0 - 1, c + 1]) in T.SOLID)
 
 
 def ascii_grid(g: np.ndarray) -> str:
@@ -127,11 +142,14 @@ def main():
                 else:
                     lvl = res.level
                     content = np.array(lvl["raw_grid"], dtype=np.uint8)[:, LEAD:LEAD + width]
-                    got = count_visible(content)
+                    shown = np.array(lvl["display_grid"], dtype=np.uint8)[:, LEAD:LEAD + width]          # what the player sees (broken fragments removed)
+                    got_raw = count_visible(content)
+                    got = count_visible(shown)                                                              # the judged count = the player's view
                     v = lvl["verification"]
                     row = {"exp": exp, "label": label, "text": text, "seed": seed, "width": width, "want": want, "got": got,
                            "exact": {k: got[k] == n for k, n in want.items()}, "err": {k: got[k] - n for k, n in want.items()},
-                           "all_exact": all(got[k] == n for k, n in want.items()), "playable_status": v["status"], "grid": ascii_grid(content),
+                           "all_exact": all(got[k] == n for k, n in want.items()), "all_exact_raw": all(got_raw[k] == n for k, n in want.items()),
+                           "got_raw": got_raw, "playable_status": v["status"], "grid": ascii_grid(content), "display": ascii_grid(shown),
                            "app_says": v.get("adherence", {}).get("status"), "seconds": round(time.time() - t0, 2),
                            "canonical": lvl["prompt"]["canonical"]}
                 f.write(json.dumps(row) + "\n")

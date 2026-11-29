@@ -138,6 +138,8 @@ def check_feasible(norm, width: int) -> None:
         raise ValueError("I could not find anything I can build in that sentence (I know floors, gaps, pipes, enemies, coins, blocks, cannons, "
                          "platforms and staircases; themes such as castle or lava are not supported). Try: 'full floor with two pipes and a few "
                          "enemies', or 'flat level'.")
+    if "TOO_MANY_SCENES" in norm.warnings:                               # the normalizer would have MERGED the last parts: order and counts would change silently
+        raise ValueError("The sentence has more ordered parts than the widest level has windows (13). Please ask for fewer parts or fewer separate places.")
     windows = (width - WINDOW) // STRIDE + 1
     if len(norm.scenes) > windows:                                    # scene_for_windows would silently drop the last scenes
         raise ValueError(f"The sentence has {len(norm.scenes)} scenes but a {width}-column level has room for {windows}. "

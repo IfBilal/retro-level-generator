@@ -126,6 +126,8 @@ def explain_warning(code: str) -> str:
     if code.startswith("CONTRADICTION_ORDINAL:"):
         _, t, n_ref, n_have = code.split(":")
         return f"You refer to {t} number {n_ref} but ask for only {n_have}."
+    if code == "UNKNOWN_WORDS":
+        return ""                                            # the code WITH the words ("UNKNOWN_WORDS:img,src") carries the sentence; the bare code printed a stray 'unknown words'
     if code.startswith("POSITION_REF:"):
         return ""                                            # internal marker for the verifier, nothing to tell the user
     if code.startswith("CONTRADICTION:"):

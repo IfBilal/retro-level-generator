@@ -324,3 +324,17 @@ def test_a_broken_pipe_fragment_is_not_counted_as_a_pipe():
         g[14, c] = T.ENEMY_ID
     r = A.evaluate(g, n, [0] * 9, 80)
     assert r["status"] == "met", r["unmet"]
+
+
+def test_more_parts_than_any_level_can_hold_is_refused_not_merged():
+    """Fuzz: 'five pipes and five enemies, one enemy after each pipe' = 10 parts; the old cap of 8 merged the last ones and lost an enemy without a word."""
+    n = normalize("five pipes and five enemies, one enemy after each pipe")
+    assert len(n.scenes) == 10 and "TOO_MANY_SCENES" not in n.warnings
+    assert sum(sc.want.get("enemy", [0])[0] for sc in n.scenes) == 5
+    A.check_feasible(n, 112)                                                        # 13 windows hold 10 parts
+    with pytest.raises(ValueError):
+        A.check_feasible(n, 80)                                                     # 9 windows do not: said, not guessed
+    huge = normalize("7 pipes and 7 enemies, one enemy after each pipe")                # 14 parts > 13
+    assert "TOO_MANY_SCENES" in huge.warnings
+    with pytest.raises(ValueError):
+        A.check_feasible(huge, 112)

@@ -573,7 +573,10 @@ def _canonical_scene(seg: str) -> Scene | None:
     return sc
 
 
-def normalize(text: str, max_scenes: int = 8) -> Normalized:
+MAX_SCENES = 13        # windows of the widest level (112 columns = 13 windows): more parts than this can never be placed
+
+
+def normalize(text: str, max_scenes: int = MAX_SCENES) -> Normalized:
     prefix, segs, warns = _split_scenes(text, max_scenes)
     g_topics: dict = {}
     style: dict = {}

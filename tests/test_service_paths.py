@@ -92,3 +92,12 @@ def test_clamped_caption_is_not_reported_when_the_exact_number_is_enforced():
     assert unfollowed_notes(normalize("ten coins")) == []
     vague = unfollowed_notes(normalize("lots of enemies"))                                   # a vague amount really is approximated
     assert any("enemy" in v for v in vague)
+
+
+def test_unknown_words_notice_has_no_stray_code_text():
+    """Browser audit: the banner ended '... were ignored: img, src. unknown words' (the bare code leaked as text)."""
+    from text2mario.app.service import explain_warning, unfollowed_notes
+    from text2mario.text.normalizer import normalize
+    notes = unfollowed_notes(normalize("<img src=x> <b>two</b> pipes"))
+    assert notes and all("unknown words" not in n.lower() for n in notes)
+    assert explain_warning("UNKNOWN_WORDS") == "" and "img" in " ".join(notes)
