@@ -15,6 +15,7 @@ Explain-me:
 from __future__ import annotations
 
 import math
+import re
 
 import numpy as np
 
@@ -139,6 +140,9 @@ def constraints(norm) -> list[dict]:
     return out
 
 
+_NUMBERED_PLACE = re.compile(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b[^.;]{0,40}\b(?:before|after|between|behind|in front of)\b")
+
+
 def check_feasible(norm, width: int) -> None:
     """Raise ValueError (a user-facing sentence) when the request cannot be met at this width."""
     for w in norm.warnings:
@@ -157,6 +161,9 @@ def check_feasible(norm, width: int) -> None:
         if w.startswith("UNSUPPORTED_PHRASE:"):
             raise ValueError(f"I can only build exact amounts and plain 'no X', so I cannot follow '{w.split(':', 1)[1]}'. "
                              "Please say it another way, for example '2 pipes' or 'no pipes'.")
+    if "POSITION_NOT_PLANNED" in norm.warnings and _NUMBERED_PLACE.search(norm.text.lower()):
+        raise ValueError("I could not work out exactly where each thing goes in that sentence, and guessing would give a level that is not what you wrote. "
+                         "Please write each place as its own part, for example '3 coins between the first and second pipe, 2 enemies before the first pipe'.")
     if not norm.scenes:                                  # nothing mapped: an unconditioned random level would not be what was typed
         raise ValueError("I could not find anything I can build in that sentence (I know floors, gaps, pipes, enemies, coins, blocks, cannons, "
                          "platforms and staircases; themes such as castle or lava are not supported). Try: 'full floor with two pipes and a few "

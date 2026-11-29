@@ -469,3 +469,14 @@ def test_floor_row_fused_to_a_cannon_base_is_not_a_block_cluster():
     g[12, 7], g[13, 7] = T.CANNON_TOP, T.CANNON_SUP
     a = anchors(g)
     assert a["irregular block cluster"] == [] and a["rectangular block cluster"] == [] and len(a["cannon"]) == 1
+
+
+def test_in_the_gap_between_and_first_and_last_pipe():
+    n = normalize("4 pipes with 3 coins in the gap between pipe 1 and pipe 2 and 2 enemies in the gap between pipe 3 and pipe 4")
+    assert [s.want for s in n.scenes] == [{"pipe": [1, 1]}, {"coin": [3, 3]}, {"pipe": [2, 2]}, {"enemy": [2, 2]}, {"pipe": [1, 1]}]   # 'gap' is NOT a floor gap here
+    n = normalize("2 pipes, 2 enemies between the first pipe and the last pipe")
+    assert [s.want for s in n.scenes] == [{"pipe": [1, 1]}, {"enemy": [2, 2]}, {"pipe": [1, 1]}]
+    with pytest.raises(ValueError):                                                       # first..last of 3+ is not one gap: asked, never guessed
+        A.check_feasible(normalize("3 pipes, 2 enemies between the first pipe and the last pipe"), 80)
+    n = normalize("4 pipes and 2 enemies, 1 enemy in the space between the third and fourth pipe and 1 before the first pipe")
+    assert [s.want for s in n.scenes] == [{"enemy": [1, 1]}, {"pipe": [3, 3]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}]

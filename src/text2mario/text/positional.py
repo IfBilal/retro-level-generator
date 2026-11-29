@@ -47,7 +47,7 @@ ALL_OF = re.compile(rf"{_LEAD0}(?:all(?:\s+of)?(?:\s+the)?|every)\s+(?:(?P<ent>{
 ALL_THE = re.compile(rf"{_LEAD0}the\s+{_NOTNUM}(?P<ent>{_NOUN})\s+{_COP}{_REL}")           # "the enemies should come after the last pipe" = all of them
 REST_OF = re.compile(rf"{_LEAD0}(?:the\s+)?(?:rest|remaining(?:\s+ones)?|others?)(?:\s+of\s+the\s+(?P<ent>{_NOUN}))?\s+{_COP}{_REL}")
 BEFORE_AFTER = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
-BETWEEN = re.compile(rf"{_LEAD}(?P<q>{_NUM}|all(?:\s+of)?(?:\s+the)?)\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}between\s+(?:the\s+)?(?:(?P<fs>(?P<o1>{_ORDW}) and (?:the )?(?P<o2>{_ORDW}))\s+|(?P<ft>(?:first|last)\s+(?:two|2))\s+|(?:two|2)\s+)?(?P<ref>{_NOUN})")
+BETWEEN = re.compile(rf"{_LEAD}(?P<q>{_NUM}|all(?:\s+of)?(?:\s+the)?)\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}between\s+(?:the\s+)?(?:(?P<fs>(?P<o1>{_ORDW}) and (?:the )?(?P<o2>{_ORDW}|last))\s+|(?P<ft>(?:first|last)\s+(?:two|2))\s+|(?:two|2)\s+)?(?P<ref>{_NOUN})")
 _PATTERNS = (("ord", ORDINAL), ("each", EACH), ("all", ALL_OF), ("allthe", ALL_THE), ("rest", REST_OF), ("num", BEFORE_AFTER), ("btw", BETWEEN))
 # words for before / after that people use; only when a reference follows ("in front of THE first pipe"), so ordinary sentences are untouched
 _BEFORE_SYN = re.compile(r"\b(?:in front of|ahead of|to the left of|on the left of|left of|prior to)\s+(?=(?:the|all|each|every)\b)")
@@ -68,9 +68,20 @@ def _ordinals_to_words(text: str) -> str:
     return _NOUN_NUM1.sub(lambda m: f"the {_ORD_NAMES[int(m.group('a')) - 1]} {m.group('n')}", text)
 
 
+_IN_THE_GAP = re.compile(r"\b(?:in|inside|within|on)\s+the\s+(?:gap|gaps|space|spaces|area|stretch|section|part|zone|region|distance|ground|floor)\s+(?=between\b)")
+_REPEAT_REF = re.compile(rf"\bthe\s+(?P<a>{_ORDW})\s+(?P<n>{_NOUN})\s+and\s+(?:the\s+)?(?P<b>{_ORDW}|last)\s+(?P=n)s?\b")
+
+
+def _tidy_between(text: str) -> str:
+    """'in the gap between pipe 1 and pipe 2' -> 'between ...' (the word 'gap' there is not a floor gap);  'the first pipe and the second pipe' -> 'the first and second pipe'."""
+    text = _IN_THE_GAP.sub("", text)
+    return _REPEAT_REF.sub(lambda m: f"the {m.group('a')} and {m.group('b')} {m.group('n')}", text)
+
+
 def _canon_words(text: str) -> str:
     """'in front of the first pipe' -> 'before the first pipe'; 'after all the pipes' -> 'after the last pipes'; 'before all the pipes' -> 'before the first pipes'."""
     text = _ordinals_to_words(text)
+    text = _tidy_between(text)
     text = _BEFORE_SYN.sub("before ", text)
     text = _AFTER_SYN.sub("after ", text)
     return _ALL_REF.sub(lambda m: f"{m.group(1)} the {'first' if m.group(1) == 'before' else 'last'} ", text)
@@ -218,7 +229,7 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
             continue
         if kind == "btw" or (kind == "ord" and g.get("o1")):
             if g.get("fs") or g.get("o1"):
-                o1, o2 = _ORD[g["o1"]], _ORD[g["o2"]]
+                o1, o2 = _ORD[g["o1"]], (n_ref if g["o2"] == "last" else _ORD[g["o2"]])
                 if o2 != o1 + 1:
                     return _fail(text, "Between needs two neighbouring pipes, for example 'between the first and second pipe'.")
                 if n_ref < o2:

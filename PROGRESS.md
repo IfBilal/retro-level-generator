@@ -239,3 +239,13 @@ How to see it: `streamlit run app/streamlit_app.py`, type "3 pipes, 4 coins and 
 Measured (RTX 4050, fast mode): 630-prompt re-audit on pristine seeds 628/630 (the 2 misses were a lone half pipe, now repaired); position cases and counts grid: see `reports/exact_count_eval/final_*`.
 Honest limits: a request that needs more windows than the level has is refused or widened, never faked; some dense sentences still end "unmet" within the time budget (the page lists exactly what is unmet); beatability is not proven; gates P3/P4/P5/P5b remain as recorded; "chunks of floor" is not counted.
 Assumptions: spare-window rule applies only when two object kinds share a part of the level; `max_extra_draws` 40 -> 120 (worst case slower, never wrong).
+
+
+## 2026-11-30 exact placement stress (branch `work/gpu-audit`, merged to main)
+User priority: every minute detail of the sentence (exact count of each object kind in each exact place) must appear in the level.
+- Grammar added: digit ordinals (1st/2nd), "pipe N", "pipes N and M", "in the gap/space between ...", "the first pipe and the last pipe" (2 pipes), numbered pipes before/after, mixed object kinds per place; a numbered place request that cannot be planned is now REFUSED with a sentence (it used to build a garbled level with a notice).
+- Planner: a part is sized by what one window can really hold (2 coins / 2 enemies when short of windows; 'three' has no caption word and draws ~7); many-part sentences auto-widen to 2 windows per part; widths 144 and 176 offered (a dense 7-part sentence needs 144).
+- Verifier: the second floor row fused to a cannon base was reported as an "irregular block cluster" and burned the whole draw budget (root cause of the last stress misses); fixed.
+- New `scripts/eval_random_specs.py`: random fully specific sentences (2-6 pipes, 2-4 placements of coins/enemies/cannons), independent judge on the player-visible level, vectors per place, nothing extra allowed.
+Measured (RTX 4050, fast mode, fresh seeds never used for development): 80/80 and 100/100 exact; app "met" never disagreed with the judge. Before the fixes on the development seeds: 49/54, then 56/60.
+Limits: "between the first and last pipe" with 3+ pipes is refused (asked, not guessed); list-style sentences ("enemies - 1 before ...") are refused; very dense sentences need wide levels (slower).
