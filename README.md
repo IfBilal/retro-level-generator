@@ -1,5 +1,7 @@
 # text2mario: type a sentence, play a verified level
 
+**New machine / lost GPU session: read `NEW_LAPTOP.md` first.**
+
 **Live app (Streamlit Community Cloud): https://retro-level-generator-24i301524i3166-seb-aiproj.streamlit.app/**
 
 Text-to-Mario-level diffusion project (Path A, Streamlit): a typed sentence becomes a full, framed, **checked** and **playable** level.

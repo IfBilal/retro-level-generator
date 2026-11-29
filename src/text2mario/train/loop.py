@@ -169,6 +169,28 @@ class Trainer:
         self.step = s["step"]
         self.event("resumed", path=str(path))
 
+    def init_from_export(self, bundle_dir: str | Path) -> None:
+        """Start a FINE-TUNE from the committed inference bundle (app/model/t2m_ema.safetensors): EMA weights -> U-Net, adapter AND EMA shadow.
+
+        Why: the full step-18000 checkpoint (optimiser, RNG, sampler state) was never published, so training cannot be resumed.  This is NOT a resume:
+        the optimiser starts fresh, the step counter starts at 0 and the LR schedule restarts, so use a SMALL LR / short warm-up overlay (see
+        NEW_LAPTOP.md).  The text probe in the bundle must match the encoder this run loaded (same MiniLM revision check as a resume).
+        Logged to events.jsonl (CLAUDE.md rule 12: no silent fallbacks)."""
+        from safetensors.torch import load_file
+        t = load_file(str(Path(bundle_dir) / "t2m_ema.safetensors"))
+        proj = getattr(self.cond.adapter, "proj", self.cond.adapter) if self.cond is not None else None     # TunedConditioner keeps the adapter in .proj
+        if self.cond is not None:
+            self.cond.check_probe(t["probe"].to(self.device))
+            proj.load_state_dict({k[len("adapter."):]: v for k, v in t.items() if k.startswith("adapter.")})
+        self.unet.load_state_dict({k[len("unet."):]: v for k, v in t.items() if k.startswith("unet.")})
+        with torch.no_grad():                                       # the EMA starts at the same weights (otherwise it would pull back to random init)
+            for k, v in self.ema.shadow.items():
+                src = k if k in t else "adapter." + k[len("adapter.proj."):] if k.startswith("adapter.proj.") else None
+                if src is not None:                                 # tuned MiniLM layers are not in the bundle: they keep their pretrained start
+                    v.copy_(t[src].to(v.device, v.dtype))
+        self.step = 0
+        self.event("init_from_export", path=str(bundle_dir), note="fine-tune start: fresh optimiser, step 0, not a resume")
+
     def export_ema(self, path: str | Path | None = None) -> Path:
         tensors = {k: v for k, v in self.ema.shadow.items()}
         meta = {"config_hash": self.chash, "step": self.step, "schedule": self.cfg["diffusion"]["schedule"]}

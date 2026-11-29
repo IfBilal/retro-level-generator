@@ -138,6 +138,8 @@ def studio() -> None:
             # StreamlitWidgetAlreadyInstantiatedError (the Dice crash).
             st.button(ex, key=f"ex{i}", width="stretch", on_click=_set_state, args=("prompt", ex))
         st.text_area("Your sentence", key="prompt", height=110)
+        st.caption("Exact amounts and places work: '3 pipes and 5 enemies, 3 enemies before the first pipe and 2 after the last pipe', "
+                   "'2 pipes, 4 enemies between them'. Anything it cannot follow is listed under the level.")
         w = st.slider("Prompt strength (CFG w)", float(CFG["cfg"]["min_w"]), float(CFG["cfg"]["max_w"]), float(CFG["cfg"]["default_w"]), 0.5)
         width = st.select_slider("Width (tiles of generated content)", options=list(CFG["widths"]), value=CFG["default_width"])
         if "seed" not in st.session_state:

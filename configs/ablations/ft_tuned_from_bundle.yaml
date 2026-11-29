@@ -1,0 +1,10 @@
+name: FT-tuned
+# Fine-tune START from the committed bundle (python -m text2mario.train.train --config configs/ablations/ft_tuned_from_bundle.yaml --init-from-export app/model):
+# the EMA weights of step 18000 (the only published weights), a FRESH optimiser at a low LR, and the top-2 MiniLM layers unfrozen so the encoder can learn to
+# separate "one pipe" from "two pipes" (audit2 H5 variant b, but starting from the frozen model instead of from scratch).  6k steps, milestones every 2k.
+# This is a new experiment, not the frozen model: it needs its own dev comparison and a FROZEN entry before anything is shipped (CLAUDE.md rules 1, 2, 7).
+diffusion: {schedule: cosine}
+text: {enabled: true, kind: minilm_tuned, unfreeze_layers: 2}
+train: {uncond: false, max_steps: 6000}
+optim: {lr: 5.0e-5, warmup_steps: 200, lr_final: 5.0e-6}
+checkpoint: {milestone_every_steps: 2000}

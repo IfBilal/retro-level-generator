@@ -506,6 +506,11 @@ def _split_scenes(text: str, max_scenes: int):
             prefix, t = pre, rest.strip()                   # "underground: three platforms": the prefix only sets the floor / ceiling
         else:
             t = t.replace(":", ",")                         # "no pipes: 2 coins": the prefix has content, so it is part of the sentence
+    from text2mario.text import positional                  # imported here: positional.py imports this module
+    pos_warns: list = []
+    rw = positional.rewrite(t)                              # "3 enemies before the first pipe ..." -> ordered scenes (positional.py)
+    if rw is not None:
+        t, pos_warns = rw.text, rw.warnings
     # "X at the start and Y at the end" is two scenes in that order ("X, then Y"): the one position phrase the scene planner can honour
     m, rev = AT_START_END.match(t), False
     if not m:
@@ -530,7 +535,7 @@ def _split_scenes(text: str, max_scenes: int):
         else:
             mid.append(s2)
     ordered = start + mid + end
-    warns = []
+    warns = list(pos_warns)
     if len(ordered) > max_scenes:
         ordered = ordered[:max_scenes - 1] + [" and ".join(ordered[max_scenes - 1:])]
         warns.append("TOO_MANY_SCENES")

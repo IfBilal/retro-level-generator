@@ -79,6 +79,30 @@ def scene_forbids(norm) -> list[set]:
     return out
 
 
+def need_columns(scene) -> float:
+    """Columns a scene needs to hold what it must contain: the widest topic requirement from capacity_per_16_cols (8 = one window's new columns)."""
+    cap = _A["capacity_per_16_cols"]
+    return max([8.0] + [WINDOW * float(lo) / float(cap.get(t, 99)) for t, (lo, _) in scene.want.items() if t in COUNTED])
+
+
+def scene_weights(norm) -> list[float] | None:
+    """Columns each scene needs, only for sentences rewritten from before/after/between (text/positional.py).  None = the even split of windows
+    that every other sentence uses (the behaviour measured so far)."""
+    if "POSITION_PLANNED" not in norm.warnings:
+        return None
+    return [need_columns(sc) for sc in norm.scenes]
+
+
+def allocate_windows(need: list[float], n: int) -> list[int]:
+    """Windows per scene (sums to n, each >= 1): hand out the spare windows one by one to the scene whose needed columns are least covered.
+    A scene owns 8 columns per window, the first scene 8 more (window 0 is 16 wide)."""
+    counts = [1] * len(need)
+    for _ in range(n - len(need)):
+        i = max(range(len(need)), key=lambda j: need[j] / (STRIDE * counts[j] + (STRIDE if j == 0 else 0)))
+        counts[i] += 1
+    return counts
+
+
 def constraints(norm) -> list[dict]:
     """Flat list of {scene, topic, lo, hi, implicit} from the normalized scenes (a prohibition is lo=hi=0; implicit = only implied by 'then')."""
     out = []
@@ -99,6 +123,9 @@ def check_feasible(norm, width: int) -> None:
             _, t, n_ref, n_have = w.split(":")
             raise ValueError(f"The sentence refers to pipe number {n_ref} but only asks for {n_have}: there is no {n_ref}th {t}. "
                              f"Ask for at least {n_ref} or refer to an earlier one.".replace("pipe number", f"{t} number"))
+    for w in norm.warnings:
+        if w.startswith("CONTRADICTION_POSITION:"):
+            raise ValueError(w.split(":", 1)[1])
     bad = [w for w in norm.warnings if w.startswith("CONTRADICTION:")]
     if bad:
         topics = ", ".join(sorted({w.split(":", 1)[1] for w in bad}))
@@ -115,6 +142,14 @@ def check_feasible(norm, width: int) -> None:
     if len(norm.scenes) > windows:                                    # scene_for_windows would silently drop the last scenes
         raise ValueError(f"The sentence has {len(norm.scenes)} scenes but a {width}-column level has room for {windows}. "
                          "Choose a wider level or fewer scenes.")
+    if "POSITION_PLANNED" in norm.warnings:                              # each part of a before/after/between sentence owns only its own columns
+        own = [hi - lo for lo, hi in region_bounds(scene_for_windows_like(norm, windows), width)]
+        for i, sc in enumerate(norm.scenes):
+            for t, (lo, _) in sc.want.items():
+                cap = int(_A["capacity_per_16_cols"].get(t, 99) * own[i] / WINDOW)
+                if t in COUNTED and lo > cap:
+                    raise ValueError(f"{lo} x {t} do not fit in their part of a {width}-column level (about {cap} fit in {own[i]} columns). "
+                                     "Ask for fewer or choose a wider level.")
     need: dict[str, int] = {}
     for c in constraints(norm):
         need[c["topic"]] = need.get(c["topic"], 0) + c["lo"]
@@ -122,6 +157,14 @@ def check_feasible(norm, width: int) -> None:
         cap = int(_A["capacity_per_16_cols"].get(t, 99) * width / WINDOW)
         if n > cap:
             raise ValueError(f"{n} x {t} will not fit in {width} columns (at most about {cap}). Ask for fewer or choose a wider level.")
+
+
+def scene_for_windows_like(norm, n: int) -> list[int]:
+    """The window -> scene map the generator will use for this sentence (same rule as generate.full_level.scene_for_windows)."""
+    s, w = len(norm.scenes), scene_weights(norm)
+    if not w or n < s:
+        return [min(s - 1, k * s // n) for k in range(n)]
+    return [i for i, c in enumerate(allocate_windows(w, n)) for _ in range(c)]
 
 
 def _phrases_of(caption: str) -> list[str]:

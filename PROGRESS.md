@@ -210,3 +210,17 @@ Re-checked the pasted mission against current main: U1/U2/U4/U8-style count prob
 What changed / why / see it: `text/normalizer.py` (ORDINALS, REF_PREPS, FLAT_WORDS), `generate/adherence.py: check_feasible`, `app/service.py` messages. Full suite 477 passed.
 NOT done: positional planning, model RCA/retraining (H3-H6), subagent rounds, UX pass at 3 viewports, deployed-app re-check.
 - audit2 later the same day: start/end phrases ("X at the start and Y at the end") become ordered scenes (10/10 seeds honoured); `adherence.evaluate_both` judges counts on the raw AND the displayed grid (H8); phone hint to open the side panel; browser pass at 1920x1080, 1280x720, 390x844 with 50 Dice clicks each: 0 defects (`evidence/audit2/`); `reports/audit2/{TARGETS,MODEL_RCA,LOG}.md`, `scripts/audit2_model_rca.py`. 480 tests pass, ruff clean.
+
+
+## 2026-11-29 hand-over to a new machine; honest notices, exact positions, fine-tune start (branch `fix/honest-notices`)
+Done (each has tests; see `NEW_LAPTOP.md` section 2 for the list):
+- UI: never "Counts match" for a partly understood sentence; `each/per pipe` no longer adds a pipe; cloud time budget 45 -> 90 s (a slow CPU ran out of redraws at 45 s); About shows the commit.
+- `text/positional.py`: before the first / after the last / between (two, or first and second) pipe become ordered scenes; contradictions refused with a sentence; windows shared by need. With a stand-in sampler
+  (follows captions, wrong 1 time in 3) the whole pipeline met 72/72 sentences and the independent judge (`scripts/audit_positional.py: judge`) agreed every time it said met. With the REAL model on a loaded CPU box
+  both of the first two seeds missed inside the 90 s budget (`reports/audit3/first`): not a pass rate, CPU timing only; the GPU laptop must measure it.
+- `Trainer.init_from_export` + `--init-from-export`: fine-tune from the bundle (the full checkpoint is gone); overlay `configs/ablations/ft_tuned_from_bundle.yaml`.
+- Bootstrap verified on a CPU box: fetch_data, build_index, make_splits --check (identical to the committed split), fetch_models.
+What changed / why / see it: `src/text2mario/text/positional.py` (module docstring), `generate/adherence.py: allocate_windows/scene_weights`, `train/loop.py: init_from_export`; try
+`python scripts/audit_positional.py --label x --cases user_example --seeds 9301`.
+Doc conflicts: earlier PROGRESS said audit2 was "not pushed"; those commits are on main. HANDOFF date was stale (fixed).
+Blocked / needs the GPU laptop: every speed/VRAM number (rule 14), CUDA-graph tests, real positional pass rates, any training (options A-D in NEW_LAPTOP.md section 4).

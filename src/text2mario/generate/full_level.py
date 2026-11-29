@@ -52,10 +52,14 @@ def window_seed(seed: int, k: int, attempt: int) -> int:
     return int(hashlib.sha256(f"{seed}:{k}:{attempt}".encode()).hexdigest()[:12], 16)
 
 
-def scene_for_windows(captions: list[str], n: int) -> list[int]:
-    """Spread the scenes over n windows in order, each scene covering a contiguous run (doc 20 §3.1)."""
+def scene_for_windows(captions: list[str], n: int, weights: list[float] | None = None) -> list[int]:
+    """Spread the scenes over n windows in order, each scene covering a contiguous run (doc 20 §3.1).
+    weights (optional, one per scene): a scene with more to place gets more windows (largest-remainder split, every scene keeps at least one
+    window while there are enough windows, see adherence.allocate_windows); None = the even split used until now."""
     s = len(captions)
-    return [min(s - 1, k * s // n) for k in range(n)]
+    if not weights or len(weights) != s or n < s:
+        return [min(s - 1, k * s // n) for k in range(n)]
+    return [i for i, c in enumerate(adherence.allocate_windows(weights, n)) for _ in range(c)]
 
 
 def _unet(unet, device: str):
@@ -131,7 +135,7 @@ def generate(bundle, text: str, *, seed: int, w: float = 5.0, width: int = 48, s
     scenes = [s.caption for s in norm.scenes] or [""]            # an empty prompt generates an unconditioned level
     forbid = sorted({f for s in norm.scenes for f in s.forbid})
     n = n_windows(width)
-    scene_of = scene_for_windows(scenes, n)
+    scene_of = scene_for_windows(scenes, n, adherence.scene_weights(norm))
     if adherence.enabled():
         adherence.check_feasible(norm, width)                       # contradiction / impossible count -> ValueError with a clear message
     use_adh = adherence.enabled() and bool(norm.scenes)

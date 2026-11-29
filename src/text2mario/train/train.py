@@ -48,6 +48,8 @@ def main(argv=None) -> None:
     ap.add_argument("--config", required=True)
     ap.add_argument("--machine", default=None)
     ap.add_argument("--resume", default=None)
+    ap.add_argument("--init-from-export", default=None, dest="init_export",
+                    help="fine-tune from an exported bundle dir (e.g. app/model): EMA weights, fresh optimiser, step 0 (NOT a resume)")
     ap.add_argument("--run-dir", default=None)
     ap.add_argument("--device", default=None)
     ap.add_argument("--set", action="append", default=[], dest="overrides")
@@ -65,8 +67,12 @@ def main(argv=None) -> None:
         torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = True
     run = Path(a.run_dir) if a.run_dir else make_run_dir(cfg, machine)
     tr = Trainer(cfg, run, device)
+    if a.resume and a.init_export:
+        raise SystemExit("--resume and --init-from-export are different things: pick one")
     if a.resume:
         tr.resume(a.resume)
+    elif a.init_export:
+        tr.init_from_export(a.init_export)
     if a.dry_run:
         for _ in range(2):
             print(tr.train_step())

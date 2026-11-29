@@ -29,6 +29,6 @@ def verify(files=("datasets/Mar1and2_LevelsAndCaptions-regular.json",)) -> None:
     m = json.loads((ROOT / "data" / "MANIFEST.json").read_text(encoding="utf-8"))
     for rel in files:
         entry = m["sources"]["MarioDiffusion"]["files"][rel]
-        actual = content_hash(ROOT / entry["copied_to"])
+        actual = content_hash(ROOT / entry["copied_to"].replace("\\", "/"))
         if actual != entry["sha256_content"]:
             raise RuntimeError(f"data hash mismatch for {rel}: {actual} != {entry['sha256_content']}")

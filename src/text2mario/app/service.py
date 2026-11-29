@@ -85,6 +85,8 @@ WARNING_TEXT = {      # normalizer warning code -> plain sentence for the person
     "NEGATION_FORBID": "Things you ruled out (no ...) are checked on the generated level.",
     "NEGATION_ONLY": "Only prohibitions were given, so a plain flat level is used as the starting point.",
     "POSITION_NOT_PLANNED": "Where things go (before / after / at the start or end) is NOT controlled: only how many of each. Use 'then' to put scenes in order.",
+    "POSITION_PLANNED": "Before / after / between were turned into parts of the level in left-to-right order, and are checked on the generated tiles.",
+    "POSITION_MIDDLE": "Objects that are neither before the first nor after the last were placed somewhere among the reference objects (not at an exact spot).",
     "FLAT_REQUEST": "A flat level was asked for: a plain floor, and the level is checked to contain no enemies, pipes, coins, blocks or cannons.",
     "GAPS_NOT_VERIFIED": "Gaps in the floor or ceiling are requested from the model, but their number is NOT checked afterwards.",
     "POSITIONAL_IGNORED": "Words like left/right/top are not supported; the order of 'then' scenes is used instead.",
@@ -96,7 +98,7 @@ WARNING_TEXT = {      # normalizer warning code -> plain sentence for the person
 
 
 # Warnings that mean "part of the sentence did NOT shape the level".  The success banner must not say "counts match" without them.
-NOT_FOLLOWED = ("POSITION_NOT_PLANNED", "UNKNOWN_WORDS", "POSITIONAL_IGNORED", "THEME_UNSUPPORTED", "EMPTY_SCENE", "DUPLICATE_TOPIC", "CLAMPED")
+NOT_FOLLOWED = ("POSITION_NOT_PLANNED", "POSITION_MIDDLE", "UNKNOWN_WORDS", "POSITIONAL_IGNORED", "THEME_UNSUPPORTED", "EMPTY_SCENE", "DUPLICATE_TOPIC", "CLAMPED")
 
 
 def unfollowed_notes(norm: Normalized) -> list[str]:
