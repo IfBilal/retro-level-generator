@@ -99,8 +99,13 @@ def scene_forbids(norm) -> list[set]:
 
 def need_columns(scene) -> float:
     """Columns a scene needs to hold what it must contain: the widest topic requirement from capacity_per_16_cols (8 = one window's new columns)."""
-    cap = _A["capacity_per_16_cols"]
-    return max([8.0] + [WINDOW * float(lo) / float(cap.get(t, 99)) for t, (lo, _) in scene.want.items() if t in COUNTED])
+    cap, stretch, base = _A["capacity_per_16_cols"], _A.get("stretch_per_window", {}), _A["max_new_per_window"]
+    need = [8.0]
+    for t, (lo, _) in scene.want.items():
+        if t in COUNTED:
+            per = int(stretch.get(t, base.get(t, 1)))                       # most objects of this kind one window can be asked for ('three' has no caption word: 'a few' draws ~7)
+            need.append(max(WINDOW * float(lo) / float(cap.get(t, 99)), STRIDE * math.ceil(lo / per)))    # GPU stress: 3 enemies in ONE window ended 'unmet' (the caption could only say 'a few')
+    return max(need)
 
 
 def scene_weights(norm) -> list[float] | None:

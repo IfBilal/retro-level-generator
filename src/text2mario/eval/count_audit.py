@@ -61,8 +61,11 @@ def detector_objects(grid: np.ndarray, visible_tower_rule: bool = True) -> dict[
         if d.count is None or not d.cells:
             continue
         cells = sorted(d.cells, key=lambda rc: (rc[1], rc[0]))
-        if d.topic in ("rectangular block cluster", "loose block") and min(r for r, _ in cells) >= np.asarray(grid).shape[0] - 2:
-            continue                                               # a one-tile raise of the ground (49 of 50 such 'clusters' in the GPU audit) is terrain relief, not a block object
+        if d.topic in ("rectangular block cluster", "irregular block cluster", "loose block"):
+            g_ = np.asarray(grid)
+            solid_cells = [(r, c) for r, c in cells if int(g_[r, c]) != T.CANNON_SUP]      # a cannon's support tile is part of the cannon, not a loose block
+            if all(r >= g_.shape[0] - 2 for r, _ in solid_cells):
+                continue          # ground relief (a one-tile raise of the ground; 49 of 50 such 'clusters' in the GPU audit) or the second floor row fused to a cannon base is terrain, not a block object
         if d.topic in ("enemy", "coin", "cannon", "question block"):
             out.setdefault(d.topic, []).extend(c for _, c in cells)
             continue

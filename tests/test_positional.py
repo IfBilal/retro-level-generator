@@ -456,3 +456,16 @@ def test_a_gap_request_does_not_repeat_the_gap_phrase_in_every_window():
     assert "gap" not in cap or plan.get("floor gap", 0) > 0
     cap0, plan0 = A.plan_caption(sc, sc.caption, 1, 0, 4, np.zeros((16, 16), np.uint8), 0)[:2]
     assert cap0.startswith("full floor") or "gap" in cap0 and plan0.get("floor gap", 0) > 0
+
+
+def test_floor_row_fused_to_a_cannon_base_is_not_a_block_cluster():
+    """GPU stress: with a two-row floor, a cannon support touching row 14 made the detector report an 'irregular block cluster' that burned the whole draw budget."""
+    import numpy as np
+
+    from text2mario.data import tiles as T
+    from text2mario.generate.adherence import anchors
+    g = np.zeros((16, 32), np.uint8)
+    g[14:] = T.GROUND
+    g[12, 7], g[13, 7] = T.CANNON_TOP, T.CANNON_SUP
+    a = anchors(g)
+    assert a["irregular block cluster"] == [] and a["rectangular block cluster"] == [] and len(a["cannon"]) == 1
