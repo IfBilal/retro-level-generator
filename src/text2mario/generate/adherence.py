@@ -18,14 +18,14 @@ import math
 
 import numpy as np
 
-from text2mario.captions.grammar import CONCEPTS, counted_phrase, parse_phrase
+from text2mario.captions.grammar import CONCEPTS, counted_phrase, gap_word, parse_phrase, quantity_word
 from text2mario.eval.count_audit import detector_objects
 from text2mario.text import normalizer as N
 from text2mario.utils import appcfg
 
 _A = appcfg.load()["adherence"]
 WINDOW, STRIDE = int(appcfg.load()["window"]), int(appcfg.load()["stride"])
-COUNTED = [t for t in CONCEPTS if t not in ("floor", "ceiling")]
+COUNTED = [t for t in CONCEPTS if t not in ("floor", "ceiling")] + ["floor gap"]      # 'floor gap' = a hole in the bottom row, counted on the tiles (count_audit.floor_gaps)
 
 
 def enabled() -> bool:
@@ -76,7 +76,7 @@ def add_extras(norm) -> list[str]:
         covered.add("coin line")
     extras = [t for t in COUNTED if t not in covered]
     for sc in norm.scenes:
-        sc.extras = [t for t in extras if t not in sc.forbid]
+        sc.extras = list(dict.fromkeys(list(sc.extras) + [t for t in extras if t not in sc.forbid]))
     return extras
 
 
@@ -207,6 +207,8 @@ def plan_caption(scene, scene_caption: str, k: int, first_k: int, last_k: int, c
     base = [p for p in _phrases_of(scene_caption) if parse_phrase(p)[0] in ("floor", "ceiling")]
     if _A["default_floor"] and not any(parse_phrase(p)[0] == "floor" for p in base):
         base.insert(0, str(_A["default_floor"]))         # measured: a complete caption ("full floor. one pipe.") is hit more often than "one pipe."
+    if "floor gap" in (set(scene.forbid) | set(getattr(scene, "extras", []))):
+        base = ["full floor" if parse_phrase(p)[0] == "floor" else p for p in base]          # no gaps wanted here: the window is asked for a whole floor
     phrases, plan = list(base), {}
     for t in COUNTED:
         if t in scene.forbid or t not in scene.want:
@@ -218,6 +220,10 @@ def plan_caption(scene, scene_caption: str, k: int, first_k: int, last_k: int, c
         cap = max(int(_A["max_new_per_window"].get(t, 1)), math.ceil(tgt / m))      # never below what the scene needs per window
         new = max(0, min(cap, cum - done))
         plan[t] = new
+        if t == "floor gap":                             # a gap is a property of the floor phrase: "floor with one gap" replaces "full floor" in the windows that must add one
+            if new > 0:
+                phrases = [p for p in phrases if parse_phrase(p)[0] != "floor"] + [f"floor with {quantity_word(new)} {gap_word(new)}"]
+            continue
         if new > 0:
             b = N._clamp(t, N.bucket(new), [])
             phrases.append(counted_phrase(t, N.BUCKET_REP[b]))

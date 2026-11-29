@@ -53,6 +53,7 @@ adherence:
     rectangular block cluster: 1
     irregular block cluster: 1
     loose block: 1
+    floor gap: 1
   capacity_per_16_cols:  # a request above (this x width/16) cannot fit; it is rejected with a message instead of silently clamped
     pipe: 2
     enemy: 4
@@ -67,5 +68,6 @@ adherence:
     rectangular block cluster: 2
     irregular block cluster: 2
     loose block: 6
+    floor gap: 3
   count_as:              # which detector topics count towards a requested topic
     pipe: [pipe, upside down pipe]   # a broken fragment is NOT a pipe: the sanitizer removes it from what the player sees, so counting it made right levels 'unmet' (GPU audit: 15-17 s of futile resampling)

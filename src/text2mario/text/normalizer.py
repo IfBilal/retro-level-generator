@@ -303,6 +303,7 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
     ordinals: dict[str, int] = {}               # topic -> highest "Nth <topic>" the sentence refers to
     vague: dict[str, bool] = {}                 # topic -> was the quantity a vague word ("several") rather than a numeral?
     floor_gap_q = floor_chunk_q = ceil_gap_q = None
+    gap_exact = None                            # exact number of FLOOR gaps asked for with a numeral: counted on the generated tiles like any other object
     for idx, (a, b, topic, pl, kind) in enumerate(spans):
         # negation scope: a negation token directly before (possibly through a coordinated list)
         q, neg, first = _qty_before(toks, a, taken)
@@ -321,6 +322,8 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
         if kind in ("floorfull", "giant", "floornoun", "ceilfull", "rowmarker"):
             if kind == "floorfull":
                 sc.topics["floor"] = "full"
+                if not neg and "floor gap" not in sc.extras:
+                    sc.extras.append("floor gap")                    # "solid ground" / "flat ground": no holes in it, checked on the tiles (implicit, so not shown in the dev annotations' forbid set)
             elif kind == "giant":
                 sc.topics["floor"] = "chunks:one" if "floor" not in sc.topics or str(sc.topics["floor"]).startswith("full") else sc.topics["floor"]
             elif kind == "ceilfull":
@@ -338,8 +341,14 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
             if neg or q == 0:
                 if not near_ceiling:
                     sc.topics["floor"] = "full"
+                    if "floor gap" not in sc.extras:
+                        sc.extras.append("floor gap")                # "no gaps / no pits / zero holes": a whole floor, verified
                 continue
             val = q if q is not None else (None if pl else 1)
+            if val is not None and not near_ceiling:
+                vague_gap = any(" ".join(toks[first:first + n]) in VAGUE for n in (4, 3, 2, 1)) and val > 2 if q is not None else False
+                if not vague_gap:
+                    gap_exact = val                                  # '3 gaps', 'one pit', 'two holes': exact
             default = _CLAMP["bare_plural_default"].get("ceiling_gaps" if near_ceiling else "floor_gaps", "two") if _CLAMP else "two"
             bk = bucket(val) if val is not None else default
             if val is None:
@@ -446,7 +455,10 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
     for t, n_ref in ordinals.items():                       # "the 4th pipe" of 3 pipes can never exist
         if t in sc.want and sc.want[t][1] < n_ref:
             sc.warnings.append(f"CONTRADICTION_ORDINAL:{t}:{n_ref}:{sc.want[t][1]}")
-    if any(str(v).startswith(("gaps", "chunks")) for v in sc.topics.values()):
+    if gap_exact is not None and "floor gap" not in sc.extras:
+        sc.want["floor gap"] = [gap_exact, gap_exact]
+    unverified = [v for v in sc.topics.values() if str(v).startswith("chunks") or (str(v).startswith("gaps") and gap_exact is None)]
+    if unverified:
         sc.warnings.append("GAPS_NOT_VERIFIED")
     if POSITION_RE.search(" ".join(toks)) and "POSITION_NOT_PLANNED" not in sc.warnings:
         sc.warnings.append("POSITION_NOT_PLANNED")
@@ -618,7 +630,7 @@ def normalize(text: str, max_scenes: int = MAX_SCENES) -> Normalized:
         # "a completely flat level" already maps to a full floor, but flat also means nothing else is on it
         from text2mario.captions.grammar import CONCEPTS
         for sc in scenes:
-            sc.forbid = [c for c in CONCEPTS if c not in ("floor", "ceiling")]
+            sc.forbid = [c for c in CONCEPTS if c not in ("floor", "ceiling")] + ["floor gap"]
             sc.warnings.append("FLAT_REQUEST")
         warns.append("FLAT_REQUEST")
     ignored: list = []

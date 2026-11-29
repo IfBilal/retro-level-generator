@@ -57,7 +57,8 @@ def test_a_staircase_up_is_one_staircase():
 
 
 def test_gap_counts_are_flagged_as_not_verified():
-    assert "GAPS_NOT_VERIFIED" in normalize("nine gaps").warnings
+    assert "GAPS_NOT_VERIFIED" in normalize("a giant gap").warnings              # chunks are still not counted on the tiles
+    assert normalize("nine gaps").scenes[0].want["floor gap"] == [9, 9]                  # numbered gaps are verified now
     assert "NOT checked" in explain_warning("GAPS_NOT_VERIFIED")
 
 

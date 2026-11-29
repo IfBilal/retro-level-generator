@@ -118,7 +118,7 @@ def test_negation_forms_all_create_a_forbid(noun):
     for form in (f"no {NOUNS[noun]}", f"without {NOUNS[noun]}", f"zero {NOUNS[noun]}", f"a flat level with no {NOUNS[noun]}"):
         n = normalize(form)
         assert n.scenes and n.scenes[0].forbid == [noun], form
-        assert A.constraints(n) == [{"scene": 0, "topic": noun, "lo": 0, "hi": 0, "implicit": False}]
+        assert [c for c in A.constraints(n) if not c["implicit"]] == [{"scene": 0, "topic": noun, "lo": 0, "hi": 0, "implicit": False}]
 
 
 def test_scene_counts_follow_the_sentence_order():

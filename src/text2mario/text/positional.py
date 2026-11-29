@@ -78,7 +78,9 @@ def _topic(phrase: str | None) -> str | None:
     if not phrase:
         return None
     spans, _ = N._match_nouns(N._tokens(phrase))
-    return spans[0][2] if spans else None
+    if not spans:
+        return None
+    return "floor gap" if spans[0][4] == "gap" else spans[0][2]            # 'gaps / pits / holes' are floor gaps: countable and placeable like any object
 
 
 def _noun_before(prefix: str, not_topic: str | None) -> str | None:

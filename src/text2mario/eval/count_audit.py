@@ -82,6 +82,24 @@ def detector_objects(grid: np.ndarray, visible_tower_rule: bool = True) -> dict[
     if visible_tower_rule:
         out["tower (detector)"] = out.pop("tower", [])             # kept for the cross-check
         out["tower"] = visible_towers(grid)
+    out["floor gap"] = floor_gaps(grid)
+    return out
+
+
+def floor_gaps(grid: np.ndarray) -> list[int]:
+    """Leftmost column of every gap in the FLOOR row: a maximal run of non-solid tiles in the bottom row (the detector's own rule for 'floor with N gaps':
+    passable or enemy tiles).  A hole can start at the very first column of the grid; a run that continues past the last column counts once."""
+    g = np.asarray(grid)
+    row = g[-1]
+    solid = np.isin(row, list(T.SOLID))
+    out, c = [], 0
+    while c < len(row):
+        if solid[c]:
+            c += 1
+            continue
+        out.append(c)
+        while c < len(row) and not solid[c]:
+            c += 1
     return out
 
 
