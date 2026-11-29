@@ -50,11 +50,14 @@ def test_impossible_or_unclear_is_refused_with_a_sentence(t):
         A.check_feasible(normalize(t), 48)
 
 
-def test_each_is_still_refused_and_never_adds_a_pipe():
+def test_each_is_understood_and_never_adds_a_pipe():
+    """'1 enemy before each pipe' is now a supported sentence: one enemy in front of every pipe.  It must never turn 3 pipes into 4."""
     n = normalize("exactly 3 pipes with 1 enemy before each pipe")
-    assert n.scenes[0].want["pipe"] == [3, 3]
+    assert [s.want for s in n.scenes] == [{"enemy": [1, 1]}, {"pipe": [1, 1]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}]
+    assert "POSITION_PLANNED" in n.warnings and not any(w.startswith("UNSUPPORTED_PHRASE") for w in n.warnings)
+    A.check_feasible(n, 80)
     with pytest.raises(ValueError):
-        A.check_feasible(n, 48)
+        A.check_feasible(n, 48)                      # six parts do not fit in the five windows of a 48-column level: said, not guessed
 
 
 def test_part_that_cannot_fit_in_its_columns_is_refused():
@@ -255,3 +258,51 @@ def test_a_prohibition_still_sees_an_enemy_standing_on_a_pipe():
     g[10, 25] = T.ENEMY_ID                                                   # an enemy on top of the middle pipe: forbidden in the pipe part
     r = A.evaluate(g, n, scene_of, 48)
     assert r["status"] == "unmet" and any(u["topic"] == "enemy" and u["hi"] == 0 and u["got"] == 1 for u in r["unmet"])
+
+
+# ---------------------------------------------------------------- sentence styles found by reading 70 realistic sentences (silent misreadings)
+def test_a_bare_repeat_never_resets_an_explicit_count():
+    """'4 pipes and 3 enemies, enemies on the far left' used to give 2 enemies (the bare plural default replaced the 3)."""
+    assert wants("4 pipes and 3 enemies, enemies on the far left") == [{"pipe": [4, 4], "enemy": [3, 3]}]
+    assert wants("5 pipes and 4 enemies but the enemies should come after all the pipes") == [{"pipe": [5, 5]}, {"enemy": [4, 4]}]
+    assert wants("4 pipes and 3 enemies, and 2 more enemies") == [{"pipe": [4, 4], "enemy": [5, 5]}]       # an explicit 'more' still ADDS (that is not a bare repeat)
+
+
+def test_the_last_enemy():
+    n = normalize("3 pipes and 3 enemies, the last enemy after the last pipe")      # only the rightmost enemy is placed; the other two go among the pipes, said so
+    assert [s.want for s in n.scenes] == [{"pipe": [3, 3], "enemy": [2, 2]}, {"enemy": [1, 1]}] and "POSITION_MIDDLE" in n.warnings
+    n = normalize("3 pipes and 3 enemies, the last enemy before the first pipe")                 # the rightmost enemy is before pipe 1: all three are
+    assert [s.want for s in n.scenes] == [{"enemy": [3, 3]}, {"pipe": [3, 3]}]
+    assert wants("put 3 pipes and 5 enemies, 3 enemies before the first pipe and the last two enemies after the last pipe")[-1] == {"enemy": [2, 2]}
+
+
+@pytest.mark.parametrize("t,expect", [
+    ("5 pipes and 4 enemies, 2 enemies in front of the first pipe and 2 behind the last pipe", [{"enemy": [2, 2]}, {"pipe": [5, 5]}, {"enemy": [2, 2]}]),
+    ("5 pipes and 4 enemies, 2 enemies left of the first pipe and 2 right of the last pipe", [{"enemy": [2, 2]}, {"pipe": [5, 5]}, {"enemy": [2, 2]}]),
+    ("5 pipes and 4 enemies, 2 enemies ahead of the first pipe and 2 past the last pipe", [{"enemy": [2, 2]}, {"pipe": [5, 5]}, {"enemy": [2, 2]}]),
+    ("4 pipes and 3 enemies, 3 enemies after all the pipes", [{"pipe": [4, 4]}, {"enemy": [3, 3]}]),
+    ("4 pipes and 3 enemies, 3 enemies before all the pipes", [{"enemy": [3, 3]}, {"pipe": [4, 4]}]),
+    ("3 pipes, 2 enemies before the first and 1 after the last", [{"enemy": [2, 2]}, {"pipe": [3, 3]}, {"enemy": [1, 1]}]),
+])
+def test_position_synonyms_and_omitted_reference_noun(t, expect):
+    assert wants(t) == expect, t
+
+
+def test_each_pipe_and_between_each_pair():
+    assert wants("3 pipes and 3 enemies, 1 enemy after each pipe") == [{"pipe": [1, 1]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}, {"enemy": [1, 1]}]
+    assert wants("4 pipes and 3 enemies, 1 enemy between each pair of pipes") == [{"pipe": [1, 1]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}]
+    with pytest.raises(ValueError):                                              # 2 per pipe x 3 pipes = 6 > the 4 enemies asked for
+        A.check_feasible(normalize("3 pipes and 4 enemies, 2 enemies before each pipe"), 80)
+
+
+@pytest.mark.parametrize("t", ["between 2 and 4 pipes", "more pipes than enemies", "between two and five coins"])
+def test_ranges_and_comparisons_are_refused_not_guessed(t):
+    n = normalize(t)
+    assert any(w.startswith("UNSUPPORTED_PHRASE") for w in n.warnings), n.warnings
+    with pytest.raises(ValueError):
+        A.check_feasible(n, 80)
+
+
+def test_filler_word_exactly_is_not_reported_as_unknown():
+    n = normalize("I want exactly 4 pipes")
+    assert not any(w.startswith("UNKNOWN_WORDS") for w in n.warnings) and n.scenes[0].want == {"pipe": [4, 4]}

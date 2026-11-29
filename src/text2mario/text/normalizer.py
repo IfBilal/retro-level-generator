@@ -54,7 +54,8 @@ ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth
 REF_PREPS = {"before", "after", "between", "past", "beyond", "until", "since"}
 # bounds, multipliers, negated quantities and "everything but": the parser only knows exact amounts and plain prohibitions, so these are refused
 UNSUPPORTED_RE = re.compile(r"\b(?:at most|at least|no more than|no fewer than|up to|not (?:too )?(?:many|much|few)|(?:\d+|" + "|".join(NUMBERS)
-                            + r") or (?:\d+|" + "|".join(NUMBERS) + r")\b|each|per|sets? of|groups? of|everything but|anything but|all but|only (?:pipes|enemies|coins))\b")
+                            + r") or (?:\d+|" + "|".join(NUMBERS) + r")\b|each|per|sets? of|groups? of|everything but|anything but|all but|only (?:pipes|enemies|coins)"
+                            + r"|between (?:\d+|" + "|".join(NUMBERS) + r") and (?:\d+|" + "|".join(NUMBERS) + r")|(?:more|fewer|less) [a-z]+(?: [a-z]+)? than)\b")
 POSITION_RE = re.compile(r"\b(?:before|after|between|beyond|past|at the (?:start|end|beginning)|near the (?:start|end))\b")
 # a request for an empty / flat level: a plain floor with everything else ruled out (checked on the raw level like any "no X")
 FLAT_WORDS = {"flat", "flatland", "empty", "blank", "bare", "barren", "featureless"}
@@ -400,6 +401,9 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
             is_vague = any(" ".join(toks[first:first + n]) in VAGUE for n in (4, 3, 2, 1)) and val > 2
         more = any(t in ("more", "another", "extra", "additional") for t in toks[max(0, a - 3):a])
         surface = " ".join(toks[a:b])
+        if topic in counts and q is None and pl and not more:
+            sc.warnings.append("REPEATED_MENTION")                            # "4 enemies ... the enemies / enemies on the far left": refers back to the amount already
+            continue                                                          # given; it used to reset it to the default (4 became 2)
         if topic in counts:
             sc.warnings.append("DUPLICATE_TOPIC")
             adds = more or surfaces.get(topic) not in (None, surface)         # another word for the same thing is another one of them
@@ -447,7 +451,8 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
         sc.warnings.append("POSITION_NOT_PLANNED")
     known = (STOP | ADJ | POSITIONAL | THEMES | FLAT_WORDS | set(ORDINALS) | REF_PREPS | set(NUMBERS) | set(STYLE) | set(NEG)
              | {"but", "also", "plus", "then", "and", "or", "not", "no", "x", "than", "more", "less", "up", "down", "out", "all", "i", "you", "me",
-                "my", "we", "it", "its", "this", "that", "so", "very", "really", "too", "ground", "floor", "start", "end", "half", "side", "row"})
+                "my", "we", "it", "its", "this", "that", "so", "very", "really", "too", "ground", "floor", "start", "end", "half", "side", "row",
+                "exactly", "precisely"})
     vague_words = {w for ph in VAGUE for w in ph.split()}
     sc.ignored = [t for k, t in enumerate(toks) if not consumed[k] and t.isalpha() and len(t) > 2 and t not in known and t not in vague_words]
     if sc.ignored:
@@ -621,9 +626,11 @@ def normalize(text: str, max_scenes: int = 8) -> Normalized:
         flat.warnings.append("FLAT_REQUEST")
         scenes.append(flat)
         warns = [w for w in warns if w != "EMPTY_SCENE"] + ["FLAT_REQUEST"]
-    m = UNSUPPORTED_RE.search(unicodedata.normalize("NFKC", text).lower())     # on the typed words: "not many" must not become "no many" first
-    if m:
+    for m in UNSUPPORTED_RE.finditer(unicodedata.normalize("NFKC", text).lower()):   # on the typed words: "not many" must not become "no many" first
+        if m.group(0) in ("each", "per") and "POSITION_PLANNED" in warns:
+            continue                                        # "1 enemy before each pipe" was turned into ordered scenes by text/positional.py
         warns.append(f"UNSUPPORTED_PHRASE:{m.group(0)}")
+        break
     for sc in scenes:                                       # warnings that used to stay inside the scene and never reached the page
         warns += [w for w in sc.warnings if w.startswith("CLAMPED:") or w in ("DUPLICATE_TOPIC", "BARE_PLURAL_DEFAULT")]
         if sc.ignored:

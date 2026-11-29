@@ -29,20 +29,37 @@ from text2mario.text import normalizer as N
 
 _ORDW = "first|second|third|fourth|fifth|sixth"
 _ORD = {w: i + 1 for i, w in enumerate(_ORDW.split("|"))}
-_COP = r"(?:is\s+|are\s+|goes\s+|go\s+|should\s+be\s+|should\s+go\s+|stands?\s+|comes?\s+)?"
-_WORD = r"(?!(?:and|then|with|or|but|plus|so|before|after|between|the|to|is|are|goes|go|should|be|stands?|comes?)\b)[a-z]+"
+LAST = 10 ** 6                                        # "the last enemy": numbered by the total, resolved once the total is known
+_VERBS = r"(?:be|go|goes|come|comes|stand|stands|sit|sits|is|are|appear|appears|placed|put|located)"
+_COP = rf"(?:(?:(?:should|must|will|can|to)\s+)?{_VERBS}\s+)?"
+_STOPW = rf"and|then|with|or|but|plus|so|before|after|between|the|to|should|must|will|can|{_VERBS}"
+_WORD = rf"(?!(?:{_STOPW})\b)[a-z]+"
 _NOUN = rf"{_WORD}(?: {_WORD})?"
 _NUM = r"(?:\d+|" + "|".join(sorted((w for w in N.NUMBERS if N.NUMBERS[w] <= 20), key=len, reverse=True)) + r"|an?)"
 _LEAD = r"(?:(?:and|,)\s+)?(?:the\s+(?:first|last|other|remaining|rest)\s+)?"
 _LEAD0 = r"(?:(?:and|,)\s+)?"
 _REL = rf"(?P<rel>before|after)\s+the\s+(?P<which>first|last)(?:\s+(?P<ref>{_NOUN}))?"
+_NOTNUM = rf"(?!(?:{_NUM}|first|second|third|fourth|fifth|sixth|last|other|others|remaining|rest)\b)"
 # priority order: the first pattern that claims a stretch of text wins
-ORDINAL = re.compile(rf"{_LEAD0}(?:the\s+)?(?P<ord>{_ORDW})\s+(?P<ent>{_NOUN})\s+{_COP}(?:{_REL}|between\s+the\s+(?P<o1>{_ORDW})\s+and\s+(?:the\s+)?(?P<o2>{_ORDW})\s+(?P<ref2>{_NOUN}))")
+ORDINAL = re.compile(rf"{_LEAD0}(?:the\s+)?(?P<ord>{_ORDW}|last)\s+(?!(?:\d|{_NUM})\b)(?P<ent>{_NOUN})\s+{_COP}(?:{_REL}|between\s+the\s+(?P<o1>{_ORDW})\s+and\s+(?:the\s+)?(?P<o2>{_ORDW})\s+(?P<ref2>{_NOUN}))")
+EACH = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}(?:(?P<rel>before|after)\s+(?:each|every)\s+(?P<ref>{_NOUN})|between\s+(?:each|every)\s+(?:two\s+|pair\s+of\s+)?(?P<ref2>{_NOUN}))")
 ALL_OF = re.compile(rf"{_LEAD0}(?:all(?:\s+of)?(?:\s+the)?|every)\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
+ALL_THE = re.compile(rf"{_LEAD0}the\s+{_NOTNUM}(?P<ent>{_NOUN})\s+{_COP}{_REL}")           # "the enemies should come after the last pipe" = all of them
 REST_OF = re.compile(rf"{_LEAD0}(?:the\s+)?(?:rest|remaining(?:\s+ones)?|others?)(?:\s+of\s+the\s+(?P<ent>{_NOUN}))?\s+{_COP}{_REL}")
 BEFORE_AFTER = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
 BETWEEN = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}between\s+(?:the\s+)?(?:(?P<fs>(?P<o1>{_ORDW}) and (?:the )?(?P<o2>{_ORDW}))\s+|(?:two|2)\s+)?(?P<ref>{_NOUN})")
-_PATTERNS = (("ord", ORDINAL), ("all", ALL_OF), ("rest", REST_OF), ("num", BEFORE_AFTER), ("btw", BETWEEN))
+_PATTERNS = (("ord", ORDINAL), ("each", EACH), ("all", ALL_OF), ("allthe", ALL_THE), ("rest", REST_OF), ("num", BEFORE_AFTER), ("btw", BETWEEN))
+# words for before / after that people use; only when a reference follows ("in front of THE first pipe"), so ordinary sentences are untouched
+_BEFORE_SYN = re.compile(r"\b(?:in front of|ahead of|to the left of|on the left of|left of|prior to)\s+(?=(?:the|all|each|every)\b)")
+_AFTER_SYN = re.compile(r"\b(?:behind|beyond|past|to the right of|on the right of|right of|further than)\s+(?=(?:the|all|each|every)\b)")
+_ALL_REF = re.compile(r"\b(before|after)\s+all(?:\s+of)?\s+the\s+")
+
+
+def _canon_words(text: str) -> str:
+    """'in front of the first pipe' -> 'before the first pipe'; 'after all the pipes' -> 'after the last pipes'; 'before all the pipes' -> 'before the first pipes'."""
+    text = _BEFORE_SYN.sub("before ", text)
+    text = _AFTER_SYN.sub("after ", text)
+    return _ALL_REF.sub(lambda m: f"{m.group(1)} the {'first' if m.group(1) == 'before' else 'last'} ", text)
 
 
 @dataclass
@@ -90,6 +107,7 @@ def _exact(want: dict, topic: str) -> int | None:
 
 def rewrite(text: str) -> Rewrite | None:
     """See the module docstring.  `text` is already lower-cased and whitespace-normalised."""
+    text = _canon_words(text)
     if not re.search(r"\b(before|after|between)\b", text):
         return None
     clauses = _clauses(text)
@@ -142,6 +160,9 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
         ent_topics = {_topic(c["m"].groupdict().get("ent")) for c in clauses} - {None}
         twos = [t for t, (lo, hi) in want.items() if t not in ent_topics and lo == hi == 2]
         ref_topic = twos[0] if len(twos) == 1 else None
+        if ref_topic is None and not any(c["kind"] == "btw" for c in clauses):       # "3 pipes, 2 enemies before the first and 1 after the last": the one other exact object
+            cands = [t for t, (lo, hi) in want.items() if t not in ent_topics and lo == hi]
+            ref_topic = cands[0] if len(cands) == 1 else None
     if ref_topic is None:
         return None if any(c["kind"] == "btw" for c in clauses) else _fail(
             text, "After 'the last' / 'the first' say what it is (for example 'after the last pipe').")
@@ -165,6 +186,18 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
         if et == ref_topic:
             return _fail(text, f"'{ent_s}' cannot be placed before or after itself.")
         e = ents.setdefault(et, {"surface": ent_s, "slots": {}, "ord_before": 0, "ord_after": None, "rest": [], "first_between": None})
+        if kind == "each":                                                 # "1 enemy before each pipe", "2 enemies between each pair of pipes"
+            if g.get("rel") == "before":
+                rng = range(0, n_ref)
+            elif g.get("rel") == "after":
+                rng = range(1, n_ref + 1)
+            else:
+                if n_ref < 2:
+                    return _fail(text, f"'Between each pair' needs at least two {ref_surface}.")
+                rng = range(1, n_ref)
+            for sl in rng:
+                e["slots"][sl] = e["slots"].get(sl, 0) + _num(g["q"])
+            continue
         if kind == "btw" or (kind == "ord" and g.get("o1")):
             if g.get("fs") or g.get("o1"):
                 o1, o2 = _ORD[g["o1"]], _ORD[g["o2"]]
@@ -178,7 +211,7 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
                     return _fail(text, f"'Between' needs exactly two {ref_surface}: say '2 {ref_surface}' (for 3 or more, say between which two, for example 'between the first and second').")
                 slot = 1
             if kind == "ord":
-                if _ORD[g["ord"]] != 1:
+                if g["ord"] != "first":
                     return _fail(text, "For 'between' I understand 'the first enemy between the first and second pipe' (the leftmost enemy); say a number for the others.")
                 e["first_between"] = slot
                 e["slots"][slot] = e["slots"].get(slot, 0) + 1
@@ -190,12 +223,12 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
         slot = 0 if g["rel"] == "before" else n_ref
         if kind == "num":
             e["slots"][slot] = e["slots"].get(slot, 0) + _num(g["q"])
-        elif kind == "all":
+        elif kind in ("all", "allthe"):
             e.setdefault("all", []).append(slot)
         elif kind == "rest":
             e["rest"].append(slot)
         else:                                        # ordinal: enemies are numbered left to right
-            k = _ORD[g["ord"]]
+            k = LAST if g["ord"] == "last" else _ORD[g["ord"]]
             if slot == 0:
                 e["ord_before"] = max(e["ord_before"], k)
             else:
@@ -209,9 +242,13 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
         if total is None and et in want:
             return _fail(text, f"Use an exact number for the {e['surface']} (not a vague word) when you say where they go.")
         slots = dict(e["slots"])
-        needs_total = bool(e.get("all") or e["rest"] or e["ord_after"] is not None)
+        needs_total = bool(e.get("all") or e["rest"] or e["ord_after"] is not None or e["ord_before"] == LAST)
         if needs_total and total is None:
             return _fail(text, f"Say how many {e['surface']} there are in total (for example '4 {e['surface']}'), so I can tell which ones are 'all', 'the rest' or 'the second'.")
+        if e["ord_before"] == LAST:
+            e["ord_before"] = total                                  # "the last enemy before the first pipe": the rightmost one, so all of them are
+        if e["ord_after"] == LAST:
+            e["ord_after"] = total                                   # "the last enemy after the last pipe": only the rightmost one is certain
         for slot in e.get("all", []):
             slots[slot] = slots.get(slot, 0) + total
         if e["ord_before"]:

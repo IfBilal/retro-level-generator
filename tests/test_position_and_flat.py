@@ -94,7 +94,8 @@ def test_each_pipe_is_a_reference_not_an_extra_pipe():
     """'exactly 3 pipes with 1 enemy before each pipe' used to parse as 4 pipes (then be refused); the count must stay 3."""
     from text2mario.text.normalizer import normalize
     for t in ("exactly 3 pipes with 1 enemy before each pipe", "three pipes and one enemy per pipe"):
-        assert normalize(t).scenes[0].want["pipe"] == [3, 3], t
+        n = normalize(t)
+        assert sum(sc.want.get("pipe", [0, 0])[0] for sc in n.scenes) == 3, t         # never 4: 'each pipe' is a reference, not another pipe
 
 
 def test_partial_understanding_is_reported():
