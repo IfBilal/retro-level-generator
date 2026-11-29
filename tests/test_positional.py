@@ -368,3 +368,65 @@ def test_between_the_first_two_and_the_last_two_pipes():
     assert wants("2 pipes and 1 enemy, 1 enemy between the last two pipes") == [{"pipe": [1, 1]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}]
     with pytest.raises(ValueError):
         A.check_feasible(normalize("1 pipe and 2 enemies, 2 enemies between the last two pipes"), 80)       # one pipe has no neighbour
+
+
+def test_all_the_x_between_the_pipes():
+    assert wants("4 coins and 2 pipes, all the coins between the pipes") == [{"pipe": [1, 1]}, {"coin": [4, 4]}, {"pipe": [1, 1]}]
+    assert wants("5 enemies and 4 pipes, all the enemies between the first and second pipe") == [{"pipe": [1, 1]}, {"enemy": [5, 5]}, {"pipe": [3, 3]}]
+    with pytest.raises(ValueError):
+        A.check_feasible(normalize("2 pipes, all the coins between the pipes"), 80)            # 'all' of how many coins?
+
+
+def test_before_and_after_any_numbered_pipe():
+    """'Minute details': 2 enemies before the third pipe = in the gap directly in front of pipe 3 (between pipe 2 and 3)."""
+    n = normalize("4 pipes and 2 enemies, 2 enemies before the third pipe")
+    assert [s.want for s in n.scenes] == [{"pipe": [2, 2]}, {"enemy": [2, 2]}, {"pipe": [2, 2]}] and "POSITION_ADJACENT" in n.warnings
+    n = normalize("4 pipes and 3 coins, 3 coins after the first pipe")
+    assert [s.want for s in n.scenes] == [{"pipe": [1, 1]}, {"coin": [3, 3]}, {"pipe": [3, 3]}] and "POSITION_ADJACENT" in n.warnings
+    n = normalize("3 pipes and 1 cannon, 1 cannon before the last pipe")
+    assert [s.want for s in n.scenes] == [{"pipe": [2, 2]}, {"cannon": [1, 1]}, {"pipe": [1, 1]}]
+    n = normalize("3 pipes and 2 enemies, 2 enemies before the first pipe")                  # the unambiguous ends carry no 'adjacent' notice
+    assert "POSITION_ADJACENT" not in n.warnings
+    with pytest.raises(ValueError):
+        A.check_feasible(normalize("3 pipes and 2 enemies, 2 enemies before the fourth pipe"), 80)
+    with pytest.raises(ValueError):                                                          # numbered enemies keep their strict meaning
+        A.check_feasible(normalize("4 pipes and 3 enemies, the second enemy before the third pipe"), 80)
+
+
+def test_mixed_objects_in_different_places():
+    """The user's own example style: some coins before a pipe, some after, some enemies before, some after."""
+    t = "3 pipes, 4 coins and 4 enemies, 2 coins before the first pipe, 2 coins after the last pipe, 1 enemy before the first pipe and 3 enemies after the last pipe"
+    n = normalize(t)
+    assert [s.want for s in n.scenes] == [{"coin": [2, 2], "enemy": [1, 1]}, {"pipe": [3, 3]}, {"coin": [2, 2], "enemy": [3, 3]}], n.warnings
+    A.check_feasible(n, 80)
+
+
+def test_a_single_interior_cut_puts_the_rest_on_the_other_side():
+    n = normalize("three pipes and 5 enemies, 2 enemies before the third pipe")
+    assert [s.want for s in n.scenes] == [{"pipe": [2, 2]}, {"enemy": [2, 2]}, {"pipe": [1, 1]}, {"enemy": [3, 3]}] and "POSITION_REST" in n.warnings
+    A.check_feasible(n, 80)
+    n = normalize("4 pipes and 5 coins, 2 coins after the second pipe")                    # after pipe 2: the other 3 are in front of it
+    assert [s.want for s in n.scenes] == [{"pipe": [1, 1]}, {"coin": [3, 3]}, {"pipe": [1, 1]}, {"coin": [2, 2]}, {"pipe": [2, 2]}]
+    with pytest.raises(ValueError):                                                       # a 'between' leftover still has no defined place
+        A.check_feasible(normalize("3 pipes and 6 enemies, 2 between the first and second pipe"), 80)
+
+
+def test_only_described_rules_out_every_unmentioned_kind_and_verifies_it():
+    import numpy as np
+
+    from text2mario.data import tiles as T
+    n = normalize("2 pipes and 1 enemy")
+    extras = A.add_extras(n)
+    assert "platform" in extras and "coin" in extras and "pipe" not in extras and "enemy" not in extras
+    g = np.zeros((16, 48), np.uint8)
+    g[15] = T.GROUND
+    for c in (10, 30):
+        g[11, c], g[11, c + 1] = T.PIPE_TL, T.PIPE_TR
+        g[12:15, c], g[12:15, c + 1] = T.PIPE_BL, T.PIPE_BR
+    g[14, 20] = T.ENEMY_ID
+    assert A.evaluate(g, n, [0] * 5, 48)["status"] == "met"
+    g[8, 36:40] = T.BREAKABLE                                                 # a platform nobody asked for
+    r = A.evaluate(g, n, [0] * 5, 48)
+    assert r["status"] == "unmet" and [(u["topic"], u["got"], u["implicit"]) for u in r["unmet"]] == [("platform", 1, True)]
+    n2 = normalize("a coin line and 2 pipes")
+    assert "coin" not in A.add_extras(n2) and "coin line" not in A.add_extras(n2)           # a coin line implies coins: not an extra

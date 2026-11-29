@@ -38,7 +38,7 @@ _NOUN = rf"{_WORD}(?: {_WORD})?"
 _NUM = r"(?:\d+|" + "|".join(sorted((w for w in N.NUMBERS if N.NUMBERS[w] <= 20), key=len, reverse=True)) + r"|an?)"
 _LEAD = r"(?:(?:and|,)\s+)?(?:the\s+(?:first|last|other|remaining|rest)\s+)?"
 _LEAD0 = r"(?:(?:and|,)\s+)?"
-_REL = rf"(?P<rel>before|after)\s+the\s+(?P<which>first|last)(?:\s+(?P<ref>{_NOUN}))?"
+_REL = rf"(?P<rel>before|after)\s+the\s+(?P<which>{_ORDW}|last)(?:\s+(?P<ref>{_NOUN}))?"
 _NOTNUM = rf"(?!(?:{_NUM}|first|second|third|fourth|fifth|sixth|last|other|others|remaining|rest)\b)"
 # priority order: the first pattern that claims a stretch of text wins
 ORDINAL = re.compile(rf"{_LEAD0}(?:the\s+)?(?P<ord>{_ORDW}|last)\s+(?!(?:\d|{_NUM})\b)(?P<ent>{_NOUN})\s+{_COP}(?:{_REL}|between\s+the\s+(?P<o1>{_ORDW})\s+and\s+(?:the\s+)?(?P<o2>{_ORDW})\s+(?P<ref2>{_NOUN}))")
@@ -47,7 +47,7 @@ ALL_OF = re.compile(rf"{_LEAD0}(?:all(?:\s+of)?(?:\s+the)?|every)\s+(?:(?P<ent>{
 ALL_THE = re.compile(rf"{_LEAD0}the\s+{_NOTNUM}(?P<ent>{_NOUN})\s+{_COP}{_REL}")           # "the enemies should come after the last pipe" = all of them
 REST_OF = re.compile(rf"{_LEAD0}(?:the\s+)?(?:rest|remaining(?:\s+ones)?|others?)(?:\s+of\s+the\s+(?P<ent>{_NOUN}))?\s+{_COP}{_REL}")
 BEFORE_AFTER = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
-BETWEEN = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}between\s+(?:the\s+)?(?:(?P<fs>(?P<o1>{_ORDW}) and (?:the )?(?P<o2>{_ORDW}))\s+|(?P<ft>(?:first|last)\s+(?:two|2))\s+|(?:two|2)\s+)?(?P<ref>{_NOUN})")
+BETWEEN = re.compile(rf"{_LEAD}(?P<q>{_NUM}|all(?:\s+of)?(?:\s+the)?)\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}between\s+(?:the\s+)?(?:(?P<fs>(?P<o1>{_ORDW}) and (?:the )?(?P<o2>{_ORDW}))\s+|(?P<ft>(?:first|last)\s+(?:two|2))\s+|(?:two|2)\s+)?(?P<ref>{_NOUN})")
 _PATTERNS = (("ord", ORDINAL), ("each", EACH), ("all", ALL_OF), ("allthe", ALL_THE), ("rest", REST_OF), ("num", BEFORE_AFTER), ("btw", BETWEEN))
 # words for before / after that people use; only when a reference follows ("in front of THE first pipe"), so ordinary sentences are untouched
 _BEFORE_SYN = re.compile(r"\b(?:in front of|ahead of|to the left of|on the left of|left of|prior to)\s+(?=(?:the|all|each|every)\b)")
@@ -174,6 +174,7 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
     # ---- 2. every clause fills a slot of an entity: 0 = before pipe 1, i = between pipe i and i+1, n = after the last pipe
     ents: dict[str, dict] = {}
     last_ent = None
+    adjacent = False
     for c in clauses:
         g, kind = c["m"].groupdict(), c["kind"]
         ent_s = g.get("ent") or last_ent or _noun_before(text[:c["span"][0]], ref_topic)
@@ -185,7 +186,8 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
             return None
         if et == ref_topic:
             return _fail(text, f"'{ent_s}' cannot be placed before or after itself.")
-        e = ents.setdefault(et, {"surface": ent_s, "slots": {}, "ord_before": 0, "ord_after": None, "rest": [], "first_between": None})
+        e = ents.setdefault(et, {"surface": ent_s, "slots": {}, "ord_before": 0, "ord_after": None, "rest": [], "first_between": None, "n_clauses": 0, "cut": None})
+        e["n_clauses"] += 1
         if kind == "each":                                                 # "1 enemy before each pipe", "2 enemies between each pair of pipes"
             if g.get("rel") == "before":
                 rng = range(0, n_ref)
@@ -219,12 +221,21 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
                     return _fail(text, "For 'between' I understand 'the first enemy between the first and second pipe' (the leftmost enemy); say a number for the others.")
                 e["first_between"] = slot
                 e["slots"][slot] = e["slots"].get(slot, 0) + 1
+            elif g["q"].startswith("all"):                                 # "all the coins between the pipes": every one of them, the total comes from the rest of the sentence
+                e.setdefault("all", []).append(slot)
             else:
                 e["slots"][slot] = e["slots"].get(slot, 0) + _num(g["q"])
             continue
-        if (g["rel"], g["which"]) not in (("before", "first"), ("after", "last")):
-            return None                              # 'before the last pipe' etc.: not supported, the old 'NOT controlled' notice applies
-        slot = 0 if g["rel"] == "before" else n_ref
+        k_ref = n_ref if g["which"] == "last" else _ORD[g["which"]]          # which reference object: the k-th pipe (1-based)
+        if k_ref > n_ref:
+            return _fail(text, f"There is no {g['which']} {ref_topic}: only {n_ref} {'is' if n_ref == 1 else 'are'} asked for.")
+        slot = k_ref - 1 if g["rel"] == "before" else k_ref                  # before pipe k = the gap directly in front of it; after pipe k = directly behind it
+        if (g["rel"] == "before" and k_ref != 1) or (g["rel"] == "after" and k_ref != n_ref):
+            adjacent = True                                                  # not the two unambiguous ends: said to the user
+            e["cut"] = (g["rel"], k_ref)                                     # an interior cut: a leftover goes to the OTHER side of that pipe
+        if kind == "ord" and slot not in (0, n_ref):
+            return _fail(text, f"Numbered {e['surface']} ('the first', 'the second' ...) can only be placed before the first {ref_topic}, after the last {ref_topic} or "
+                               f"between two of them. For other places say how many, for example '2 {e['surface']} before the third {ref_topic}'.")
         if kind == "num":
             e["slots"][slot] = e["slots"].get(slot, 0) + _num(g["q"])
         elif kind in ("all", "allthe"):
@@ -241,6 +252,8 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
     # ---- 3. resolve the counts of each entity (needs the exact total whenever a clause is relative: all / rest / ordinal-after)
     first_items = {}                                 # slot -> list of "N surface"
     mid_items, warns = [], ["POSITION_PLANNED", f"POSITION_REF:{ref_topic}"]     # the marker tells the verifier which object the others are placed against
+    if adjacent:
+        warns.append("POSITION_ADJACENT")
     for et, e in ents.items():
         total = _exact(want, et)
         if total is None and et in want:
@@ -276,6 +289,13 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
                 return _fail(text, f"The numbered {e['surface']} contradict each other: they are counted from the left, so the ones before the first {ref_topic} "
                                    f"and the ones after the last {ref_topic} would be {used} but there are only {total}.")
             return _fail(text, f"That places {used} {e['surface']}, but the total is only {total}.")
+        interior = any(0 < sl < n_ref and k for sl, k in slots.items())
+        if mid and interior and e["n_clauses"] == 1 and e["cut"]:           # "5 enemies, 2 before the third pipe": exactly 2 are before it, so the other 3 are on the other side
+            rel, k_cut = e["cut"]
+            rest_slot = k_cut if rel == "before" else k_cut - 1             # before pipe k -> directly behind pipe k;  after pipe k -> directly in front of pipe k
+            slots[rest_slot] = slots.get(rest_slot, 0) + mid
+            mid = 0
+            warns.append("POSITION_REST")
         if mid and any(0 < sl < n_ref and k for sl, k in slots.items()):     # a leftover next to a 'between' has no defined place: ask, never guess
             return _fail(text, f"{used} {e['surface']} are placed between the {ref_topic}s but {total} in total: say where the other {mid} go, or use the same number.")
         for slot, k in slots.items():

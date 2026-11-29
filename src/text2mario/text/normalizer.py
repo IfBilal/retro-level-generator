@@ -83,6 +83,7 @@ class Scene:
     # The caption above can only say a bucket ("a few" = 3-4) and describes ONE 16-column window, so counts live here (audit P2).
     want: dict = field(default_factory=dict)
     ignored: list = field(default_factory=list)     # words nothing understood (shown to the user, never silently dropped)
+    extras: list = field(default_factory=list)      # kinds of objects NOT asked for anywhere, ruled out by the 'only what I describe' mode (generate.adherence.add_extras)
 
 
 # Bucket word -> the counts it stands for (ledger F15 / caption grammar quantity_word)

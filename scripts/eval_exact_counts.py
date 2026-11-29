@@ -118,6 +118,7 @@ def main():
     ap.add_argument("--label", default="run")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--mode", choices=["fast", "full"], default="fast", help="fast = the app default (25 DDIM steps)")
+    ap.add_argument("--only-described", choices=["on", "off"], default="off", help="the app's 'Only what I describe' mode")
     a = ap.parse_args()
     out_dir = ROOT / "reports" / "exact_count_eval" / a.label
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -136,7 +137,7 @@ def main():
                     continue
                 t0 = time.time()
                 try:
-                    res = svc.run(text, seed=seed, w=7.5, width=width, fast=(a.mode == "fast"), verify=adh_on)
+                    res = svc.run(text, seed=seed, w=7.5, width=width, fast=(a.mode == "fast"), verify=adh_on, only_described=(a.only_described == "on" and adh_on))
                 except ValueError as e:                                                # the app refuses (e.g. over capacity): recorded, not hidden
                     row = {"exp": exp, "label": label, "text": text, "seed": seed, "width": width, "refused": str(e)}
                 else:

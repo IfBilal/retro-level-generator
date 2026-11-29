@@ -44,7 +44,11 @@ def main():
     ap.add_argument("--ws", default="2,3,5,7.5")
     ap.add_argument("--seeds", type=int, default=8)
     ap.add_argument("--width", type=int, default=80)
+    ap.add_argument("--clean", choices=["on", "off"], default=None, help="override adherence.prefer_clean_windows for an A/B comparison")
     a = ap.parse_args()
+    if a.clean:
+        from text2mario.generate import adherence
+        adherence._A["prefer_clean_windows"] = a.clean == "on"
     out = ROOT / "reports" / "exact_count_eval" / a.label
     out.mkdir(parents=True, exist_ok=True)
     rp = out / "wsweep_rows.jsonl"

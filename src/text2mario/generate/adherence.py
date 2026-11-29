@@ -62,13 +62,31 @@ def target_of(lo: int, hi: int) -> int:
     return lo + (hi - lo) // 2
 
 
+def add_extras(norm) -> list[str]:
+    """'Only what I describe': every kind of object that no part of the sentence asks for becomes a prohibition in EVERY scene, so the level contains exactly
+    what was written (counts, places AND nothing else).  The prohibitions are implicit: the page does not list them unless one is violated.  A kind that
+    is counted together with a requested kind (a hanging pipe counts as a pipe, a coin line implies coins) is not an extra.  Returns the extra kinds."""
+    asked = {t for sc in norm.scenes for t in sc.want}
+    covered = set(asked)
+    for t in asked:
+        covered |= set(count_as(t))
+    if "coin line" in asked:
+        covered.add("coin")
+    if "coin" in asked:
+        covered.add("coin line")
+    extras = [t for t in COUNTED if t not in covered]
+    for sc in norm.scenes:
+        sc.extras = [t for t in extras if t not in sc.forbid]
+    return extras
+
+
 def scene_forbids(norm) -> list[set]:
     """Topics each scene must NOT contain: what the sentence rules out ('no enemies') plus, with exclusive_scenes, what it asks for only in OTHER
     scenes ("one pipe, then two enemies": no enemy before the pipe, no pipe among the enemies) - that is what "then" means (ledger AD8)."""
     wanted = [set(sc.want) & set(COUNTED) for sc in norm.scenes]
     out = []
     for i, sc in enumerate(norm.scenes):
-        f = {t for t in sc.forbid if t in COUNTED}
+        f = {t for t in sc.forbid if t in COUNTED} | {t for t in getattr(sc, "extras", []) if t in COUNTED}
         if _A["exclusive_scenes"] and len(norm.scenes) > 1:
             f |= set().union(*(wanted[j] for j in range(len(wanted)) if j != i)) - wanted[i]
         # a person counts a staircase going the other way as a staircase too: "three staircases" must not become four because one goes down

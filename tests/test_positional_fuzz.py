@@ -73,6 +73,16 @@ def build(rng, n, kind):
             return None
         k, side = rng.randint(1, 2), rng.choice(["before", "after"])
         return (f"{head(k * n)}, {num(rng, k)} {ent(E, k)} {side} each {sg}", {"n": n, "total": k * n, "each": (k, side)})
+    if kind == "kth":
+        if n < 3:
+            return None
+        k, rel = rng.randint(2, n - 1), rng.choice(["before", "after"])                 # an interior pipe: directly in front of it / behind it
+        cnt, rest = rng.randint(1, 3), rng.randint(0, 3)
+        ordw = ["first", "second", "third", "fourth", "fifth", "sixth"][k - 1]
+        word = bef if rel == "before" else aft
+        slot, rest_slot = (k - 1, k) if rel == "before" else (k, k - 1)
+        exp = {"n": n, "total": cnt + rest, "slots": {slot: cnt, **({rest_slot: rest} if rest else {})}}
+        return f"{head(cnt + rest)}, {num(rng, cnt)} {ent(E, cnt)} {word} the {ordw} {sg}", exp
     if kind == "between_after":
         if n < 2:
             return None
@@ -93,6 +103,10 @@ def check(sent, exp):
     assert pipes == exp["n"], (sent, "pipes", pipes, slots)
     assert total == exp["total"], (sent, "enemies", total, slots)
     assert mid == 0, (sent, "enemies left 'somewhere'", slots)
+    if "slots" in exp:                                                          # exact slot map (interior cuts): every other slot is empty
+        want = [exp["slots"].get(i, 0) for i in range(exp["n"] + 1)]
+        assert slots == want, (sent, slots, want)
+        return "ok"
     if "each" in exp:
         k, side = exp["each"]
         body = slots[:-1] if side == "before" else slots[1:]
@@ -108,7 +122,7 @@ def check(sent, exp):
 def test_fuzz_layout_roundtrip():
     rng = random.Random(20261129)
     ok = refused = 0
-    kinds = ["numeric", "all", "ordinal", "each", "between_after"]
+    kinds = ["numeric", "all", "ordinal", "each", "between_after", "kth"]
     for _ in range(3000):
         built = build(rng, rng.randint(1, 6), rng.choice(kinds))
         if built is None:

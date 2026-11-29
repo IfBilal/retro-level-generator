@@ -87,6 +87,8 @@ WARNING_TEXT = {      # normalizer warning code -> plain sentence for the person
     "NEGATION_ONLY": "Only prohibitions were given, so a plain flat level is used as the starting point.",
     "POSITION_NOT_PLANNED": "Where things go (before / after / at the start or end) is NOT controlled: only how many of each. Use 'then' to put scenes in order.",
     "POSITION_PLANNED": "Before / after / between were turned into parts of the level in left-to-right order, and are checked on the generated tiles.",
+    "POSITION_ADJACENT": "'Before / after the 2nd, 3rd ... pipe' was placed directly next to that pipe, in the gap between it and its neighbour.",
+    "POSITION_REST": "You said how many go before (or after) that pipe, so the remaining ones were put on the other side of it.",
     "POSITION_MIDDLE": "Objects that are neither before the first nor after the last were placed somewhere among the reference objects (not at an exact spot).",
     "FLAT_REQUEST": "A flat level was asked for: a plain floor, and the level is checked to contain no enemies, pipes, coins, blocks or cannons.",
     "GAPS_NOT_VERIFIED": "Gaps in the floor or ceiling are requested from the model, but their number is NOT checked afterwards.",
@@ -187,7 +189,7 @@ class LevelService:
             raise first
 
     def run(self, text: str, *, seed: int, w: float = 5.0, width: int = 48, fast: bool = False, verify: bool = True,
-            time_budget_s: float | None = None, auto_widen: bool = False) -> RunResult:
+            time_budget_s: float | None = None, auto_widen: bool = False, only_described: bool = False) -> RunResult:
         for ok, msg in (validate_prompt(text), validate_settings(seed, w, width)):
             if not ok:
                 raise ValueError(msg)
@@ -203,7 +205,8 @@ class LevelService:
         budget = time_budget_s if time_budget_s is not None else (float(_C["cloud"]["time_budget_s"]) if guarded else None)
         t0 = time.time()
         lvl = generate(self.bundle, text, seed=seed, w=w, width=width, steps=s["steps"], resample_r=s["resample_r"],
-                       device=self.device, verify=verify, profile=self.profile, time_budget_s=budget, checker_budget=s["checker_budget"])
+                       device=self.device, verify=verify, profile=self.profile, time_budget_s=budget, checker_budget=s["checker_budget"],
+                       only_described=only_described)
         t_gen = time.time() - t0
         t1 = time.time()
         files = {"png": to_png_bytes(lvl), "json": json.dumps(lvl, indent=1).encode(),

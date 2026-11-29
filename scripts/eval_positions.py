@@ -116,6 +116,7 @@ def main():
     ap.add_argument("--width", type=int, default=80)
     ap.add_argument("--cases", default="")
     ap.add_argument("--mode", choices=["fast", "full"], default="fast")
+    ap.add_argument("--only-described", choices=["on", "off"], default="off", help="the app's 'Only what I describe' mode (every unmentioned kind ruled out)")
     a = ap.parse_args()
     out = ROOT / "reports" / "exact_count_eval" / a.label
     out.mkdir(parents=True, exist_ok=True)
@@ -133,7 +134,7 @@ def main():
                     continue
                 t0 = time.time()
                 try:
-                    res = svc.run(case["text"], seed=seed, w=7.5, width=a.width, fast=(a.mode == "fast"), verify=True)
+                    res = svc.run(case["text"], seed=seed, w=7.5, width=a.width, fast=(a.mode == "fast"), verify=True, only_described=(a.only_described == "on"))
                 except ValueError as e:
                     row = {"case": name, "seed": seed, "width": a.width, "refused": str(e)[:300]}
                 else:
@@ -141,7 +142,10 @@ def main():
                     gd = np.array(res.level["display_grid"], dtype=np.uint8)[:, LEAD:LEAD + a.width]       # what the player sees
                     v = res.level["verification"]
                     j, jr = judge(gd, case), judge(g, case)
-                    row = {"case": name, "seed": seed, "width": a.width, "text": case["text"], "ok": j["all"], "ok_raw": jr["all"], "checks": j["checks"],
+                    from text2mario.captions.detector import detect
+                    asked = {"pipe", "enemy", "floor", "ceiling"} | set(case.get("asked", ()))
+                    extras = sorted({d.topic for d in detect(gd)} - asked)                    # kinds of objects in what the player sees that nobody asked for
+                    row = {"case": name, "seed": seed, "width": a.width, "text": case["text"], "ok": j["all"], "ok_raw": jr["all"], "extras": extras, "checks": j["checks"],
                            "pipes": j["pipes"], "enemies": j["enemies"], "slots": j["slots"], "over": j["over"],
                            "app_says": v.get("adherence", {}).get("status"), "reason": v.get("reason"), "playable": v["status"],
                            "warnings": res.level["prompt"].get("warnings"), "grid": __import__("eval_exact_counts").ascii_grid(g), "display": __import__("eval_exact_counts").ascii_grid(gd), "canonical": res.level["prompt"]["canonical"],
@@ -159,7 +163,7 @@ def summarise(out: Path, names, a):
         by[(r["case"], r["width"])].append(r)
     lines = [f"# Position evaluation ({a.label}, mode {a.mode})", "",
              "Independent judge on the RAW level. `ok` = every stated count and slot exact and no enemy standing over a pipe. 'app says met' = what the app itself reported.", "",
-             "| case | width | n | refused | ok | app says met | app met but judge fails | median s | typical slots (pipes: enemies per gap) |", "|---|---|---|---|---|---|---|---|---|"]
+             "| case | width | n | refused | ok | app says met | app met but judge fails | levels with an unrequested object | median s | typical slots (pipes: enemies per gap) |", "|---|---|---|---|---|---|---|---|---|---|"]
     for (name, w), rs in sorted(by.items()):
         ok_rows = [r for r in rs if "refused" not in r]
         k = sum(r["ok"] for r in ok_rows)
@@ -167,7 +171,7 @@ def summarise(out: Path, names, a):
         lie = sum(r["app_says"] == "met" and not r["ok"] for r in ok_rows)
         ex = ok_rows[0]["slots"] if ok_rows else "-"
         lines.append(f"| {name} | {w} | {len(rs)} | {len(rs) - len(ok_rows)} | {k}/{len(ok_rows)} {wilson(k, len(ok_rows))} | {met} | {lie} | "
-                     f"{np.median([r['seconds'] for r in ok_rows]) if ok_rows else '-'} | {ex} |")
+                     f"{sum(bool(r.get('extras')) for r in ok_rows)}/{len(ok_rows)} | {np.median([r['seconds'] for r in ok_rows]) if ok_rows else '-'} | {ex} |")
     (out / "POSITIONS.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

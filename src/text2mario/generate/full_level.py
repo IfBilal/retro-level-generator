@@ -127,11 +127,13 @@ def _forbidden_hit(grid: np.ndarray, forbid: list[str]) -> bool:
 def generate(bundle, text: str, *, seed: int, w: float = 5.0, width: int = 48, steps: int = 50, resample_r: int = 2,
              device: str = "cuda", verify: bool = True, physics: Physics | None = None, max_window_attempts: int = int(_C["verify"]["max_window_attempts"]),
              max_total_attempts: int = int(_C["verify"]["max_total_attempts"]), time_budget_s: float | None = None, profile: str = "local",
-             meta: dict | None = None, enemies: str = "ignore", checker_budget: int = 20000) -> dict:
+             meta: dict | None = None, enemies: str = "ignore", checker_budget: int = 20000, only_described: bool = False) -> dict:
     """Prompt -> level dict.  `bundle` = eval.generate.load_ema_conditional(...) result (unet, schedule, cond, cfg, state)."""
     t0 = time.time()
     assert width in _C["widths"], f"widths offered: {_C['widths']} (G2, configs/generate/app.yaml)"
     norm = normalize(text)
+    if only_described and norm.scenes and adherence.enabled():
+        adherence.add_extras(norm)                                  # 'only what I describe': everything not asked for is prohibited (and verified) in every scene
     scenes = [s.caption for s in norm.scenes] or [""]            # an empty prompt generates an unconditioned level
     forbid = sorted({f for s in norm.scenes for f in s.forbid})
     n = n_windows(width)
@@ -284,7 +286,8 @@ def generate(bundle, text: str, *, seed: int, w: float = 5.0, width: int = 48, s
     # attempts_total is capped at the ledger limit: the attempt that hits the cap is logged but never executed.
     verification = {"status": status, "reason": reason, "attempts_total": int(min(total, max_total_attempts)), "attempt_log": attempt_log, "checker": checker_info,
                     "adherence": {"status": adh_final["status"], "attempts": int(adh_total), "window_redraws": int(local_resamples), "extra_draws": int(adh_draws), "draw_cap": adh_draw_cap, "planned": bool(use_adh and adherence._A["plan"]),
-                                  "verified_by_resampling": bool(adh_verify), "judged_on": "raw", "constraints": adh_final["constraints"]}}
+                                  "verified_by_resampling": bool(adh_verify), "judged_on": "raw", "constraints": adh_final["constraints"],
+                                  "extras_ruled_out": sorted({t for sc in norm.scenes for t in getattr(sc, "extras", [])}) if use_adh else []}}
     lvl = make_level(framed, display_grid=display, prompt=prompt, generation=generation, framing=framing, sanitizer=san,
                      verification=verification, provenance={"source": "app", "dataset_level_id": None, "dataset_level_name": None})
     return validate_level(lvl)

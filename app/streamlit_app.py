@@ -92,8 +92,9 @@ def adherence_notice(level: dict, unfollowed: list[str] | None = None) -> None:
         st.warning("Only part of your sentence was followed. The counts it understood are right (" + "; ".join(describe_count(r, parts) for r in asked)
                    + "), but NOT everything you wrote was applied: " + " ".join(unfollowed))
     elif a["status"] == "met":
+        extra = (" Nothing else was added: " + ", ".join(a["extras_ruled_out"]) + " are not in the level.") if a.get("extras_ruled_out") else ""
         st.success("Counts match your sentence (" + "; ".join(describe_count(r, parts) for r in asked) + "). "
-                   f"Checked on the generated tiles, never edited; {a['attempts']} whole-level re-sample(s).")
+                   f"Checked on the generated tiles, never edited; {a['attempts']} whole-level re-sample(s)." + extra)
     else:
         bad = "; ".join(describe_count(r, parts) for r in rows if not r["met"])
         why = " This server's time limit was reached first." if level["verification"].get("reason") == "time budget" else ""
@@ -149,6 +150,9 @@ def studio() -> None:
         c2.button("Dice", on_click=_roll_seed)
         fast = not st.toggle("High quality (50 steps, resampling: slower)", value=False, disabled=svc.fast_forced,
                              help="Fast mode (25 steps) is the default and is forced without a GPU; high quality takes about a minute or more.")
+        only = st.toggle("Only what I describe (nothing extra)", value=bool(CFG.get("only_described_default", True)),
+                         help="On: every kind of object you did not mention (platforms, coins, blocks, cannons, staircases ...) is ruled out and checked, so the level "
+                              "contains exactly what the sentence says. Off: the model may add scenery of its own.")
         go = st.button("Generate & Play", type="primary", width="stretch")
     st.title("text2mario: type it, play it")
     norm = svc.preview(st.session_state.prompt)
@@ -169,7 +173,7 @@ def studio() -> None:
     if go and ok:
         with st.spinner("Generating, checking, and re-sampling if needed..."):
             try:
-                res = svc.run(st.session_state.prompt, seed=int(st.session_state.seed), w=w, width=width, fast=fast, auto_widen=True)
+                res = svc.run(st.session_state.prompt, seed=int(st.session_state.seed), w=w, width=width, fast=fast, auto_widen=True, only_described=only)
                 st.session_state.result = res
                 st.session_state.result_prompt = st.session_state.prompt
             except ValueError as e:                 # validation problems are shown, never a stack trace
