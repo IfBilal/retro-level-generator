@@ -338,3 +338,25 @@ def test_more_parts_than_any_level_can_hold_is_refused_not_merged():
     assert "TOO_MANY_SCENES" in huge.warnings
     with pytest.raises(ValueError):
         A.check_feasible(huge, 112)
+
+
+def test_a_window_with_a_broken_fragment_is_a_worse_candidate_than_a_clean_one():
+    """RCA: 25% of raw windows contain a pipe fragment; among equal-count candidates the clean one must win."""
+    import numpy as np
+
+    from text2mario.data import tiles as T
+    n = normalize("one pipe")
+    sc = n.scenes[0]
+    clean = np.zeros((16, 16), np.uint8)
+    clean[15] = T.GROUND
+    clean[11, 10], clean[11, 11] = T.PIPE_TL, T.PIPE_TR
+    clean[12:15, 10], clean[12:15, 11] = T.PIPE_BL, T.PIPE_BR
+    dirty = clean.copy()
+    dirty[11, 3] = T.PIPE_TR                                              # a stray right half: a broken fragment in the new columns
+    plan = {"pipe": 1}
+    assert A.window_miss(clean, 0, sc, plan, set()) == 0
+    assert A.window_miss(dirty, 0, sc, plan, set()) == 1                  # window 0: every column is new, the fragment counts
+    assert A.window_miss(dirty, 1, sc, plan, set()) == 0                  # window 1: column 3 belongs to the already accepted half: not this candidate's fault
+    dirty_new = clean.copy()
+    dirty_new[11, 13] = T.PIPE_TR                                         # a fragment in the NEW half of window 1
+    assert A.window_miss(dirty_new, 1, sc, plan, set()) == 1

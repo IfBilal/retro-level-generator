@@ -38,6 +38,7 @@ class RunResult:
     level: dict
     seconds: dict = field(default_factory=dict)
     files: dict = field(default_factory=dict)
+    notes: list = field(default_factory=list)          # plain sentences for the person (for example: 'made 80 columns wide because ...')
 
 
 def default_ckpt() -> Path | None:
@@ -165,11 +166,36 @@ class LevelService:
     def preview(text: str) -> Normalized:
         return normalize(text)
 
+    @staticmethod
+    def fit_width(text: str, width: int) -> tuple[int, str | None]:
+        """(width, note): the smallest offered width >= `width` where the sentence has room for what it asks, with a sentence saying so.
+        Refusals that are not about room (contradiction, unsupported words ...) are raised unchanged."""
+        from text2mario.generate import adherence
+        norm = normalize(text)
+        try:
+            adherence.check_feasible(norm, width)
+            return width, None
+        except ValueError as first:
+            if not any(k in str(first) for k in ("fit", "room for")):
+                raise
+            for w2 in sorted(x for x in VALID_WIDTHS if x > width):
+                try:
+                    adherence.check_feasible(norm, w2)
+                except ValueError:
+                    continue
+                return w2, f"Your sentence needs more room than {width} columns, so the level was made {w2} columns wide."
+            raise first
+
     def run(self, text: str, *, seed: int, w: float = 5.0, width: int = 48, fast: bool = False, verify: bool = True,
-            time_budget_s: float | None = None) -> RunResult:
+            time_budget_s: float | None = None, auto_widen: bool = False) -> RunResult:
         for ok, msg in (validate_prompt(text), validate_settings(seed, w, width)):
             if not ok:
                 raise ValueError(msg)
+        notes: list = []
+        if auto_widen:
+            width, note = self.fit_width(text, width)
+            if note:
+                notes.append(note)
         s = FAST if (fast or self.fast_forced) else FULL
         # the time guard applies on the cloud profile AND on any machine without a GPU: a CPU server cannot afford an unbounded search for a hard prompt
         # (Streamlit Community Cloud is CPU-only, and the profile variable may not have been set in its settings)
@@ -184,4 +210,4 @@ class LevelService:
                  "csv": grid_to_csv(level_grid(lvl)).encode(), "vglc": (grid_to_vglc_text(level_grid(lvl)) + "\n").encode(),
                  "html": build_game_html(lvl).encode()}
         return RunResult(lvl, {"generate_and_verify": round(t_gen, 2), "render": round(time.time() - t1, 2),
-                               "total": round(time.time() - t0, 2)}, files)
+                               "total": round(time.time() - t0, 2)}, files, notes)

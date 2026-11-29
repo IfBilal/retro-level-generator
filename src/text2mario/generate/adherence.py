@@ -225,6 +225,9 @@ def window_miss(win: np.ndarray, k: int, scene, plan: dict, forbid=None) -> int:
             miss += n_new
         elif t in scene.want:
             miss += abs(n_new - plan.get(t, 0))
+    if _A.get("prefer_clean_windows", False):               # a broken pipe / cannon fragment in the NEW columns is a defect too: among the candidates the cleanest wins
+        det = detector_objects(win)
+        miss += sum(1 for x in det.get("broken pipe", []) if x >= c0) + sum(1 for x in det.get("broken cannon", []) if x >= c0)
     return miss
 
 

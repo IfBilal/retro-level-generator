@@ -101,3 +101,17 @@ def test_unknown_words_notice_has_no_stray_code_text():
     notes = unfollowed_notes(normalize("<img src=x> <b>two</b> pipes"))
     assert notes and all("unknown words" not in n.lower() for n in notes)
     assert explain_warning("UNKNOWN_WORDS") == "" and "img" in " ".join(notes)
+
+
+def test_auto_widen_picks_the_smallest_width_that_has_room_and_says_so():
+    """Browser audit: '5 pipes and 4 enemies, the first enemy before ...' at the default width 48 was refused; the user had to find the width slider."""
+    from text2mario.app.service import LevelService
+    t = "5 pipes and 4 enemies, the first enemy before the first pipe and the second enemy after the last pipe"
+    assert LevelService.fit_width(t, 48) == (80, "Your sentence needs more room than 48 columns, so the level was made 80 columns wide.")
+    assert LevelService.fit_width(t, 80) == (80, None) and LevelService.fit_width("two pipes", 48) == (48, None)
+    w, note = LevelService.fit_width("7 pipes", 16)
+    assert w == 80 and "80" in note                                   # capacity: 2 pipes per 16 columns -> width 48 holds 6, width 80 holds 10
+    with pytest.raises(ValueError):                                   # nothing helps: 500 pipes do not fit in any offered width
+        LevelService.fit_width("500 pipes", 48)
+    with pytest.raises(ValueError):                                   # a refusal that is not about room is never 'fixed' by widening
+        LevelService.fit_width("3 pipes and no pipes", 48)

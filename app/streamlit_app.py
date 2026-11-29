@@ -169,7 +169,7 @@ def studio() -> None:
     if go and ok:
         with st.spinner("Generating, checking, and re-sampling if needed..."):
             try:
-                res = svc.run(st.session_state.prompt, seed=int(st.session_state.seed), w=w, width=width, fast=fast)
+                res = svc.run(st.session_state.prompt, seed=int(st.session_state.seed), w=w, width=width, fast=fast, auto_widen=True)
                 st.session_state.result = res
                 st.session_state.result_prompt = st.session_state.prompt
             except ValueError as e:                 # validation problems are shown, never a stack trace
@@ -185,6 +185,8 @@ def studio() -> None:
     if shown is not None and shown != st.session_state.prompt:
         st.info("The level below was generated for an earlier sentence (shown here as plain text). Press Generate & Play to make one for the current sentence.")
         st.code(shown, language=None)           # plain text: the user's words are never interpreted as markdown
+    for note in res.notes:                      # for example: the sentence needed more room than the chosen width
+        st.info(note)
     adherence_notice(lvl, unfollowed_notes(svc.preview(shown if shown is not None else st.session_state.prompt)))
     badge(lvl)
     t = res.seconds
