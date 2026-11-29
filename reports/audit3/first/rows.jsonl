@@ -1,0 +1,6 @@
+{"case": "user_example", "seed": 9301, "adherence": "unmet", "reason": "time budget", "pipes": 2, "pipe_cols": [21, 29], "enemy_cols": [1, 6, 12, 14, 15, 43, 44], "before": 5, "after": 2, "ok": false, "seconds": 175.2}
+{"case": "user_example", "seed": 9302, "adherence": "unmet", "reason": "time budget", "pipes": 3, "pipe_cols": [21, 25, 39], "enemy_cols": [1, 9, 10, 12, 13, 22, 26, 41], "before": 5, "after": 1, "ok": false, "seconds": 402.3}
+{"case": "user_example", "seed": 9303, "adherence": "unmet", "reason": "time budget", "pipes": 2, "pipe_cols": [18, 38], "enemy_cols": [1, 10, 12, 13, 39, 44], "before": 4, "after": 2, "ok": false, "seconds": 387.1}
+{"case": "between", "seed": 9301, "adherence": "unmet", "reason": "time budget", "pipes": 2, "pipe_cols": [4, 36], "enemy_cols": [5, 19, 22, 37], "ok": false, "seconds": 538.7}
+{"case": "between", "seed": 9302, "adherence": "unmet", "reason": "time budget", "pipes": 3, "pipe_cols": [15, 33, 39], "enemy_cols": [22, 23, 40], "ok": false, "seconds": 454.2}
+{"case": "between", "seed": 9303, "adherence": "unmet", "reason": "time budget", "pipes": 2, "pipe_cols": [7, 38], "enemy_cols": [18, 23, 39], "ok": false, "seconds": 496.8}
