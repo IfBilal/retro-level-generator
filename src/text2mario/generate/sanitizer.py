@@ -34,4 +34,23 @@ def repair(grid: np.ndarray):
                 if g[r, c] != T.SKY:
                     g[r, c] = T.SKY
                     removed += 1
+    removed += _remove_orphan_halves(g)                 # a lone half pipe (no partner column) left in the floor is not a pipe either: the player must not see it
     return g, removed
+
+
+def _remove_orphan_halves(g: np.ndarray) -> int:
+    """Delete pipe tiles whose horizontal partner is missing (left half without a right half next to it, or the reverse).  Edited in place; returns the cell count.
+    Tiles on the very first / last column are kept: the window cut can legitimately slice a pipe there."""
+    left, right = (T.PIPE_TL, T.PIPE_BL), (T.PIPE_TR, T.PIPE_BR)
+    h, w = g.shape
+    n = 0
+    for r in range(h):
+        for c in range(1, w - 1):
+            v = int(g[r, c])
+            if v in left and int(g[r, c + 1]) not in right:
+                g[r, c] = T.SKY
+                n += 1
+            elif v in right and int(g[r, c - 1]) not in left:
+                g[r, c] = T.SKY
+                n += 1
+    return n

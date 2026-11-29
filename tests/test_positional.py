@@ -430,3 +430,17 @@ def test_only_described_rules_out_every_unmentioned_kind_and_verifies_it():
     assert r["status"] == "unmet" and [(u["topic"], u["got"], u["implicit"]) for u in r["unmet"]] == [("platform", 1, True)]
     n2 = normalize("a coin line and 2 pipes")
     assert "coin" not in A.add_extras(n2) and "coin line" not in A.add_extras(n2)           # a coin line implies coins: not an extra
+
+
+def test_repair_removes_a_lone_half_pipe_sunk_in_the_floor():
+    import numpy as np
+
+    from text2mario.data import tiles as T
+    from text2mario.generate import sanitizer
+    g = np.zeros((16, 48), np.uint8)
+    g[15] = T.GROUND
+    g[14, 23], g[15, 23] = T.PIPE_TL, T.PIPE_BL                 # left halves only, no right half
+    g[11, 10], g[11, 11] = T.PIPE_TL, T.PIPE_TR                 # a real pipe next to it stays
+    g[12:15, 10], g[12:15, 11] = T.PIPE_BL, T.PIPE_BR
+    fixed, n = sanitizer.repair(g)
+    assert n >= 2 and fixed[14, 23] == T.SKY and fixed[11, 10] == T.PIPE_TL and fixed[14, 11] == T.PIPE_BR
