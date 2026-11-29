@@ -164,8 +164,16 @@ def check_feasible(norm, width: int) -> None:
                          "Choose a wider level or fewer scenes.")
     if "POSITION_PLANNED" in norm.warnings:                              # each part of a before/after/between sentence owns only its own columns
         own = [hi - lo for lo, hi in region_bounds(scene_for_windows_like(norm, windows), width)]
+        n_win = [0] * len(norm.scenes)
+        for si in scene_for_windows_like(norm, windows):
+            n_win[si] += 1
         for i, sc in enumerate(norm.scenes):
             for t, (lo, _) in sc.want.items():
+                per = int(_A["max_new_per_window"].get(t, 1))
+                shared = sum(1 for tt, (l2, _) in sc.want.items() if tt in COUNTED and l2 > 0) >= 2     # two kinds in the same part compete for the same windows (measured: 3 enemies + 2 coins in 3 windows rarely came out exact)
+                if shared and t in COUNTED and n_win[i] > 1 and lo + (1 if lo >= 3 else 0) > n_win[i] * per:        # one object per window at most and NO spare window: one unlucky window and the level cannot be exact
+                    raise ValueError(f"{lo} x {t} do not fit in their part of a {width}-column level: that part has {n_win[i]} windows and one object fits per window, "
+                                     f"with a spare window kept in case one misses. Ask for fewer or choose a wider level.")
                 cap = int(_A["capacity_per_16_cols"].get(t, 99) * own[i] / WINDOW)
                 if t in COUNTED and lo > cap:
                     raise ValueError(f"{lo} x {t} do not fit in their part of a {width}-column level (about {cap} fit in {own[i]} columns). "
@@ -207,7 +215,7 @@ def plan_caption(scene, scene_caption: str, k: int, first_k: int, last_k: int, c
     base = [p for p in _phrases_of(scene_caption) if parse_phrase(p)[0] in ("floor", "ceiling")]
     if _A["default_floor"] and not any(parse_phrase(p)[0] == "floor" for p in base):
         base.insert(0, str(_A["default_floor"]))         # measured: a complete caption ("full floor. one pipe.") is hit more often than "one pipe."
-    if "floor gap" in (set(scene.forbid) | set(getattr(scene, "extras", []))):
+    if "floor gap" in (set(scene.forbid) | set(getattr(scene, "extras", [])) | set(scene.want)):      # gaps are counted per window: the window asks for a whole floor unless it is given a gap below
         base = ["full floor" if parse_phrase(p)[0] == "floor" else p for p in base]          # no gaps wanted here: the window is asked for a whole floor
     phrases, plan = list(base), {}
     for t in COUNTED:

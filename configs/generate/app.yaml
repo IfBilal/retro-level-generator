@@ -28,7 +28,7 @@ adherence:
   plan: true             # per-window quantity planning
   verify: true           # resample windows until the raw level satisfies the parsed counts (or the budget ends)
   max_attempts: 16       # adherence resamples per level (the playability loop keeps its own max_total_attempts)
-  max_extra_draws: 40    # hard cap on EXTRA window draws spent on counts per level (a seed that cannot be satisfied costs at most ~this many draws)
+  max_extra_draws: 120   # hard cap on EXTRA window draws spent on counts per level (a seed that cannot be satisfied costs at most ~this many draws)
   batch_tries: 32        # CUDA: candidate windows drawn in ONE forward pass (measured 0.86 s for 32 vs 0.86 s for 1), the first exact (or closest) is kept; 1 = off
   batch_tries_cpu: 7     # CPU / Streamlit Cloud: one draw first; if it misses, this many more in one batch (measured 8 candidates ~2.5x one draw, sequential ~8x); 1 = off
   max_window_tries: 8    # a window is redrawn up to this many times until its NEW columns hold exactly what the plan asked for

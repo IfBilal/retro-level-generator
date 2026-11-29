@@ -61,6 +61,8 @@ def detector_objects(grid: np.ndarray, visible_tower_rule: bool = True) -> dict[
         if d.count is None or not d.cells:
             continue
         cells = sorted(d.cells, key=lambda rc: (rc[1], rc[0]))
+        if d.topic in ("rectangular block cluster", "loose block") and min(r for r, _ in cells) >= np.asarray(grid).shape[0] - 2:
+            continue                                               # a one-tile raise of the ground (49 of 50 such 'clusters' in the GPU audit) is terrain relief, not a block object
         if d.topic in ("enemy", "coin", "cannon", "question block"):
             out.setdefault(d.topic, []).extend(c for _, c in cells)
             continue

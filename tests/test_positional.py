@@ -398,7 +398,9 @@ def test_mixed_objects_in_different_places():
     t = "3 pipes, 4 coins and 4 enemies, 2 coins before the first pipe, 2 coins after the last pipe, 1 enemy before the first pipe and 3 enemies after the last pipe"
     n = normalize(t)
     assert [s.want for s in n.scenes] == [{"coin": [2, 2], "enemy": [1, 1]}, {"pipe": [3, 3]}, {"coin": [2, 2], "enemy": [3, 3]}], n.warnings
-    A.check_feasible(n, 80)
+    with pytest.raises(ValueError, match="fit"):                  # 3 enemies + 2 coins share the last part: at 80 columns that part has no spare window
+        A.check_feasible(n, 80)
+    A.check_feasible(n, 112)
 
 
 def test_a_single_interior_cut_puts_the_rest_on_the_other_side():
@@ -444,3 +446,14 @@ def test_repair_removes_a_lone_half_pipe_sunk_in_the_floor():
     g[12:15, 10], g[12:15, 11] = T.PIPE_BL, T.PIPE_BR
     fixed, n = sanitizer.repair(g)
     assert n >= 2 and fixed[14, 23] == T.SKY and fixed[11, 10] == T.PIPE_TL and fixed[14, 11] == T.PIPE_BR
+
+
+def test_a_gap_request_does_not_repeat_the_gap_phrase_in_every_window():
+    """Regression (GPU): '2 gaps' asked every window for 'floor with two gaps' and the level had 7."""
+    import numpy as np
+    n = normalize("2 gaps")
+    sc = n.scenes[0]
+    cap, plan = A.plan_caption(sc, sc.caption, 1, 2, 4, np.zeros((16, 16), np.uint8), 0)[:2]
+    assert "gap" not in cap or plan.get("floor gap", 0) > 0
+    cap0, plan0 = A.plan_caption(sc, sc.caption, 1, 0, 4, np.zeros((16, 16), np.uint8), 0)[:2]
+    assert cap0.startswith("full floor") or "gap" in cap0 and plan0.get("floor gap", 0) > 0

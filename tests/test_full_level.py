@@ -84,11 +84,11 @@ def test_verify_loop_respects_budgets(monkeypatch):
     lvl = FL.generate(None, "full floor with two pipes", seed=1, width=48, device="cpu")
     v = lvl["verification"]
     assert v["status"] == "not_verified" and v["reason"] == "attempt budget exhausted"
-    assert v["attempts_total"] <= 21 and all(a["attempt"] <= 5 for a in v["attempt_log"])
+    assert v["attempts_total"] <= 21 and all(a["attempt"] <= 16 for a in v["attempt_log"])      # the implicit "no floor gaps" rule of a full floor adds adherence redraws to the same window
     per_window = {}
     for a in v["attempt_log"]:
         per_window[a["window"]] = per_window.get(a["window"], 0) + 1
-    assert max(per_window.values()) <= 6
+    assert max(per_window.values()) <= 17
 
 
 def test_sanitizer_detects_and_never_alters_raw():

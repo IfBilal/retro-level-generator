@@ -52,6 +52,25 @@ def slots(g: np.ndarray) -> dict:
     return {"pipes": len(pl), "enemies": len(en), "slots": s, "over": over, "pipe_cols": pl, "enemy_cols": en}
 
 
+TILE_OF = {"enemy": [T.ENEMY_ID], "coin": [T.COIN], "cannon": [T.CANNON_TOP]}
+
+
+def object_slots(g: np.ndarray, topic: str, pl: list[int]) -> list[int]:
+    """Slot vector of one object kind (coins / enemies / cannon tiles): how many stand before pipe 1, between pipes, after the last (cells over a pipe are skipped)."""
+    s = [0] * (len(pl) + 1)
+    if topic == "floor gap":
+        from text2mario.eval.count_audit import floor_gaps
+        cols = floor_gaps(g)
+    else:
+        ids = TILE_OF[topic]
+        cols = [int(c) for r, c in zip(*np.nonzero(np.isin(g, ids)))]
+    for c in cols:
+        if any(p <= c <= p + 1 for p in pl):
+            continue
+        s[sum(1 for p in pl if p + 1 < c)] += 1
+    return s
+
+
 def judge(g: np.ndarray, case: dict) -> dict:
     """case: pipes, enemies (totals) + slot rules: 'before' (slot 0), 'after' (last slot), 'between' ((i, n): n enemies between pipe i and i+1), 'only' = True means every other slot must be empty."""
     r = slots(g)
@@ -67,6 +86,12 @@ def judge(g: np.ndarray, case: dict) -> dict:
     if case.get("exhaustive"):                                       # every enemy is accounted for by the stated slots
         stated = (case.get("before", 0) + case.get("after", 0) + sum(k for _, k in case.get("between", [])))
         checks["no_stray"] = r["over"] == 0 and sum(s) == stated and r["enemies"] == stated
+    for topic, want in case.get("mix", {}).items():                  # several object kinds, each with its own exact slot vector (the user's 'N coins before, M after' style)
+        got = object_slots(g, topic, r["pipe_cols"])
+        checks[f"mix_{topic}"] = got == want
+    if "gaps" in case:
+        from text2mario.eval.count_audit import floor_gaps
+        checks["gaps"] = len(floor_gaps(g)) == case["gaps"]
     ok = all(checks.values()) and (r["over"] == 0 or not case.get("exhaustive"))      # 'over a pipe' only matters when positions were asked for
     return {"checks": checks, "all": bool(ok), **r, "ok_tot": ok_tot}
 
@@ -95,6 +120,15 @@ CASES = {
     "s_after_all_the_pipes": dict(text="5 pipes and 4 enemies but the enemies should come after all the pipes", pipes=5, enemies=4, before=0, after=4, exhaustive=True),
     "s_noun_omitted": dict(text="3 pipes, 2 enemies before the first and 1 after the last", pipes=3, enemies=3, before=2, after=1, exhaustive=True),
     "s_last_enemy_before": dict(text="3 pipes and 3 enemies, the last enemy before the first pipe", pipes=3, enemies=3, before=3, after=0, exhaustive=True),
+    # --- minute detail: several object kinds, each with its own places (slot vectors are exact: [before 1st, between ..., after last])
+    "m_coins_enemies": dict(text="3 pipes, 4 coins and 4 enemies, 2 coins before the first pipe, 2 coins after the last pipe, 1 enemy before the first pipe and 3 enemies after the last pipe",
+                            pipes=3, enemies=4, mix={"coin": [2, 0, 0, 2], "enemy": [1, 0, 0, 3]}, asked=("coin",)),
+    "m_coins_between": dict(text="3 pipes and 5 coins, 3 coins before the first pipe and 2 coins between the first and second pipe",
+                            pipes=3, enemies=0, mix={"coin": [3, 2, 0, 0]}, asked=("coin",)),
+    "m_kth_pipe": dict(text="4 pipes and 5 coins, 2 coins after the second pipe", pipes=4, enemies=0, mix={"coin": [0, 3, 2, 0, 0]}, asked=("coin",)),
+    "m_enemies_kth": dict(text="3 pipes and 5 enemies, 2 enemies before the third pipe", pipes=3, enemies=5, mix={"enemy": [0, 0, 2, 3]}),
+    "m_cannons": dict(text="2 pipes and 3 cannons, 2 cannons before the first pipe and 1 cannon after the last pipe", pipes=2, enemies=0, mix={"cannon": [2, 0, 1]}, asked=("cannon",)),
+    "g_gaps_pipes": dict(text="3 pipes and 2 gaps", pipes=3, enemies=0, mix={}, gaps=2),
     "b_two_pipes_three_between": dict(text="two pipes, 3 enemies between them", pipes=2, enemies=3, between=[(1, 3)], before=0, after=0, exhaustive=True),
 }
 
@@ -143,7 +177,7 @@ def main():
                     v = res.level["verification"]
                     j, jr = judge(gd, case), judge(g, case)
                     from text2mario.captions.detector import detect
-                    asked = {"pipe", "enemy", "floor", "ceiling"} | set(case.get("asked", ()))
+                    asked = {"pipe", "enemy", "floor", "ceiling"} | set(case.get("asked", ())) | ({"coin line"} if "coin" in case.get("asked", ()) else set())
                     extras = sorted({d.topic for d in detect(gd)} - asked)                    # kinds of objects in what the player sees that nobody asked for
                     row = {"case": name, "seed": seed, "width": a.width, "text": case["text"], "ok": j["all"], "ok_raw": jr["all"], "extras": extras, "checks": j["checks"],
                            "pipes": j["pipes"], "enemies": j["enemies"], "slots": j["slots"], "over": j["over"],
