@@ -249,3 +249,8 @@ User priority: every minute detail of the sentence (exact count of each object k
 - New `scripts/eval_random_specs.py`: random fully specific sentences (2-6 pipes, 2-4 placements of coins/enemies/cannons), independent judge on the player-visible level, vectors per place, nothing extra allowed.
 Measured (RTX 4050, fast mode, fresh seeds never used for development): 80/80 and 100/100 exact; app "met" never disagreed with the judge. Before the fixes on the development seeds: 49/54, then 56/60.
 Limits: "between the first and last pipe" with 3+ pipes is refused (asked, not guessed); list-style sentences ("enemies - 1 before ...") are refused; very dense sentences need wide levels (slower).
+
+## 2026-11-30 real-interface verification
+Drove the real Streamlit page in Chrome and read the drawn game (tile layer + sprites): 61/61 fresh random, fully specific sentences match in the rendered game (`reports/exact_count_eval/ui_browser/RESULTS.md`).
+Found and fixed through the UI: banner NameError on every met level; three kinds in one part never came out exact (model: 0/64) -> one kind per window, refuse/widen when impossible; spare windows for mixed parts; up to 2 whole-level restarts for a dense sentence that ends unmet.
+Slow suite (real app tests) 18 passed.
