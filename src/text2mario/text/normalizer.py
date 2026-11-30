@@ -473,7 +473,12 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
     known = (STOP | ADJ | POSITIONAL | THEMES | FLAT_WORDS | set(ORDINALS) | REF_PREPS | set(NUMBERS) | set(STYLE) | set(NEG)
              | {"but", "also", "plus", "then", "and", "or", "not", "no", "x", "than", "more", "less", "up", "down", "out", "all", "i", "you", "me",
                 "my", "we", "it", "its", "this", "that", "so", "very", "really", "too", "ground", "floor", "start", "end", "half", "side", "row",
-                "exactly", "precisely"})
+                "exactly", "precisely",
+                # polite / request filler that carries no level content (a teacher types these naturally; reporting them as 'not understood' is a false alarm)
+                "give", "generate", "build", "create", "produce", "show", "need", "needs", "like", "would", "could", "can", "you", "your", "contains", "contain",
+                "containing", "include", "includes", "including", "only", "just", "thanks", "thank", "hello", "hi", "kindly", "get", "let", "lets", "us", "our",
+                "should", "must", "will", "shall", "do", "does", "game", "map", "world", "which", "where", "there", "here", "over", "into", "at", "by", "from",
+                "as", "if", "while", "both", "each", "every", "any", "own", "go", "goes", "come", "comes", "put", "place", "placed", "something", "level"})
     vague_words = {w for ph in VAGUE for w in ph.split()}
     sc.ignored = [t for k, t in enumerate(toks) if not consumed[k] and t.isalpha() and len(t) > 2 and t not in known and t not in vague_words]
     if sc.ignored:
