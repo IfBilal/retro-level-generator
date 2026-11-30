@@ -180,6 +180,10 @@ def check_feasible(norm, width: int) -> None:
         for si in scene_for_windows_like(norm, windows):
             n_win[si] += 1
         for i, sc in enumerate(norm.scenes):
+            kinds = [t for t, (lo, _) in sc.want.items() if t in COUNTED and t not in ("pipe", "upside down pipe", "floor gap") and lo > 0]
+            if len(kinds) >= 3 and interleave(sc, n_win[i]) is None:      # three kinds at once: 0 of 64 exact; two kinds still work jointly (8/8 coins+enemies at 80)
+                raise ValueError(f"{' + '.join(kinds)} do not fit in their part of a {width}-column level: that part has {n_win[i]} windows and the model reliably places only one kind per window "
+                                 "(all kinds at once almost never comes out exact). Ask for fewer or choose a wider level.")
             for t, (lo, _) in sc.want.items():
                 per = int(_A.get("stretch_per_window", {}).get(t, _A["max_new_per_window"].get(t, 1)))     # the planner may ask for this many new objects in one window when a part is short of windows
                 shared = sum(1 for tt, (l2, _) in sc.want.items() if tt in COUNTED and l2 > 0) >= 2     # two kinds in the same part compete for the same windows (measured: 3 enemies + 2 coins in 3 windows rarely came out exact)
@@ -213,6 +217,30 @@ def _phrases_of(caption: str) -> list[str]:
     return [p.strip() for p in caption.split(".") if p.strip()]
 
 
+def interleave(scene, m: int) -> dict | None:
+    """One object KIND per window.  Measured on the frozen model (full floor + one cannon + one coin + one question block): 0 of 64 draws held all three exactly, while a single
+    kind is hit 17-60% of the time; the model simply ignores some of several requested kinds.  When a part has enough windows, every window is therefore asked for ONE kind
+    and the kinds follow each other: returns {kind: [objects the window must add, per window]} or None (fewer than two kinds, or not enough windows: the joint plan is used)."""
+    kinds = [t for t, (lo, _) in scene.want.items() if t in COUNTED and t not in ("pipe", "upside down pipe", "floor gap") and lo > 0]
+    if len(kinds) < 2:
+        return None
+    stretch = _A.get("stretch_per_window", {})
+    for chunk_mode in ("one", "stretch"):
+        tasks = []
+        for t in kinds:
+            lo = int(scene.want[t][0])
+            per = 1 if chunk_mode == "one" else int(stretch.get(t, 1))
+            tasks += [(t, min(per, lo - done)) for done in range(0, lo, per)]
+        if len(tasks) <= m:
+            break
+    else:
+        return None
+    sched = {t: [0] * m for t in kinds}
+    for j, (t, c) in enumerate(tasks):
+        sched[t][min(m - 1, int((j + 0.5) * m / len(tasks)))] += c        # spread the tasks evenly over the part's windows
+    return sched
+
+
 def plan_caption(scene, scene_caption: str, k: int, first_k: int, last_k: int, content_before: np.ndarray | None, region_start: int):
     """-> (caption, plan) for window k of a scene spanning windows first_k..last_k.
 
@@ -232,6 +260,7 @@ def plan_caption(scene, scene_caption: str, k: int, first_k: int, last_k: int, c
     if "floor gap" in (set(scene.forbid) | set(getattr(scene, "extras", [])) | set(scene.want)):      # gaps are counted per window: the window asks for a whole floor unless it is given a gap below
         base = ["full floor" if parse_phrase(p)[0] == "floor" else p for p in base]          # no gaps wanted here: the window is asked for a whole floor
     phrases, plan = list(base), {}
+    sched = interleave(scene, m) if _A.get("interleave", True) else None
     for t in COUNTED:
         if t in scene.forbid or t not in scene.want:
             continue
@@ -241,6 +270,9 @@ def plan_caption(scene, scene_caption: str, k: int, first_k: int, last_k: int, c
         cum = math.floor((i + 1) * tgt / m + 0.5) if k < last_k else tgt          # +0.5: a single object lands mid-scene, not at its end
         cap = max(int(_A["max_new_per_window"].get(t, 1)), math.ceil(tgt / m))      # never below what the scene needs per window
         new = max(0, min(cap, cum - done))
+        if sched and t in sched:                                                  # one kind per window: this window's task, plus whatever an earlier window missed
+            cum = sum(sched[t][:i + 1]) if k < last_k else tgt
+            new = max(0, min(max(cap, int(_A.get("stretch_per_window", {}).get(t, 1))), cum - done))
         plan[t] = new
         if t == "floor gap":                             # a gap is a property of the floor phrase: "floor with one gap" replaces "full floor" in the windows that must add one
             if new > 0:
