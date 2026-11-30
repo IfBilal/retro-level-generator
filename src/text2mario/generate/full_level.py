@@ -23,7 +23,7 @@ from text2mario.diffusion.graph import graphed
 from text2mario.diffusion.sampler import ddim_sample
 from text2mario.generate import adherence
 from text2mario.generate.framing import frame
-from text2mario.generate.sanitizer import detect as detect_broken
+from text2mario.generate.sanitizer import detect as detect_broken, show_question_blocks
 from text2mario.generate.sanitizer import repair
 from text2mario.playability.checker import Framing, check_level
 from text2mario.playability.physics import Physics
@@ -272,7 +272,8 @@ def generate(bundle, text: str, *, seed: int, w: float = 5.0, width: int = 48, s
     framed, framing = frame(content)
     san = detect_broken(content)
     display, removed = repair(framed)
-    san.update({"repaired": bool(removed), "removed_cells": int(removed)})
+    display, recoloured = show_question_blocks(display)
+    san.update({"repaired": bool(removed), "removed_cells": int(removed), "used_blocks_shown_as_question_blocks": recoloured})
     prompt = {"text": text, "canonical": [[p.strip() for p in s.split(".") if p.strip()] for s in scenes],
               "ignored_tokens": norm.ignored_tokens, "warnings": norm.warnings, "forbid": forbid,
               "scenes": [{"caption": win_caps[k], "scene": int(scene_of[k]), "plan": win_plans[k], "col_from": 3 + k * STRIDE, "col_to": 3 + k * STRIDE + WINDOW - 1}

@@ -26,7 +26,7 @@ from text2mario.utils import appcfg
 
 _A = appcfg.load()["adherence"]
 WINDOW, STRIDE = int(appcfg.load()["window"]), int(appcfg.load()["stride"])
-COUNTED = [t for t in CONCEPTS if t not in ("floor", "ceiling")] + ["floor gap", "empty question block"]      # 'floor gap' = a hole in the bottom row, counted on the tiles (count_audit.floor_gaps)
+COUNTED = [t for t in CONCEPTS if t not in ("floor", "ceiling")] + ["floor gap"]      # 'floor gap' = a hole in the bottom row, counted on the tiles (count_audit.floor_gaps)
 
 
 def enabled() -> bool:

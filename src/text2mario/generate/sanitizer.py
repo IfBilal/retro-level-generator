@@ -54,3 +54,13 @@ def _remove_orphan_halves(g: np.ndarray) -> int:
                 g[r, c] = T.SKY
                 n += 1
     return n
+
+
+def show_question_blocks(display: np.ndarray):
+    """Display-only: draw every question block as a '?' block.  The training data holds mostly the USED variant (about 4 : 1) and the caption word 'question block'
+    covers both, so the model draws '?' blocks rarely; a player who asked for N question blocks must SEE N '?' blocks.  Returns (grid copy, cells recoloured).
+    The raw grid is never touched and the count that was verified is the same (both tiles count as question blocks)."""
+    g = np.asarray(display).copy()
+    used = g == T.QEMPTY
+    g[used] = T.QBLOCK
+    return g, int(used.sum())

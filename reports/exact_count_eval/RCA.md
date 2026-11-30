@@ -71,3 +71,17 @@ built; a stray "unknown words" fragment; the default width 48 refused sentences 
 | Chrome, real UI, the 4-kind coins/enemies/pipes sentence | auto-widened to 112, every part matched, ruled-out kinds listed |
 
 Limits: some dense sentences end "unmet" inside the time budget and the page says exactly what is unmet; chunks of floor are not counted; beatability is not proven.
+
+## 6. Exact placement stress (random fully specific sentences)
+
+`scripts/eval_random_specs.py`: 2-6 pipes, 2-4 placements of coins / enemies / cannons / question blocks ("N <object> before the first pipe / between the 2nd and 3rd pipe / after pipe 5" in many wordings), judged on the player-visible level; anything not asked for must be absent.
+
+| Run (fresh seeds) | Result |
+|---|---|
+| rand80 (seed 777), rand100 (seed 31337), coins/enemies/cannons | 80/80, 100/100 |
+| rand100 (seed 5150) incl. question blocks, before the last fix | 98/100 (the 2 misses: question blocks) |
+| same 100 sentences after the fix | **100/100**, app "met" never disagreed with the judge |
+| all position / count cases at width 80 (4 seeds x 28 cases) | 112/112 |
+
+Root causes found by this stress (all fixed): (1) a part with 3 objects got a single window and the caption can only say "a few" (~7); (2) the second floor row fused to a cannon base was reported as a block cluster and burned the draw budget; (3) the training data holds the USED question block ~4x more than the '?' block (202 vs 53 tiles in a sample), so the model draws question blocks mostly as the used variant: both are counted (the caption word covers both) and the display shows '?' (raw grid untouched).
+Encoder: not a cause (E4). Model: cannot count (E1/E2), the planner and verifier supply exactness. Parser: several silent misreadings, fixed and fuzz-tested.
