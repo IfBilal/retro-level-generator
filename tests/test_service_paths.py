@@ -115,3 +115,8 @@ def test_auto_widen_picks_the_smallest_width_that_has_room_and_says_so():
         LevelService.fit_width("500 pipes", 48)
     with pytest.raises(ValueError):                                   # a refusal that is not about room is never 'fixed' by widening
         LevelService.fit_width("3 pipes and no pipes", 48)
+
+
+def test_position_contradiction_is_shown_as_the_plain_sentence():
+    from text2mario.app.service import explain_warning
+    assert explain_warning("CONTRADICTION_POSITION:2 coins are placed between the pipes but 3 in total: say where the other 1 go.") == "2 coins are placed between the pipes but 3 in total: say where the other 1 go."

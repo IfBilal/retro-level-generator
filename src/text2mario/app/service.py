@@ -134,6 +134,8 @@ def explain_warning(code: str) -> str:
         return f"You refer to {t} number {n_ref} but ask for only {n_have}."
     if code == "UNKNOWN_WORDS":
         return ""                                            # the code WITH the words ("UNKNOWN_WORDS:img,src") carries the sentence; the bare code printed a stray 'unknown words'
+    if code.startswith("CONTRADICTION_POSITION:"):
+        return code.split(":", 1)[1]                         # already a full sentence ("2 coins are placed between the pipes but 3 in total: say where the other 1 go ...")
     if code.startswith("POSITION_REF:"):
         return ""                                            # internal marker for the verifier, nothing to tell the user
     if code.startswith("CONTRADICTION:"):
