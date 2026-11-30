@@ -211,7 +211,7 @@ def main():
             "4. 'found' comes from the game that the page actually draws (tile layer and sprites), not from the generator's own bookkeeping.",
             "",
             "WHAT 'CORRECT' MEANS",
-            "Exact counts of every requested object, in the exact place asked, and no other objects. Questions blocks are drawn as ? blocks. Sentences that cannot",
+            "Exact counts of every requested object, in the exact place asked, and no other objects. Question blocks are drawn as ? blocks. Sentences that cannot",
             "be built exactly (marked 'refused / flagged') are correct only if the app says so on the page and does not silently build something different.",
             "",
             "HONEST LIMITS",

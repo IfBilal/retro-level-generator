@@ -259,3 +259,7 @@ Slow suite (real app tests) 18 passed.
 Hand-written natural sentences (scripts/eval_teacher_style.py, ~98) typed into the real page and judged on the drawn game: 98/98 after fixes (76/78 first pass; the 2 were harness timing). Python path 156/156 and 97/97. 80/80 fresh random specific sentences after all changes. Details: reports/exact_count_eval/ui_browser/RESULTS.md.
 Fixed: visible typo correction, swapped amounts in "pipes 3 and enemies 2", colon lists after an amount, "a dozen", "each of the first N pipes", "both", "the N enemies", "right after".
 Still limits: unsupported shapes are refused with a rewrite hint; dense sentences need wide levels (up to 185 columns); beatability unproven.
+
+## 2026-11-30 full accuracy report from the real web app
+`reports/accuracy_report/ACCURACY_REPORT.pdf` (+ `results.csv`): 198 prompts typed into the real Streamlit page (98 hand-written teacher-style incl. 14 that must be refused/flagged, 100 fresh random fully specific ones), each judged on the game the page draws; 198/198 correct. One page per prompt: what it asks, asked-vs-found per place, the app's level picture annotated with pipe numbers and what sits in each gap. Rebuild with `scripts/build_accuracy_report.py`.
+False alarms found and fixed through it: filler words (give, generate, can you ...), "right before/after", plain "a koopa and a goomba" no longer say "not everything applied".
