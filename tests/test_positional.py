@@ -495,3 +495,12 @@ def test_the_player_sees_every_question_block_as_a_question_block():
     assert anchors(g)["question block"] == [5, 20]                            # raw: both count
     shown, _ = sanitizer.show_question_blocks(g)
     assert int((shown == T.QBLOCK).sum()) == 2 and int((shown == T.QEMPTY).sum()) == 0 and int((g == T.QEMPTY).sum()) == 1   # raw untouched
+
+
+def test_teacher_wordings_both_the_n_and_right_after():
+    n = normalize("3 pipes and 2 coins, both coins before the first pipe")
+    assert [s.want for s in n.scenes] == [{"coin": [2, 2]}, {"pipe": [3, 3]}]
+    n = normalize("4 pipes, and the 2 enemies go right after the last pipe")
+    assert [s.want for s in n.scenes] == [{"pipe": [4, 4]}, {"enemy": [2, 2]}]
+    n = normalize("2 pipes, both enemies between the pipes")
+    assert [s.want for s in n.scenes] == [{"pipe": [1, 1]}, {"enemy": [2, 2]}, {"pipe": [1, 1]}]

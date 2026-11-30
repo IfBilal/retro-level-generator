@@ -38,16 +38,16 @@ _NOUN = rf"{_WORD}(?: {_WORD})?"
 _NUM = r"(?:\d+|" + "|".join(sorted((w for w in N.NUMBERS if N.NUMBERS[w] <= 20), key=len, reverse=True)) + r"|an?)"
 _LEAD = r"(?:(?:and|,)\s+)?(?:the\s+(?:first|last|other|remaining|rest)\s+)?"
 _LEAD0 = r"(?:(?:and|,)\s+)?"
-_REL = rf"(?P<rel>before|after)\s+the\s+(?P<which>{_ORDW}|last)(?:\s+(?P<ref>{_NOUN}))?"
+_REL = rf"(?:(?:right|just|directly|immediately|straight)\s+)?(?P<rel>before|after)\s+the\s+(?P<which>{_ORDW}|last)(?:\s+(?P<ref>{_NOUN}))?"
 _NOTNUM = rf"(?!(?:{_NUM}|first|second|third|fourth|fifth|sixth|last|other|others|remaining|rest)\b)"
 # priority order: the first pattern that claims a stretch of text wins
 ORDINAL = re.compile(rf"{_LEAD0}(?:the\s+)?(?P<ord>{_ORDW}|last)\s+(?!(?:\d|{_NUM})\b)(?P<ent>{_NOUN})\s+{_COP}(?:{_REL}|between\s+the\s+(?P<o1>{_ORDW})\s+and\s+(?:the\s+)?(?P<o2>{_ORDW})\s+(?P<ref2>{_NOUN}))")
 EACH = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}(?:(?P<rel>before|after)\s+(?:each|every)\s+(?:of\s+(?:the\s+)?(?:(?P<sub>first|last)\s+(?P<k>{_NUM})\s+)?)?(?P<ref>{_NOUN})|between\s+(?:each|every)\s+(?:two\s+|pair\s+of\s+)?(?P<ref2>{_NOUN}))")
-ALL_OF = re.compile(rf"{_LEAD0}(?:all(?:\s+of)?(?:\s+the)?|every)\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
+ALL_OF = re.compile(rf"{_LEAD0}(?:all(?:\s+of)?(?:\s+the)?|every|both(?:\s+the)?)\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
 ALL_THE = re.compile(rf"{_LEAD0}the\s+{_NOTNUM}(?P<ent>{_NOUN})\s+{_COP}{_REL}")           # "the enemies should come after the last pipe" = all of them
 REST_OF = re.compile(rf"{_LEAD0}(?:the\s+)?(?:rest|remaining(?:\s+ones)?|others?)(?:\s+of\s+the\s+(?P<ent>{_NOUN}))?\s+{_COP}{_REL}")
-BEFORE_AFTER = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
-BETWEEN = re.compile(rf"{_LEAD}(?P<q>{_NUM}|all(?:\s+of)?(?:\s+the)?)\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}between\s+(?:the\s+)?(?:(?P<fs>(?P<o1>{_ORDW}) and (?:the )?(?P<o2>{_ORDW}|last))\s+|(?P<ft>(?:first|last)\s+(?:two|2))\s+|(?:two|2)\s+)?(?P<ref>{_NOUN})")
+BEFORE_AFTER = re.compile(rf"{_LEAD}(?:the\s+)?(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
+BETWEEN = re.compile(rf"{_LEAD}(?P<q>{_NUM}|all(?:\s+of)?(?:\s+the)?|both(?:\s+the)?)\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}between\s+(?:the\s+)?(?:(?P<fs>(?P<o1>{_ORDW}) and (?:the )?(?P<o2>{_ORDW}|last))\s+|(?P<ft>(?:first|last)\s+(?:two|2))\s+|(?:two|2)\s+)?(?P<ref>{_NOUN})")
 _PATTERNS = (("ord", ORDINAL), ("each", EACH), ("all", ALL_OF), ("allthe", ALL_THE), ("rest", REST_OF), ("num", BEFORE_AFTER), ("btw", BETWEEN))
 # words for before / after that people use; only when a reference follows ("in front of THE first pipe"), so ordinary sentences are untouched
 _BEFORE_SYN = re.compile(r"\b(?:in front of|ahead of|to the left of|on the left of|left of|prior to)\s+(?=(?:the|all|each|every)\b)")
@@ -80,6 +80,7 @@ def _tidy_between(text: str) -> str:
 
 def _canon_words(text: str) -> str:
     """'in front of the first pipe' -> 'before the first pipe'; 'after all the pipes' -> 'after the last pipes'; 'before all the pipes' -> 'before the first pipes'."""
+    text = re.sub(r"\bboth(?:\s+the)?\s+(?=[a-z])", "2 ", text)                    # 'both coins before the first pipe' = '2 coins ...'
     text = _ordinals_to_words(text)
     text = _tidy_between(text)
     text = _BEFORE_SYN.sub("before ", text)
@@ -252,7 +253,7 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
                     return _fail(text, "For 'between' I understand 'the first enemy between the first and second pipe' (the leftmost enemy); say a number for the others.")
                 e["first_between"] = slot
                 e["slots"][slot] = e["slots"].get(slot, 0) + 1
-            elif g["q"].startswith("all"):                                 # "all the coins between the pipes": every one of them, the total comes from the rest of the sentence
+            elif g["q"].startswith(("all", "both")):                                 # "all the coins between the pipes": every one of them, the total comes from the rest of the sentence
                 e.setdefault("all", []).append(slot)
             else:
                 e["slots"][slot] = e["slots"].get(slot, 0) + _num(g["q"])
