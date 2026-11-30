@@ -177,7 +177,13 @@ class LevelService:
         # A sentence with many ordered parts needs ~2 windows per part to come out exact (measured: 6 parts in 9 windows missed a pipe in 2 of 6 dense sentences,
         # same sentences are exact at 112): when auto-widening, move up to the narrowest offered width that gives each part two windows (if one exists).
         stride, win = adherence.STRIDE, adherence.WINDOW
-        roomy = [x for x in sorted(VALID_WIDTHS) if x >= width and (x - win) // stride + 1 >= 2 * len(norm.scenes)]
+        def need_windows(sc):                               # a part with several kinds or more than two objects needs a third window (measured: 99/100 -> the miss had 3 objects of 2 kinds in one part)
+            objs = [lo for t, (lo, _) in sc.want.items() if t not in ("pipe", "upside down pipe") and lo > 0]
+            return 3 if (len(objs) >= 2 or sum(objs) > 2) else 2
+        need = sum(need_windows(sc) for sc in norm.scenes)
+        if any(need_windows(sc) == 3 for sc in norm.scenes):
+            need += 2                                       # spare windows for the mixed parts (their joint draws are the hardest ones)
+        roomy = [x for x in sorted(VALID_WIDTHS) if x >= width and (x - win) // stride + 1 >= need]
         target = roomy[0] if roomy else max(VALID_WIDTHS)
         if len(norm.scenes) >= 4 and target > width and "POSITION_PLANNED" in norm.warnings:
             try:
@@ -218,6 +224,22 @@ class LevelService:
         lvl = generate(self.bundle, text, seed=seed, w=w, width=width, steps=s["steps"], resample_r=s["resample_r"],
                        device=self.device, verify=verify, profile=self.profile, time_budget_s=budget, checker_budget=s["checker_budget"],
                        only_described=only_described)
+        # A dense sentence can still end 'unmet' for ONE seed (measured: the same sentence is met for most seeds).  The sampler is random, so a fresh start with another internal
+        # seed is a legitimate retry: the level that is returned is always one that was checked, and the page says how many starts it took.
+        restarts = 0
+        for extra in range(int(_C.get("restarts", 2))):
+            ad = (lvl.get("verification") or {}).get("adherence") or {}
+            if not verify or ad.get("status") != "unmet" or (budget and time.time() - t0 > budget / 2):
+                break
+            restarts += 1
+            again = generate(self.bundle, text, seed=seed + 7919 * restarts, w=w, width=width, steps=s["steps"], resample_r=s["resample_r"],
+                             device=self.device, verify=verify, profile=self.profile, time_budget_s=budget, checker_budget=s["checker_budget"],
+                             only_described=only_described)
+            if ((again.get("verification") or {}).get("adherence") or {}).get("status") == "met":
+                lvl = again                                    # the first start that is fully checked wins; otherwise the original level (and its honest 'unmet' list) stays
+                break
+        if restarts:
+            lvl["verification"].setdefault("adherence", {})["restarts"] = restarts
         t_gen = time.time() - t0
         t1 = time.time()
         files = {"png": to_png_bytes(lvl), "json": json.dumps(lvl, indent=1).encode(),
