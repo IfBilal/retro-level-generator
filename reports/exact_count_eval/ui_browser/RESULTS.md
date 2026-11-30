@@ -11,3 +11,15 @@ with what the sentence asked for. Cases are random, fully specific sentences (2-
 
 Bug found only by using the page: the success banner crashed (`NameError`) on every met level; fixed in 25289a3 (the fast suite did not exercise it; the slow real-app UI tests do and now pass).
 Command log: `scripts/eval_random_specs.py` (same sentences, python path) agrees: 99/100 then restarts added.
+
+## Teacher-style sentences in the real page (hand-written, not generated)
+~98 distinct natural sentences (casual wording, synonyms, typos, vague words, "then" order, positions, gaps, impossible / unsupported asks that must be refused or flagged),
+typed into the real page; the drawn game (tile layer + sprites) was read and judged against what each sentence asks for.
+
+| Run | Result |
+|---|---|
+| 78 sentences, first pass in the page | 76/78 (the other two: my harness did not see the redraw; both showed the right "Counts match" text) |
+| those 2 + 20 new sentences (both / the N enemies / right after / mixed ...) after the parser fixes | 22/22 |
+| same sentences on the Python path (2 seeds) | 156/156; batch 2: 97/97 after the fixes |
+| 80 fresh random fully specific sentences after all changes | 80/80 |
+Parser fixes this round (all found by these sentences): visible typo correction (TYPO notice), "pipes 3 and enemies 2" (amounts were swapped), "4 pipes: 2 coins ..." (colon list), "a dozen" = 12, "before each of the first three pipes", "both coins before ...", "the 2 enemies go right after ...".

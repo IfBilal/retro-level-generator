@@ -254,3 +254,8 @@ Limits: "between the first and last pipe" with 3+ pipes is refused (asked, not g
 Drove the real Streamlit page in Chrome and read the drawn game (tile layer + sprites): 61/61 fresh random, fully specific sentences match in the rendered game (`reports/exact_count_eval/ui_browser/RESULTS.md`).
 Found and fixed through the UI: banner NameError on every met level; three kinds in one part never came out exact (model: 0/64) -> one kind per window, refuse/widen when impossible; spare windows for mixed parts; up to 2 whole-level restarts for a dense sentence that ends unmet.
 Slow suite (real app tests) 18 passed.
+
+## 2026-11-30 teacher-style sentences, end to end in the real page
+Hand-written natural sentences (scripts/eval_teacher_style.py, ~98) typed into the real page and judged on the drawn game: 98/98 after fixes (76/78 first pass; the 2 were harness timing). Python path 156/156 and 97/97. 80/80 fresh random specific sentences after all changes. Details: reports/exact_count_eval/ui_browser/RESULTS.md.
+Fixed: visible typo correction, swapped amounts in "pipes 3 and enemies 2", colon lists after an amount, "a dozen", "each of the first N pipes", "both", "the N enemies", "right after".
+Still limits: unsupported shapes are refused with a rewrite hint; dense sentences need wide levels (up to 185 columns); beatability unproven.
