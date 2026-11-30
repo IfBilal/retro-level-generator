@@ -94,9 +94,9 @@ def adherence_notice(level: dict, unfollowed: list[str] | None = None) -> None:
     elif a["status"] == "met":
         extra = (" Nothing else was added: " + ", ".join(a["extras_ruled_out"]) + " are not in the level.") if a.get("extras_ruled_out") else ""
         st.success("Counts match your sentence (" + "; ".join(describe_count(r, parts) for r in asked) + "). "
-                   f"Checked on the generated tiles; {a['attempts']} whole-level re-sample(s)." + extra
+                   f"Checked on the generated tiles, never edited; {a['attempts']} whole-level re-sample(s)." + extra
                    + (" The model draws question blocks mostly as the used variant, so those are shown as ? blocks (the generated grid itself is unchanged)."
-                      if (res.level.get("sanitizer") or {}).get("used_blocks_shown_as_question_blocks") else ""))
+                      if (level.get("sanitizer") or {}).get("used_blocks_shown_as_question_blocks") else ""))
     else:
         bad = "; ".join(describe_count(r, parts) for r in rows if not r["met"])
         why = " This server's time limit was reached first." if level["verification"].get("reason") == "time budget" else ""
