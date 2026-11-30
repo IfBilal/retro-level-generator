@@ -49,7 +49,9 @@ def test_a_clean_sentence_has_no_unknown_word_warning():
 @pytest.mark.parametrize("text,n", [("a goomba and a koopa", 2), ("2 pipes and 3 tubes", 5)])
 def test_different_words_for_the_same_object_add_up(text, n):
     sc = normalize(text).scenes[0]
-    assert next(iter(sc.want.values())) == [n, n] and "DUPLICATE_TOPIC" in normalize(text).warnings
+    assert next(iter(sc.want.values())) == [n, n]
+    ambiguous = n > 2                                                                # '2 pipes and 3 tubes' might be a restatement: said; 'a goomba and a koopa' is plainly 1 + 1: no false alarm
+    assert ("DUPLICATE_TOPIC" in normalize(text).warnings) == ambiguous
 
 
 def test_colon_lists_with_words_and_equals_signs():

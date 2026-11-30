@@ -423,8 +423,9 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
             sc.warnings.append("REPEATED_MENTION")                            # "4 enemies ... the enemies / enemies on the far left": refers back to the amount already
             continue                                                          # given; it used to reset it to the default (4 became 2)
         if topic in counts:
-            sc.warnings.append("DUPLICATE_TOPIC")
             adds = more or surfaces.get(topic) not in (None, surface)         # another word for the same thing is another one of them
+            if not adds or counts[topic] > 1 or val > 1:
+                sc.warnings.append("DUPLICATE_TOPIC")                          # the SAME word asked twice ('2 pipes ... 3 pipes'): the last amount wins, and that is worth telling.  'a koopa and a goomba' just adds up: nothing to tell
             counts[topic] = counts[topic] + val if adds else val
             more = adds
             vague[topic] = vague.get(topic, False) and is_vague if more else is_vague
@@ -693,6 +694,7 @@ def normalize(text: str, max_scenes: int = MAX_SCENES) -> Normalized:
     """The parser.  A word that nothing understands but that is ONE small edit away from exactly one known object word ('enemys', 'pipez', 'goomba' typos) is read as that word and the
     page says so (warning TYPO:<typed>><read>): it is a visible correction, never a silent guess.  Everything else that is not understood stays an 'unknown words' notice."""
     text_in = text
+    text = re.sub(r"\b(?:right|just|directly|immediately|straight)\s+(?=(?:before|after)\b)", "", text, flags=re.I)      # 'right before the first pipe' = 'before ...': an adverb, not a request for the RIGHT side
     text = _noun_then_number(text)
     n = _normalize_core(text, max_scenes)
     unknown = [t for w in n.warnings if w.startswith("UNKNOWN_WORDS:") for t in w.split(":", 1)[1].split(",")] + list(n.ignored_tokens)
