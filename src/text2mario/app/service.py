@@ -124,6 +124,9 @@ def explain_warning(code: str) -> str:
     if code.startswith("CLAMPED:"):
         _, topic, change = code.split(":", 2)
         return f"The model only knows some amounts of {topic}: {change.replace('->', ' became ')}."
+    if code.startswith("TYPO:"):
+        a, b = code[5:].split(">", 1)
+        return f"I read '{a}' as '{b}'. If that is not what you meant, please retype it."
     if code.startswith("UNKNOWN_WORDS:"):
         return f"These words were not understood and were ignored: {code.split(':', 1)[1].replace(',', ', ')}."
     if code.startswith("CONTRADICTION_ORDINAL:"):

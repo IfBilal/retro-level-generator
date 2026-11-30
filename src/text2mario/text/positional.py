@@ -42,7 +42,7 @@ _REL = rf"(?P<rel>before|after)\s+the\s+(?P<which>{_ORDW}|last)(?:\s+(?P<ref>{_N
 _NOTNUM = rf"(?!(?:{_NUM}|first|second|third|fourth|fifth|sixth|last|other|others|remaining|rest)\b)"
 # priority order: the first pattern that claims a stretch of text wins
 ORDINAL = re.compile(rf"{_LEAD0}(?:the\s+)?(?P<ord>{_ORDW}|last)\s+(?!(?:\d|{_NUM})\b)(?P<ent>{_NOUN})\s+{_COP}(?:{_REL}|between\s+the\s+(?P<o1>{_ORDW})\s+and\s+(?:the\s+)?(?P<o2>{_ORDW})\s+(?P<ref2>{_NOUN}))")
-EACH = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}(?:(?P<rel>before|after)\s+(?:each|every)\s+(?P<ref>{_NOUN})|between\s+(?:each|every)\s+(?:two\s+|pair\s+of\s+)?(?P<ref2>{_NOUN}))")
+EACH = re.compile(rf"{_LEAD}(?P<q>{_NUM})\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}(?:(?P<rel>before|after)\s+(?:each|every)\s+(?:of\s+(?:the\s+)?(?:(?P<sub>first|last)\s+(?P<k>{_NUM})\s+)?)?(?P<ref>{_NOUN})|between\s+(?:each|every)\s+(?:two\s+|pair\s+of\s+)?(?P<ref2>{_NOUN}))")
 ALL_OF = re.compile(rf"{_LEAD0}(?:all(?:\s+of)?(?:\s+the)?|every)\s+(?:(?P<ent>{_NOUN})\s+)?{_COP}{_REL}")
 ALL_THE = re.compile(rf"{_LEAD0}the\s+{_NOTNUM}(?P<ent>{_NOUN})\s+{_COP}{_REL}")           # "the enemies should come after the last pipe" = all of them
 REST_OF = re.compile(rf"{_LEAD0}(?:the\s+)?(?:rest|remaining(?:\s+ones)?|others?)(?:\s+of\s+the\s+(?P<ent>{_NOUN}))?\s+{_COP}{_REL}")
@@ -216,10 +216,14 @@ def _build(text: str, clauses: list[dict]) -> Rewrite | None:
         e = ents.setdefault(et, {"surface": ent_s, "slots": {}, "ord_before": 0, "ord_after": None, "rest": [], "first_between": None, "n_clauses": 0, "cut": None})
         e["n_clauses"] += 1
         if kind == "each":                                                 # "1 enemy before each pipe", "2 enemies between each pair of pipes"
-            if g.get("rel") == "before":
-                rng = range(0, n_ref)
-            elif g.get("rel") == "after":
-                rng = range(1, n_ref + 1)
+            if g.get("rel") in ("before", "after"):
+                rng = range(0, n_ref) if g["rel"] == "before" else range(1, n_ref + 1)
+                if g.get("sub"):                                               # "before each of the first three pipes" / "after each of the last two pipes"
+                    kk = _num(g["k"])
+                    if kk > n_ref:
+                        return _fail(text, f"There are only {n_ref} {ref_surface}: I cannot use the {g['sub']} {kk}.")
+                    pipes_sel = range(1, kk + 1) if g["sub"] == "first" else range(n_ref - kk + 1, n_ref + 1)       # the chosen pipes, numbered 1..n
+                    rng = [p - 1 if g["rel"] == "before" else p for p in pipes_sel]
             else:
                 if n_ref < 2:
                     return _fail(text, f"'Between each pair' needs at least two {ref_surface}.")

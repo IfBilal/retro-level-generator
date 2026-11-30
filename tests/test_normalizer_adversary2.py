@@ -27,9 +27,19 @@ def test_phrases_that_change_the_meaning_of_a_number_are_refused(text):
 
 
 def test_unknown_words_are_reported_not_dropped():
-    n = normalize("two pipez and a coin")
-    assert any(w.startswith("UNKNOWN_WORDS:") and "pipez" in w for w in n.warnings)
-    assert "pipez" in explain_warning(next(w for w in n.warnings if w.startswith("UNKNOWN_WORDS")))
+    n = normalize("two pipes and a banana")
+    assert any(w.startswith("UNKNOWN_WORDS:") and "banana" in w for w in n.warnings)
+    assert "banana" in explain_warning(next(w for w in n.warnings if w.startswith("UNKNOWN_WORDS")))
+
+
+def test_a_one_edit_typo_is_read_visibly_and_amounts_stay_with_their_words():
+    n = normalize("two pipez and 3 coinz")
+    assert [s.want for s in n.scenes] == [{"pipe": [2, 2], "coin": [3, 3]}] and "TYPO:pipez>pipe" in n.warnings
+    assert "I read 'pipez' as 'pipe'" in explain_warning("TYPO:pipez>pipe")
+    n = normalize("pipes 3 and enemies 2")                                            # 'noun number' form: each number belongs to the word before it
+    assert [s.want for s in n.scenes] == [{"pipe": [3, 3], "enemy": [2, 2]}]
+    n = normalize("4 pipes: 2 coins before pipe 1, 1 enemy between pipe 3 and pipe 4")  # a colon after an amount starts the list
+    assert [s.want for s in n.scenes] == [{"coin": [2, 2]}, {"pipe": [3, 3]}, {"enemy": [1, 1]}, {"pipe": [1, 1]}]
 
 
 def test_a_clean_sentence_has_no_unknown_word_warning():

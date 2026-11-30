@@ -210,6 +210,11 @@ def _colon_amount(m) -> str:
     before = m.string[:m.start()].rstrip().split(" ")[-1:] if m.string[:m.start()].strip() else []
     if before and before[0] in ("no", "without", "zero"):
         return f"{m.group(1)}, {m.group(2)}"
+    if before and (before[0].isdigit() or before[0] in NUMBERS):         # "4 pipes: 2 coins ...": the noun already has its amount, the colon only starts the list
+        return f"{m.group(1)}, {m.group(2)}"
+    rest = m.string[m.end():].lstrip().split(" ")[:1]
+    if rest and rest[0] and _match_nouns([rest[0].strip(",.;")])[0] and m.group(2) not in ("none", "zero", "no"):
+        return f"{m.group(1)}, {m.group(2)}"                              # "pipes: 2 coins": the number belongs to the NEXT noun
     return ("no " if m.group(2) in ("none", "zero", "no") else m.group(2) + " ") + m.group(1)
 
 
@@ -219,6 +224,9 @@ def _pre(seg: str) -> str:
     seg = re.sub(r"(?<=\d),(?=\d{3}\b)", "", seg)                   # 2,000 -> 2000
     seg = re.sub(r"\d{6,}", "999999", seg)                            # absurd digit strings never reach int() limits
     seg = _COMPOUND.sub(lambda m: str(_TENS[m.group(1)] + NUMBERS[m.group(2)]), seg)
+    seg = re.sub(r"\bhalf\s+(?:a|a\s+)?dozen\b", "6", seg)                           # 'half a dozen' = 6, 'a dozen' = 12, 'two dozen' = 24: exact amounts, not 'many'
+    seg = re.sub(r"\b(?:a|one)\s+dozen\b", "12", seg)
+    seg = re.sub(r"\b(\d+|two|three|four)\s+dozen\b", lambda m: str(12 * (int(m.group(1)) if m.group(1).isdigit() else NUMBERS[m.group(1)])), seg)
     seg = re.sub(r"\bwithout any\b", "without", seg)
     seg = _NEG_PHRASES.sub("no", seg)
     seg = _HYPHEN_FREE.sub(r"no \1", seg)
@@ -589,7 +597,7 @@ def _canonical_scene(seg: str) -> Scene | None:
 MAX_SCENES = 13        # windows of the widest level (112 columns = 13 windows): more parts than this can never be placed
 
 
-def normalize(text: str, max_scenes: int = MAX_SCENES) -> Normalized:
+def _normalize_core(text: str, max_scenes: int = MAX_SCENES) -> Normalized:
     prefix, segs, warns = _split_scenes(text, max_scenes)
     g_topics: dict = {}
     style: dict = {}
@@ -653,3 +661,56 @@ def normalize(text: str, max_scenes: int = MAX_SCENES) -> Normalized:
             warns.append("UNKNOWN_WORDS:" + ",".join(dict.fromkeys(sc.ignored)))
         ignored += sc.ignored
     return Normalized(text, scenes, sorted(set(warns)), ignored, style)
+
+
+
+def _single_words() -> list[str]:
+    """Every one-word noun the matcher knows (canonical, plural and synonyms): the vocabulary a typo is compared with."""
+    return sorted({w for surf, _t, _pl, _k in _nouns() for w in [surf] if " " not in w and len(w) >= 4})
+
+
+_POS_WORDS = re.compile(r"\b(?:before|after|between|behind|front|ahead|first|last|second|third|fourth|fifth|\d+(?:st|nd|rd|th)|pipe\s+\d+)\b")
+
+
+def _noun_then_number(text: str) -> str:
+    """'pipes 3 and enemies 2' / 'pipes 3, coins 4' -> '3 pipes and 2 enemies': a number straight AFTER an object word and before a separator belongs to that word (without this the 3
+    was taken for the next noun and the amounts were swapped).  Not applied to sentences with places or ordinals ('pipe 2 and pipe 3' are references there)."""
+    low = text.lower()
+    if _POS_WORDS.search(low):
+        return text
+    pat = re.compile(r"\b([a-z]+)\s+(\d+)(?=\s*(?:,|;|\band\b|$))")
+    def sub(m):
+        return f"{m.group(2)} {m.group(1)}" if _match_nouns([m.group(1)])[0] else m.group(0)
+    return pat.sub(sub, text)
+
+
+def normalize(text: str, max_scenes: int = MAX_SCENES) -> Normalized:
+    """The parser.  A word that nothing understands but that is ONE small edit away from exactly one known object word ('enemys', 'pipez', 'goomba' typos) is read as that word and the
+    page says so (warning TYPO:<typed>><read>): it is a visible correction, never a silent guess.  Everything else that is not understood stays an 'unknown words' notice."""
+    text_in = text
+    text = _noun_then_number(text)
+    n = _normalize_core(text, max_scenes)
+    unknown = [t for w in n.warnings if w.startswith("UNKNOWN_WORDS:") for t in w.split(":", 1)[1].split(",")] + list(n.ignored_tokens)
+    unknown += [t for sc in n.scenes for t in sc.ignored]
+    if not n.scenes or "EMPTY_SCENE" in n.warnings:
+        unknown += [t for t in re.findall(r"[a-z]+", text.lower()) if t not in unknown]            # nothing was understood: every word may be a typo
+    if not unknown:
+        return n
+    import difflib
+    vocab = _single_words()
+    _topic_of_word = {surf: topic for surf, topic, _pl, _k in _nouns() if " " not in surf}
+    fixes = {}
+    for tok in unknown:
+        if len(tok) < 4 or not tok.isalpha():
+            continue
+        close = difflib.get_close_matches(tok, vocab, n=4, cutoff=0.82)
+        topics = {_topic_of_word[w] for w in close}                       # 'goomba' / 'goombas' are the same object: only different OBJECTS make a typo ambiguous
+        if close and len(topics) == 1:
+            fixes[tok] = close[0]
+    if not fixes:
+        return n
+    fixed_text = re.sub(r"\b(" + "|".join(map(re.escape, fixes)) + r")\b", lambda m: fixes[m.group(1).lower()], text, flags=re.I)
+    m2 = _normalize_core(fixed_text, max_scenes)
+    m2.text = text_in                                                     # the user's own words stay the record
+    m2.warnings = list(m2.warnings) + [f"TYPO:{a}>{b}" for a, b in fixes.items()]
+    return m2
