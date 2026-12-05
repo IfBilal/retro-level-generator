@@ -242,7 +242,7 @@
   "figures/fig18_raw_vs_app.png": "8eede909dddd4e558503c6f37e58d7ba5d1d6eea22d03dd11bf263e4ac906d7c",
   "figures/fig19_exact_layer.png": "404a0410df00d03faee0775770199343de956e91501aeacc922f855dd6400c36",
   "figures/fig20_failures.png": "820d56f8033f729ce15d5b419060123085c133532d854c5d5c8182d5710741dc",
-  "figures/fig22_app.png": "ed69cbdb09c38e57712652adaef7299e5ca8632a71326eb1ab932ad6f8beaaa6",
+  "figures/fig22_app.png": "83ee1cafa004caf1cb0a7dc4e005d9d3049ac0cd63b6b5532fda7de6c87c2d21",
   "gates/P1/RESULT.json": "160529f895709b428a4e8970ddbf352f0afef7fcf83aab3b427ae3c1eab45cdd",
   "gates/P2/RESULT.json": "6089c285039672c15cdd57a568d599e6dc9205ea8be7eb7921f3541910071fa1",
   "gates/P3/RESULT.json": "e8c05dde9c7959ceefd73a3e714bea58051428a5a6aa9c319e2513fed7e6ac8e",
@@ -292,9 +292,9 @@
   "test_run/FROZEN.json": "3207ee4ea7cc42cc42e4f2ddab3bc572e7914c50c9c2744bfee3cb30883fa1d8",
   "test_run/eval_plan.json": "85142d90ad9be7d16f270160b5dcc1c2fedbd80667d3be364003350cf64bf27f",
   "test_run/test_invocations.jsonl": "4a4f99a1f569751a5bb2382940c1b88a4fd76d4e8d4585fd56ee60d32ef75ac8",
-  "testing/pytest_fast.log": "94087176fd77ff1f176f3675984364fef14e8e17a85be864aee0a98ca391c0e9",
-  "testing/pytest_slow.log": "0db121348d20a9c482a97e6fc95e350782cca7ed7095af0e03493bd7d89dec46",
-  "testing/pytest_summary.json": "931d71641896a9acfa5236480c2e3d59aeb44b4ac8a4e8a4a240113184dc3eda"
+  "testing/pytest_fast.log": "1aff8d01367b5a187e942838feb1a6e75d63b92a35bff0b558d3e550d55b5eab",
+  "testing/pytest_slow.log": "68720497f85813333fe47fd6ae1aae421e78f5cebcee087d3b2a66e1102a1631",
+  "testing/pytest_summary.json": "e846efd685e5b58379926d692cbb640b1edef81e7422b5e7d479ab7b08f4c573"
  },
  "pytest": null
 }

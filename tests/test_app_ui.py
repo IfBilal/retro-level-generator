@@ -59,10 +59,11 @@ def test_unrecognised_words_are_refused_with_the_real_reason_and_do_not_crash():
 
 def test_example_button_fills_the_prompt():
     at = fresh()
-    ex = next(b for b in at.button if b.label.startswith("mostly pits"))
+    ex = [b for b in at.button if b.key and b.key.startswith("ex")][-1]            # the last configured example (configs/generate/app.yaml: examples)
+    label = ex.label
     ex.click()
     at.run()
-    assert at.text_area(key="prompt").value.startswith("mostly pits")
+    assert at.text_area(key="prompt").value == label
 
 
 def test_dice_never_raises_widget_already_instantiated():

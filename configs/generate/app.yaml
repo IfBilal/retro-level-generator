@@ -19,8 +19,8 @@ cloud: {time_budget_s: 90}      # also applied whenever there is no GPU (service
 examples:                                                     # drill 14: add a chip
   - "full floor with two pipes and a few enemies"
   - "flat ground, one pipe, then several coins and a staircase"
-  - "an underground level: three platforms, then a cannon and two enemies"
-  - "mostly pits with two islands of ground, then a coin line"
+  - "3 pipes and 3 enemies, 1 enemy before the first pipe and 2 enemies after the last pipe"
+  - "4 pipes, 3 coins between the first and second pipe"
 # Prompt adherence (audit P2).  The model describes ONE 16-column window; a prompt describes the whole level.  So the level-level counts are
 # planned across windows and the RAW result is verified with a deterministic counter (generate/adherence.py).  Nothing is edited: a miss is
 # resampled, and if the budget runs out the UI says which counts were not met.
