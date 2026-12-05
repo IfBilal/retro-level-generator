@@ -26,7 +26,7 @@ Report: `report/report.pdf` · slides: `slides/slides.pdf` · evidence of evalua
 ```bash
 uv venv --python 3.12 .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 uv pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu    # or the CUDA wheel of the same minor
-uv pip install -r requirements-dev.txt streamlit                                  # GPU laptop actually used for the demo: torch 2.14.1+cu126, streamlit 1.67.0
+uv pip install -r requirements-dev.txt                                            # GPU laptop actually used for the demo: torch 2.14.1+cu126, streamlit 1.67.0
 streamlit run app/streamlit_app.py --server.address 127.0.0.1   # (or scripts/run_app.sh) uses the exported bundle in app/model/ (or set T2M_CKPT=path/to/step_XXXX.pt)
 ```
 Without a GPU the app switches to CPU fast mode automatically. The exported bundle in `app/model/` already contains the (fp16) MiniLM encoder, so the app needs no download and runs offline.
