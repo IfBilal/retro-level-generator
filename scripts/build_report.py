@@ -128,6 +128,15 @@ def concept_table() -> str:
                                                   [(r["concept"], r["support"], r["precision"], r["recall"], r["f1"], r["exact_match"], r["bucket_mae"]) for r in rows])
 
 
+def section() -> str:
+    """The class section from report/team.yaml, "" when absent."""
+    p = REP / "team.yaml"
+    if not p.exists():
+        return ""
+    import yaml
+    return str((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("section", ""))
+
+
 def team() -> list:
     """Members from report/team.yaml (kept out of git: names and roll numbers are personal data); [] when the file is absent."""
     p = REP / "team.yaml"
@@ -164,8 +173,9 @@ def values() -> dict:
     v = {}
     exact_values(v)
     m_ = team()
-    v["team_line"] = ("**Group (two members):** " + "; ".join(f"{x['name']} ({x['roll']})" for x in m_)) if m_ else ""
-    v["team_html"] = ("<p class=big2>" + " &nbsp;&middot;&nbsp; ".join(f"{x['name']} ({x['roll']})" for x in m_) + "</p>") if m_ else ""
+    sec = f"Section {section()} &middot; " if section() else ""
+    v["team_line"] = ("**" + sec + "Group (two members):** " + "; ".join(f"{x['name']} ({x['roll']})" for x in m_)) if m_ else ""
+    v["team_html"] = ("<p class=big2>" + sec + " &nbsp;&middot;&nbsp; ".join(f"{x['name']} ({x['roll']})" for x in m_) + "</p>") if m_ else ""
     fz = J("FROZEN.json") or {}
     v["frozen_step"], v["frozen_w"], v["frozen_sha"] = fmt(fz.get("step")), fmt(fz.get("w")), (fz.get("checkpoint_sha256") or "n/a")[:16]
     v["frozen_schedule"] = fmt(fz.get("schedule"))
