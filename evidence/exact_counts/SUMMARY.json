@@ -1,0 +1,201 @@
+{
+ "stress": {
+  "rand80": {
+   "n": 80,
+   "exact": 80,
+   "met_but_wrong": 0
+  },
+  "rand100": {
+   "n": 100,
+   "exact": 100,
+   "met_but_wrong": 0
+  },
+  "rand_qb3": {
+   "n": 100,
+   "exact": 100,
+   "met_but_wrong": 0
+  },
+  "rand_post": {
+   "n": 80,
+   "exact": 80,
+   "met_but_wrong": 0
+  }
+ },
+ "web": {
+  "teacher": {
+   "n": 98,
+   "ok": 98
+  },
+  "random": {
+   "n": 100,
+   "ok": 100
+  }
+ },
+ "web_total": {
+  "n": 198,
+  "ok": 198
+ },
+ "probe_min": 0.991,
+ "e3": {
+  "real_train_windows": {
+   "windows": 229,
+   "enemies": 359,
+   "floating_enemy_share": 0.192,
+   "windows_with_stacked_lips": 0.0,
+   "windows_with_orphan_halves": 0.044
+  },
+  "generated_windows": {
+   "windows": 60,
+   "enemies": 216,
+   "floating_enemy_share": 0.074,
+   "windows_with_stacked_lips": 0.067,
+   "windows_with_orphan_halves": 0.25
+  }
+ },
+ "grid": {
+  "1 pipes|raw16": {
+   "rate": 0.7,
+   "hits": 21,
+   "n": 30,
+   "median_s": 0.11
+  },
+  "1 enemies|raw16": {
+   "rate": 0.267,
+   "hits": 8,
+   "n": 30,
+   "median_s": 0.11
+  },
+  "2 pipes|raw16": {
+   "rate": 0.4,
+   "hits": 12,
+   "n": 30,
+   "median_s": 0.11
+  },
+  "2 enemies|raw16": {
+   "rate": 0.267,
+   "hits": 8,
+   "n": 30,
+   "median_s": 0.11
+  },
+  "3 pipes|raw16": {
+   "rate": 0.3,
+   "hits": 9,
+   "n": 30,
+   "median_s": 0.11
+  },
+  "3 enemies|raw16": {
+   "rate": 0.0,
+   "hits": 0,
+   "n": 30,
+   "median_s": 0.11
+  },
+  "4 pipes|raw16": {
+   "rate": 0.5,
+   "hits": 15,
+   "n": 30,
+   "median_s": 0.11
+  },
+  "4 enemies|raw16": {
+   "rate": 0.0,
+   "hits": 0,
+   "n": 30,
+   "median_s": 0.11
+  },
+  "5 pipes|raw16": {
+   "rate": 0.067,
+   "hits": 2,
+   "n": 30,
+   "median_s": 0.11
+  },
+  "5 enemies|raw16": {
+   "rate": 0.0,
+   "hits": 0,
+   "n": 30,
+   "median_s": 0.11
+  },
+  "4 pipes + 3 enemies|raw16": {
+   "rate": 0.033,
+   "hits": 2,
+   "n": 60,
+   "median_s": 0.11
+  },
+  "4 pipes + 3 enemies|raw80": {
+   "rate": 0.0,
+   "hits": 0,
+   "n": 30,
+   "median_s": 0.91
+  },
+  "4 pipes + 3 enemies (words)|app80": {
+   "rate": 1.0,
+   "hits": 30,
+   "n": 30,
+   "median_s": 3.92
+  },
+  "4 pipes + 3 enemies (digits)|app80": {
+   "rate": 1.0,
+   "hits": 30,
+   "n": 30,
+   "median_s": 3.92
+  },
+  "4 pipes + 3 enemies (words)|app112": {
+   "rate": 1.0,
+   "hits": 30,
+   "n": 30,
+   "median_s": 5.64
+  },
+  "4 pipes + 3 enemies (digits)|app112": {
+   "rate": 1.0,
+   "hits": 30,
+   "n": 30,
+   "median_s": 5.64
+  },
+  "1 pipes + 1 enemies|app80": {
+   "rate": 1.0,
+   "hits": 10,
+   "n": 10,
+   "median_s": 3.9
+  },
+  "2 pipes + 2 enemies|app80": {
+   "rate": 1.0,
+   "hits": 10,
+   "n": 10,
+   "median_s": 3.92
+  },
+  "3 pipes + 1 enemies|app80": {
+   "rate": 1.0,
+   "hits": 10,
+   "n": 10,
+   "median_s": 3.9
+  },
+  "1 pipes + 4 enemies|app80": {
+   "rate": 1.0,
+   "hits": 10,
+   "n": 10,
+   "median_s": 3.89
+  },
+  "5 pipes + 3 enemies|app80": {
+   "rate": 1.0,
+   "hits": 10,
+   "n": 10,
+   "median_s": 4.25
+  },
+  "6 pipes + 2 enemies|app80": {
+   "rate": 1.0,
+   "hits": 10,
+   "n": 10,
+   "median_s": 3.94
+  },
+  "2 pipes + 5 enemies|app80": {
+   "rate": 1.0,
+   "hits": 10,
+   "n": 10,
+   "median_s": 3.91
+  },
+  "3 pipes + 3 enemies|app80": {
+   "rate": 1.0,
+   "hits": 10,
+   "n": 10,
+   "median_s": 3.92
+  }
+ }
+}

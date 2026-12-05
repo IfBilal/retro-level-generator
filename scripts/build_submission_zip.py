@@ -14,7 +14,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXCLUDE_DIRS = {".hypothesis", ".git", ".venv", "venv", "runs", "__pycache__", ".pytest_cache", ".ruff_cache", "cache", "raw", "node_modules", "_downloads", "models", ".claude"}
+EXCLUDE_DIRS = {".hypothesis", ".git", ".venv", "venv", "runs", "__pycache__", ".pytest_cache", ".ruff_cache", "cache", "raw", "node_modules", "_downloads", ".claude"}
 EXCLUDE_NAMES = {".env"}
 EXCLUDE_SUFFIX = {".pt", ".pyc", ".tmp"}
 FORBIDDEN = ("data/raw/", "runs/", "step_00")
@@ -26,7 +26,8 @@ def files():
             continue
         rel = p.relative_to(ROOT)
         parts = set(rel.parts)
-        if parts & EXCLUDE_DIRS or p.name in EXCLUDE_NAMES or p.suffix in EXCLUDE_SUFFIX:
+        if parts & EXCLUDE_DIRS or rel.parts[0] == "models" or p.name in EXCLUDE_NAMES or p.suffix in EXCLUDE_SUFFIX:   # only the TOP-LEVEL models/ (downloaded
+            #                                                                                                       training weights): src/text2mario/models is our source code
             continue
         if rel.parts[:2] == ("assets", "kenney") and p.suffix == ".png" and p.name.startswith("tile_"):
             continue                                              # single-tile PNGs are redundant with the packed sheets

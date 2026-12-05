@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset='utf-8'><title>text2mario report</title><style>body{font-family:Georgia,serif;max-width:860px;margin:24px auto;padding:0 20px;line-height:1.45;font-size:11.5pt;color:#111}
 h1,h2,h3{font-family:Arial,sans-serif;color:#1b2a49}h1{font-size:22pt}h2{font-size:15pt;border-bottom:1px solid #ccd;padding-bottom:3px;margin-top:26px}
 table{border-collapse:collapse;margin:10px 0;font-size:9.5pt}td,th{border:1px solid #bbb;padding:3px 7px}th{background:#eef}
-code,pre{font-family:Consolas,monospace;font-size:9.5pt;background:#f4f4f6}pre{padding:8px;overflow-x:auto}img{max-width:100%}
+code,pre{font-family:Consolas,monospace;font-size:9.5pt;background:#f4f4f6}pre{padding:8px;white-space:pre-wrap;word-break:break-word}img{max-width:100%}
 .figcap{font-size:9pt;color:#444;margin-top:-6px}</style></head><body><h1 id="text2mario-type-a-sentence-play-a-verified-level">text2mario: type a sentence, play a verified level</h1>
 <p><em>AI2002 Software Category project, Path A (software application with a trained model, deployed with Streamlit).</em>
 <em>Every number in this report is filled in by <code>scripts/build_report.py</code> from the saved result files; figures come from <code>scripts/make_figures.py</code>.</em></p>
@@ -14,12 +14,39 @@ full Super-Mario-style level that has been <strong>checked for beatability</stro
 (U2) a student or teacher of procedural content generation who wants an inspectable, honest end-to-end example; (U3) anyone given the app
 link. <em>No interviews or surveys were done; these are stated needs, not measured demand. The only claims made below are measured ones.</em></p>
 <p><strong>Selected path.</strong> Path A: a trained machine-learning model is the core of a Streamlit application (deployed on Streamlit Community Cloud).</p>
-<p><strong>Input and output.</strong> Input: one sentence (1-400 characters), a width in {16, 48, 80, 112} generated columns, a guidance strength <em>w</em>, a seed.
+<p><strong>Input and output.</strong> Input: one sentence (1-400 characters), a width in {16, 48, 80, 112, 144, 176} generated columns, a guidance strength <em>w</em>, a seed.
 Output: a framed level of 16 rows of 13 tile types, the canonical caption(s) the model actually received, a verification badge, a PNG, a playable game,
 and exports (level JSON, CSV, VGLC text, standalone HTML).</p>
 <p><strong>Objectives.</strong> O-1 content follows the prompt (caption adherence); O-2 structures stay valid (no broken pipes or cannons); O-3 verify beatability and
 <em>measure how far that verification can be trusted</em>; O-4 do not copy training windows; O-5 evaluate honestly on <strong>unseen levels</strong>
 (level-grouped split, one-shot test); O-6 a working, deployed Streamlit app.</p>
+<p><strong>User, need and measurable objectives.</strong></p>
+<table>
+<thead>
+<tr>
+<th>user</th>
+<th>what they need</th>
+<th>how we measure it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1 designer</td>
+<td>the level contains exactly what was typed: numbers, and which side of which pipe</td>
+<td>exact-match on the generated tiles (section 6c)</td>
+</tr>
+<tr>
+<td>U2 student / teacher</td>
+<td>an inspectable pipeline with honest results</td>
+<td>one-shot test on unseen levels, gates, error analysis (sections 5-8)</td>
+</tr>
+<tr>
+<td>U3 anyone with the link</td>
+<td>type, wait, play, without installing anything</td>
+<td>deployed Streamlit app, latency, input validation (sections 4, 7)</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Why a neural network.</strong> Rules and templates can place pipes and gaps but cannot learn the joint structure of real level segments (which floors, platforms,
 enemies and pipes occur together) from 42 levels. A tile <strong>diffusion</strong> model generates a whole 16x16 window by iterative refinement, so a pipe's cap and body
 appear together; it supports classifier-free guidance (a controllable strength of prompt adherence) and overlap-consistent outpainting (RePaint) for long levels.
@@ -83,15 +110,20 @@ conservative human margins. The physics numbers live in one file (<code>app/stat
 envelopes from it. Enemies are treated as killable (stomp). "Verified" means <em>the checker found a route under the game's physics</em>, not a proof for every player.</p>
 <p><strong>Game.</strong> Phaser 3.90.0 (MIT) with Kenney Pixel Platformer sprites (CC0): tile collisions, run/jump with the shared physics, walking enemies with stomp, question blocks, coins, pits and
 respawn, a flag and a HUD. A level becomes <strong>one self-contained HTML file</strong> (the engine, level and sprites are inlined), so it works offline and as a download.</p>
+<p><strong>Exact counts and places.</strong> The model cannot count (section 6c), so a deterministic layer sits around it:</p>
+<p><img alt="Exact-count layer" src="figures/fig19_exact_layer.png" /></p>
+<p><code>text/positional.py</code> turns "3 coins between the first and second pipe, 2 enemies after the last pipe" into ordered parts of the level; <code>generate/adherence.py</code> plans what each 16-column window
+must add, the sampler draws many candidates, the first exact one is kept, and the level is counted again on the raw and on the displayed tiles. "Only what I describe" (default on) also rules out every kind of object the sentence does not mention.
+Nothing is invented by a template: every tile comes from the diffusion model; display repair removes broken pipe halves and shows used question blocks as "?" blocks, and the page says so.</p>
 <p><strong>Application.</strong> Streamlit: prompt box with examples, a preview of what the model will understand (canonical scenes, clamps, ignored words), guidance and width controls, seed,
 a high-quality toggle (50 steps with resampling; fast mode, 25 steps, is the default and is forced without a GPU), generation with a "route found by the checker (not a guarantee)" badge, the embedded game, and downloads. Input validation rejects empty, over-long or
 control-character prompts and out-of-range settings with a readable message instead of a stack trace.</p>
 <p><strong>Measured latency</strong> (this machine; <code>reports/app/latency.json</code>; thresholds were pinned <em>after</em> measuring, not before). Fast mode (25 steps, no resampling, checker budget 1,000 nodes) is the app default:
 48 columns 3.3 s median (p95 6.8 s), 112 columns 8.6 s (p95 46.5 s) on the RTX 3060 Ti; CPU fast mode 7.2 s and 17.6 s; cold start 3.5 s.
 Full quality (50 steps, resampling) takes 12.7 s and 35.4 s median, dominated by the diffusion passes and by the checker exhausting unsolvable levels, so it is an opt-in toggle. The provisional target of 10 s for 112 columns on the GPU is <strong>met</strong> (8.6 s; G-P7 passes) after the app's window sampler started replaying a CUDA graph of the U-Net forward
-(same operations, no launch overhead: about 4.6 times faster per window, <code>src/text2mario/diffusion/graph.py</code>, <code>tests/test_cuda_graph.py</code>); on a CPU it is not (17.6 s, and the cloud profile stops at 45 s).
+(same operations, no launch overhead: about 4.6 times faster per window, <code>src/text2mario/diffusion/graph.py</code>, <code>tests/test_cuda_graph.py</code>); on a CPU it is not (17.6 s, and the cloud profile stops at 90 s).
 The long p95 comes from levels the checker cannot verify, which use the whole retry budget.</p>
-<p><strong>Engineering.</strong> 445 automated tests (fast suite) cover data, split leakage, detector, schedules, U-Net, sampler, trainer, text path, normalizer, C-score golden vectors,
+<p><strong>Engineering.</strong> 607 automated tests (fast suite) cover data, split leakage, detector, schedules, U-Net, sampler, trainer, text path, normalizer, C-score golden vectors,
 checker micro-levels, level schema/export, full-level generation with a stub sampler, and input validation; end-to-end tests drive the real game in headless Chromium.
 Bugs found by this process and fixed (each with a regression test): an LRU-cache eviction that crashed long training runs, a CPU/CUDA generator mismatch that crashed resampling,
 a pluralisation bug that corrupted caption augmentation ("bad guies"), and a detector crash on generated rows without floor.</p>
@@ -871,6 +903,88 @@ within hard budgets. Nothing is edited: a count that cannot be met is reported t
 </table>
 <p><img alt="Prompt adherence before and after the fix" src="figures/fig16_adherence.png" /></p>
 <p>Counting definition, ownership of columns by scene and quantity ranges are in ledger section 7b (AD1-AD7). Remaining misses are listed in <code>reports/audit/AUDIT_REPORT.md</code>.</p>
+<h3 id="6c-exact-counts-and-exact-places-what-the-user-actually-asks-for">6c. Exact counts and exact places (what the user actually asks for)</h3>
+<p><strong>Error analysis first: why were levels wrong?</strong> Each stage was tested separately (<code>reports/exact_count_eval/RCA.md</code>).</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>finding</th>
+<th>evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>training captions</td>
+<td>correct for "one"/"two"; "a few" means 3-4, so captions cannot name an exact number above two</td>
+<td><code>rca/RCA_TABLES.md</code> E1</td>
+</tr>
+<tr>
+<td>text encoder (MiniLM + adapter)</td>
+<td>not the cause: a linear probe recovers the count bucket from its states with at least 99% accuracy on unseen captions</td>
+<td><code>rca/E4_probe.json</code></td>
+</tr>
+<tr>
+<td>diffusion U-Net</td>
+<td><strong>cannot count</strong>, and strong guidance makes it worse for 3 or more</td>
+<td>figure below, E2</td>
+</tr>
+<tr>
+<td>structure</td>
+<td>pipe fragments in 25% of generated windows against 4% of real ones</td>
+<td>E3</td>
+</tr>
+<tr>
+<td>sentence parser</td>
+<td>silent misreadings (replaced counts, lost clauses, swapped numbers); each fixed with a regression test and covered by generative fuzz tests</td>
+<td><code>tests/test_*fuzz.py</code></td>
+</tr>
+<tr>
+<td>verifier</td>
+<td>counted broken fragments as pipes; fixed, and the display is judged too</td>
+<td><code>tests/test_positional.py</code></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Raw model counting" src="figures/fig17_raw_counting.png" /></p>
+<p><img alt="Raw model against the app" src="figures/fig18_raw_vs_app.png" /></p>
+<p>"4 pipes + 3 enemies": the raw model is exact in 3% of single windows and 0% of 80-column levels; the app is exact in 30/30 (80 columns, median 3.9 s) and 30/30 (112 columns, median 5.6 s).</p>
+<p><strong>Random fully specific sentences</strong> (2-6 pipes, 2-4 placements such as "2 coins between pipe 3 and pipe 4"), judged on the level the player sees by a counter that does not use the parser:</p>
+<table>
+<thead>
+<tr>
+<th>random fully specific sentences</th>
+<th>exact</th>
+<th>app said 'match' but was wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>coins, enemies, cannons</td>
+<td>80/80</td>
+<td>0</td>
+</tr>
+<tr>
+<td>coins, enemies, cannons (second set)</td>
+<td>100/100</td>
+<td>0</td>
+</tr>
+<tr>
+<td>with question blocks (same 100 sentences scored 98/100 before the last fix)</td>
+<td>100/100</td>
+<td>0</td>
+</tr>
+<tr>
+<td>fresh seed after all later changes</td>
+<td>80/80</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In the real web page.</strong> 198/198 sentences were typed into the running Streamlit app and judged on the game the page draws: 98/98 hand-written natural sentences (including ones that must be refused) and 100/100 random ones.
+One page per sentence, with the level picture, is in <code>reports/accuracy_report/ACCURACY_REPORT.pdf</code>.</p>
+<p><strong>How to read these numbers.</strong> The hand-written sentences were also used to find and fix parser faults, and 8 of them were re-run after the last fixes, so they show behaviour, not generalisation.
+The random sets use fresh seeds, but they follow the sentence shapes the grammar supports. Sentences outside those shapes are refused or flagged, not guessed. This measures the whole system, not the neural network alone; section 6 gives the model's own numbers.</p>
 <h2 id="7-testing-and-reliability">7. Testing and reliability</h2>
 <table>
 <thead>
@@ -881,7 +995,7 @@ within hard budgets. Nothing is edited: a count that cannot be met is reported t
 </thead>
 <tbody>
 <tr>
-<td>445 fast automated tests passing</td>
+<td>607 fast automated tests passing</td>
 <td><code>tests/</code>, <code>reports/testing/pytest_summary.json</code></td>
 </tr>
 <tr>
@@ -909,6 +1023,18 @@ within hard budgets. Nothing is edited: a count that cannot be met is reported t
 <td><code>tests/e2e/</code></td>
 </tr>
 <tr>
+<td>generative fuzz of sentences (thousands of random wordings, parser checked against the intended layout)</td>
+<td><code>tests/test_positional_fuzz.py</code>, <code>tests/test_normalizer_fuzz.py</code>, <code>tests/test_multi_place_fuzz.py</code></td>
+</tr>
+<tr>
+<td>198/198 sentences in the real web page, judged on the drawn game</td>
+<td><code>reports/accuracy_report/</code></td>
+</tr>
+<tr>
+<td>the submission zip contains every source file</td>
+<td><code>tests/test_submission_zip.py</code></td>
+</tr>
+<tr>
 <td>leakage and one-shot guards</td>
 <td><code>tests/test_one_shot_guards.py</code>, <code>tests/test_splits.py</code></td>
 </tr>
@@ -924,7 +1050,9 @@ within hard budgets. Nothing is edited: a count that cannot be met is reported t
 <li><strong>Random combinations fail:</strong> on P-rand (random seven-topic prompts) the C-score is below an always-empty generator; the model follows prompts that look like real level segments, not arbitrary specifications.</li>
 <li><strong>Absence is not a caption:</strong> captions never say "no X" (contrast test P4.04 failed); the app now enforces "no X" by omitting the topic from window captions and by counting the raw level and resampling (section 6b), not by conditioning.</li>
 <li><strong>Seams:</strong> the seam ratio gate (1.3) was not met (G-P5.01); the first remedy (r = 5) was not enough, and the next rung of the ladder (stride 4) also stayed above 1.3 while doubling the time per level (<code>reports/audit/AUDIT_REPORT.md</code>, section 7).</li>
-<li><strong>Conditioning is coarse:</strong> captions have no positions, so "a pipe near the end" cannot be expressed; quantities are 5 buckets; rare concepts (descending stairs, ceilings with gaps) have few training examples and are clamped.</li>
+<li><strong>Conditioning is coarse:</strong> the model's captions have no positions and only 5 quantity buckets. Exact numbers and "before / between / after pipe N" come from the planning layer (section 6c), not from the model; vague places such as "near the end" are not supported, and rare concepts (descending stairs, ceilings with gaps) have few training examples.</li>
+<li><strong>Dense requests are slow or refused:</strong> many objects need a wider level (up to 176 columns); on the CPU-only cloud one 5-part sentence took 88 s against a 90 s budget. A level that cannot be completed is reported as unmet.</li>
+<li><strong>Display changes:</strong> broken pipe halves are removed and used question blocks are drawn as "?" blocks in the shown level; the raw grid and the test metrics are unchanged.</li>
 <li><strong>Checker:</strong> solves 0.694 of real full levels (target 0.90) and disagrees with the reference jar (agreement 0.663); "verified" is a conservative physics claim, with killable enemies assumed.</li>
 <li><strong>Statistics:</strong> only 5 dev and 6 test levels, so confidence intervals are wide; no human study of playability or enjoyment was run.</li>
 <li><strong>Platform:</strong> one game family (SMB1/SMB2 tiles), 16-row levels, no moving platforms, springs or bullets (cannons are static).</li>
@@ -932,7 +1060,7 @@ within hard budgets. Nothing is edited: a count that cannot be met is reported t
 </ul>
 <h2 id="9-conclusion">9. Conclusion</h2>
 <p>We built and evaluated a complete text-to-level system: a diffusion model with text conditioning and classifier-free guidance, a normalizer that makes free text usable, outpainting for long levels,
-a checker that backs a "verified beatable" badge, a game that runs the same physics, and a Streamlit app around all of it, with a level-grouped, one-shot evaluation. Where gates failed (G-P3, G-P5b, the
+a planning and verification layer that makes counts and places exact for the supported sentence shapes, a checker that backs a "route found" badge, a game that runs the same physics, and a Streamlit app around all of it, with a level-grouped, one-shot evaluation. Where gates failed (G-P3, G-P5b, the
 checker's real-level target) the report says so, shows the evidence, and applies the documented fallback instead of weakening the claim.</p>
 <h2 id="appendix-a-reproduction">Appendix A. Reproduction</h2>
 <pre><code>uv venv --python 3.12 .venv &amp;&amp; uv pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cu132 &amp;&amp; uv pip install -r requirements-dev.txt

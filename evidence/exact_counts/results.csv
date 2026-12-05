@@ -1,0 +1,199 @@
+id,group,prompt,result,problems,app_footer
+R000,random,"3 pipes, 2 enemies, 1 enemy between the 1st and 2nd pipe and 1 enemy before the 1st pipe",PASS,,89 columns | 3.39 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R001,random,"2 pipes, 3 enemies, 1 coin, 3 cannons, 1 coin between pipes 1 and 2, 3 enemies after pipe 2 and 3 cannons behind the last pipe",PASS,,121 columns | 4.83 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R002,random,"6 pipes, 5 question blocks, 1 cannon, 1 cannon between pipe 2 and pipe 3, 2 question blocks between pipes 4 and 5 and 3 question blocks before the 1st pipe",PASS,,153 columns | 6.4 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R003,random,"6 pipes, 3 cannons, 1 question block, 1 enemy, 1 question block behind the last pipe, 1 enemy between pipes 4 and 5 and 3 cannons between pipe 5 and pipe 6",PASS,,153 columns | 6.3 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R004,random,"6 pipes, 1 question block, 3 cannons, 3 coins, 3 coins between pipe 4 and pipe 5, 3 cannons before the 1st pipe and 1 question block in front of the first pipe",PASS,,153 columns | 6.39 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R005,random,"5 pipes, 1 coin, 4 cannons, 3 question blocks, 3 cannons between the 4th and 5th pipe, 1 cannon before pipe 1, 3 question blocks between the first and second pipe and 1 coin between the third and the fourth pipes",PASS,,185 columns | 7.9 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R006,random,"5 pipes, 6 coins, 2 cannons, 3 question blocks, 2 cannons after the fifth pipe, 3 coins between the second and the third pipes, 3 question blocks between the 2nd and 3rd pipe and 3 coins after the fifth pipe",PASS,,121 columns | 7.93 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R007,random,"2 pipes, 6 question blocks, 1 enemy, 1 enemy between the 1st and 2nd pipe, 3 question blocks behind the last pipe, 1 question block between the 1st and 2nd pipe and 2 question blocks in front of the first pipe",PASS,,153 columns | 6.38 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R008,random,"4 pipes, 1 enemy, 3 cannons, 1 enemy between pipe 2 and pipe 3 and 3 cannons in front of the first pipe",PASS,,121 columns | 4.9 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R009,random,"5 pipes, 2 cannons, 1 question block, 1 question block before pipe 1 and 2 cannons after the fifth pipe",PASS,,89 columns | 3.42 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R010,random,"4 pipes, 2 cannons, 5 question blocks, 1 enemy, 2 question blocks after the last pipe, 2 cannons between the second and third pipe, 1 enemy before pipe 1 and 3 question blocks between pipe 3 and pipe 4",PASS,,153 columns | 6.4 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R011,random,"6 pipes, 4 question blocks, 2 question blocks between the 1st and 2nd pipe and 2 question blocks between the 3rd and 4th pipe",PASS,,121 columns | 4.96 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R012,random,"2 pipes, 3 cannons, 2 question blocks, 2 question blocks between the first and the second pipes and 3 cannons between the first and the second pipes",PASS,,89 columns | 3.37 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R013,random,"6 pipes, 3 enemies, 2 cannons, 1 coin, 2 cannons between the second and the third pipes, 1 coin after the sixth pipe and 3 enemies between pipe 2 and pipe 3",PASS,,121 columns | 4.89 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R014,random,"3 pipes, 1 enemy, 1 cannon, 1 question block, 1 question block before pipe 1, 1 enemy in front of the first pipe and 1 cannon between the 2nd and 3rd pipe",PASS,,121 columns | 4.82 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R015,random,"6 pipes, 1 coin, 1 enemy, 1 enemy between pipe 2 and pipe 3 and 1 coin before the 1st pipe",PASS,,89 columns | 10.18 s to generate and verify | seed 1234 | steps 25 | attempts 6
+R016,random,"4 pipes, 1 question block, 1 cannon, 3 enemies, 1 enemy after the fourth pipe, 1 question block after pipe 4, 2 enemies between the second and third pipe and 1 cannon between the 2nd and 3rd pipe",PASS,,121 columns | 4.94 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R017,random,"6 pipes, 4 question blocks, 3 coins, 2 cannons, 2 question blocks between pipes 2 and 3, 2 question blocks after the last pipe, 3 coins between pipes 3 and 4 and 2 cannons between pipes 4 and 5",PASS,,185 columns | 7.89 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R018,random,"4 pipes, 1 coin, 3 cannons, 1 coin between pipe 3 and pipe 4 and 3 cannons between the 1st and 2nd pipe",PASS,,121 columns | 4.81 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R019,random,"5 pipes, 1 question block, 3 coins, 1 question block between the third and fourth pipe and 3 coins between pipe 1 and pipe 2",PASS,,121 columns | 4.87 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R020,random,"4 pipes, 2 question blocks, 3 enemies, 3 enemies after the fourth pipe and 2 question blocks after the fourth pipe",PASS,,57 columns | 1.91 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R021,random,"3 pipes, 1 cannon, 4 enemies, 3 enemies before the first pipe, 1 enemy between the 2nd and 3rd pipe and 1 cannon between pipes 1 and 2",PASS,,153 columns | 6.31 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R022,random,"5 pipes, 4 enemies, 2 question blocks, 1 coin, 1 coin between pipe 2 and pipe 3, 2 question blocks between the 1st and 2nd pipe, 2 enemies between pipes 3 and 4 and 2 enemies before the 1st pipe",PASS,,153 columns | 7.51 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R023,random,"2 pipes, 2 cannons, 3 question blocks, 1 coin, 3 enemies, 1 coin behind the last pipe, 3 enemies after pipe 2, 3 question blocks before the first pipe and 2 cannons before pipe 1",PASS,,121 columns | 18.72 s to generate and verify | seed 1234 | steps 25 | attempts 6
+R024,random,"3 pipes, 1 question block, 3 cannons, 1 coin, 1 coin before pipe 1, 1 cannon between pipe 1 and pipe 2, 2 cannons between pipes 2 and 3 and 1 question block before pipe 1",PASS,,153 columns | 6.37 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R025,random,"3 pipes, 3 question blocks, 1 enemy, 3 question blocks before the first pipe and 1 enemy between pipes 1 and 2",PASS,,121 columns | 4.86 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R026,random,"4 pipes, 1 coin, 2 question blocks, 2 question blocks behind the last pipe and 1 coin between pipes 3 and 4",PASS,,89 columns | 5.35 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R027,random,"3 pipes, 4 coins, 3 cannons, 3 cannons after pipe 3, 2 coins after pipe 3 and 2 coins between the first and the second pipes",PASS,,121 columns | 5.88 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R028,random,"6 pipes, 3 coins, 1 question block, 2 cannons, 3 coins after the last pipe, 1 question block between the second and third pipe and 2 cannons before the 1st pipe",PASS,,121 columns | 15.47 s to generate and verify | seed 1234 | steps 25 | attempts 6
+R029,random,"2 pipes, 2 coins, 2 question blocks, 2 coins before the 1st pipe and 2 question blocks behind the last pipe",PASS,,57 columns | 2.27 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R030,random,"5 pipes, 7 question blocks, 2 cannons, 2 question blocks after the last pipe, 3 question blocks between pipe 1 and pipe 2, 2 question blocks between the second and the third pipes and 2 cannons between pipes 4 and 5",PASS,,185 columns | 9.55 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R031,random,"2 pipes, 1 question block, 3 coins, 1 cannon, 1 enemy, 3 coins after pipe 2, 1 question block between the first and the second pipes, 1 cannon behind the last pipe and 1 enemy behind the last pipe",PASS,,121 columns | 5.81 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R032,random,"5 pipes, 3 enemies, 3 question blocks, 1 cannon, 3 question blocks between the 2nd and 3rd pipe, 1 cannon between the third and fourth pipe and 3 enemies between the fourth and fifth pipe",PASS,,185 columns | 9.49 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R033,random,"3 pipes, 2 question blocks, 4 coins, 1 enemy, 1 coin between pipe 1 and pipe 2, 1 enemy between the second and the third pipes, 3 coins between pipes 2 and 3 and 2 question blocks before the first pipe",PASS,,153 columns | 7.64 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R034,random,"3 pipes, 3 cannons, 2 enemies, 1 question block, 1 question block before pipe 1, 2 enemies before the 1st pipe, 1 cannon between pipe 2 and pipe 3 and 2 cannons before the 1st pipe",PASS,,121 columns | 5.84 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R035,random,"2 pipes, 1 coin, 2 question blocks, 2 cannons, 2 enemies, 1 coin after the second pipe, 2 cannons after the second pipe, 2 question blocks after the last pipe and 2 enemies between the 1st and 2nd pipe",PASS,,121 columns | 5.85 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R036,random,"3 pipes, 1 enemy, 6 question blocks, 3 question blocks between the second and third pipe, 1 question block behind the last pipe, 2 question blocks before the 1st pipe and 1 enemy before the first pipe",PASS,,153 columns | 7.68 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R037,random,"5 pipes, 2 enemies, 1 enemy behind the last pipe and 1 enemy between the third and fourth pipe",PASS,,89 columns | 4.11 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R038,random,"5 pipes, 4 coins, 3 enemies, 1 coin between the 4th and 5th pipe, 3 coins between the 3rd and 4th pipe and 3 enemies before the first pipe",PASS,,153 columns | 7.66 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R039,random,"4 pipes, 2 coins, 1 coin before the 1st pipe and 1 coin between the 3rd and 4th pipe",PASS,,89 columns | 4.07 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R040,random,"5 pipes, 3 cannons, 3 enemies, 2 cannons between the third and fourth pipe, 3 enemies between the 1st and 2nd pipe and 1 cannon after the fifth pipe",PASS,,153 columns | 35.58 s to generate and verify | seed 1234 | steps 25 | attempts 6
+R041,random,"5 pipes, 3 question blocks, 5 enemies, 3 cannons, 2 enemies between the 2nd and 3rd pipe, 3 enemies between pipes 1 and 2, 3 cannons before the 1st pipe and 3 question blocks between the fourth and fifth pipe",PASS,,185 columns | 9.43 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R042,random,"4 pipes, 2 question blocks, 3 enemies, 2 question blocks between the second and third pipe, 2 enemies between the 3rd and 4th pipe and 1 enemy between the 1st and 2nd pipe",PASS,,153 columns | 6.77 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R043,random,"5 pipes, 3 question blocks, 2 enemies, 3 question blocks between pipe 2 and pipe 3 and 2 enemies between the first and the second pipes",PASS,,121 columns | 5.2 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R044,random,"2 pipes, 2 cannons, 3 enemies, 1 cannon between pipes 1 and 2, 3 enemies after pipe 2 and 1 cannon after the last pipe",PASS,,121 columns | 5.14 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R045,random,"6 pipes, 4 cannons, 1 question block, 2 cannons between the 2nd and 3rd pipe, 1 question block before the first pipe and 2 cannons between pipes 3 and 4",PASS,,121 columns | 5.24 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R046,random,"2 pipes, 3 cannons, 2 enemies, 2 enemies behind the last pipe and 3 cannons between the first and the second pipes",PASS,,121 columns | 5.17 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R047,random,"3 pipes, 1 cannon, 1 question block, 1 question block between pipe 1 and pipe 2 and 1 cannon between pipes 1 and 2",PASS,,57 columns | 2.02 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R048,random,"3 pipes, 3 coins, 3 enemies, 2 enemies in front of the first pipe, 1 enemy between the 1st and 2nd pipe and 3 coins between the first and the second pipes",PASS,,121 columns | 5.19 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R049,random,"2 pipes, 1 cannon, 3 question blocks, 3 question blocks after the second pipe and 1 cannon behind the last pipe",PASS,,89 columns | 3.62 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R050,random,"4 pipes, 6 coins, 2 question blocks, 2 question blocks between the first and second pipe, 3 coins between the second and the third pipes and 3 coins between the first and second pipe",PASS,,153 columns | 6.78 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R051,random,"6 pipes, 4 enemies, 3 enemies between pipes 4 and 5 and 1 enemy between the third and fourth pipe",PASS,,121 columns | 5.8 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R052,random,"5 pipes, 4 question blocks, 1 cannon, 1 cannon between pipes 3 and 4, 1 question block after the last pipe and 3 question blocks between pipes 1 and 2",PASS,,153 columns | 6.89 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R053,random,"4 pipes, 3 enemies, 2 question blocks, 1 coin, 1 cannon, 1 coin after pipe 4, 1 cannon after the last pipe, 3 enemies between the 1st and 2nd pipe and 2 question blocks between pipes 3 and 4",PASS,,153 columns | 29.47 s to generate and verify | seed 1234 | steps 25 | attempts 6
+R054,random,"6 pipes, 6 cannons, 1 coin, 2 enemies, 2 enemies between the 2nd and 3rd pipe, 3 cannons between pipes 3 and 4, 1 coin between pipes 1 and 2 and 3 cannons between pipe 1 and pipe 2",PASS,,185 columns | 8.43 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R055,random,"4 pipes, 3 cannons, 3 coins, 2 coins between pipe 1 and pipe 2, 1 cannon between the third and fourth pipe, 1 coin between pipes 3 and 4 and 2 cannons between pipes 1 and 2",PASS,,153 columns | 6.78 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R056,random,"4 pipes, 4 coins, 1 coin between pipe 3 and pipe 4 and 3 coins before the 1st pipe",PASS,,121 columns | 5.24 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R057,random,"5 pipes, 1 cannon, 2 coins, 3 question blocks, 1 coin between pipes 4 and 5, 1 coin between the first and the second pipes, 3 question blocks between pipes 2 and 3 and 1 cannon after pipe 5",PASS,,185 columns | 8.42 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R058,random,"6 pipes, 3 enemies, 1 cannon, 1 question block, 1 question block after pipe 6, 1 cannon between pipe 3 and pipe 4 and 3 enemies before the first pipe",PASS,,121 columns | 5.23 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R059,random,"6 pipes, 1 coin, 4 enemies, 1 coin between pipes 5 and 6, 3 enemies between the third and fourth pipe and 1 enemy between the second and the third pipes",PASS,,153 columns | 6.82 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R060,random,"5 pipes, 4 coins, 2 coins between pipes 4 and 5 and 2 coins in front of the first pipe",PASS,,89 columns | 3.61 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R061,random,"5 pipes, 3 enemies, 5 cannons, 1 question block, 1 question block between the 4th and 5th pipe, 2 cannons behind the last pipe, 3 cannons between the 2nd and 3rd pipe and 3 enemies between the 3rd and 4th pipe",PASS,,185 columns | 8.46 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R062,random,"2 pipes, 1 cannon, 3 enemies, 3 question blocks, 1 cannon between pipe 1 and pipe 2, 3 enemies after pipe 2 and 3 question blocks before the first pipe",PASS,,153 columns | 6.78 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R063,random,"4 pipes, 3 coins, 2 enemies, 2 enemies before the first pipe and 3 coins between pipe 1 and pipe 2",PASS,,121 columns | 5.17 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R064,random,"2 pipes, 3 enemies, 3 cannons, 3 enemies before the 1st pipe and 3 cannons before the first pipe",PASS,,89 columns | 10.57 s to generate and verify | seed 1234 | steps 25 | attempts 6
+R065,random,"4 pipes, 3 question blocks, 2 coins, 4 enemies, 2 coins between the second and third pipe, 3 question blocks between the third and fourth pipe, 2 enemies between the first and the second pipes and 2 enemies after the fourth pipe",PASS,,185 columns | 39.38 s to generate and verify | seed 1234 | steps 25 | attempts 6
+R066,random,"2 pipes, 1 enemy, 3 coins, 1 enemy between pipes 1 and 2 and 3 coins between pipes 1 and 2",PASS,,57 columns | 2.04 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R067,random,"2 pipes, 1 cannon, 1 question block, 2 coins, 3 enemies, 3 enemies after pipe 2, 2 coins after the last pipe, 1 question block after pipe 2 and 1 cannon between the first and second pipe",PASS,,121 columns | 5.2 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R068,random,"2 pipes, 3 question blocks, 2 coins, 3 question blocks after the last pipe and 2 coins between the first and the second pipes",PASS,,121 columns | 5.24 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R069,random,"4 pipes, 1 cannon, 3 enemies, 3 coins, 2 coins before pipe 1, 3 enemies between pipe 1 and pipe 2, 1 coin between the second and third pipe and 1 cannon after the fourth pipe",PASS,,153 columns | 6.84 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R070,random,"6 pipes, 1 cannon, 2 coins, 1 enemy, 1 enemy between the third and fourth pipe, 1 cannon between the fifth and the sixth pipes and 2 coins in front of the first pipe",PASS,,121 columns | 5.29 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R071,random,"3 pipes, 6 question blocks, 1 enemy, 3 coins, 3 coins between the 1st and 2nd pipe, 3 question blocks after the last pipe, 1 enemy behind the last pipe and 3 question blocks in front of the first pipe",PASS,,153 columns | 6.89 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R072,random,"2 pipes, 1 coin, 3 cannons, 2 question blocks, 3 cannons after the second pipe, 1 coin after pipe 2 and 2 question blocks in front of the first pipe",PASS,,89 columns | 3.63 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R073,random,"6 pipes, 1 cannon, 5 enemies, 2 question blocks, 1 cannon between the fourth and fifth pipe, 3 enemies between the 5th and 6th pipe, 2 enemies between the first and second pipe and 2 question blocks between the 2nd and 3rd pipe",PASS,,185 columns | 8.57 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R074,random,"6 pipes, 1 coin, 1 question block, 1 coin between the 5th and 6th pipe and 1 question block between pipe 4 and pipe 5",PASS,,121 columns | 5.2 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R075,random,"2 pipes, 3 cannons, 2 enemies, 2 coins, 2 coins between the 1st and 2nd pipe, 1 enemy before the first pipe, 1 enemy behind the last pipe and 3 cannons after pipe 2",PASS,,121 columns | 5.2 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R076,random,"2 pipes, 1 coin, 2 cannons, 5 enemies, 3 enemies between pipe 1 and pipe 2, 1 coin before the first pipe, 2 enemies behind the last pipe and 2 cannons after pipe 2",PASS,,153 columns | 6.81 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R077,random,"4 pipes, 1 question block, 3 coins, 3 coins after the fourth pipe and 1 question block behind the last pipe",PASS,,57 columns | 2.08 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R078,random,"6 pipes, 3 cannons, 1 question block, 3 enemies, 3 enemies behind the last pipe, 1 question block between pipes 4 and 5 and 3 cannons between the second and third pipe",PASS,,153 columns | 6.82 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R079,random,"6 pipes, 2 question blocks, 3 cannons, 2 enemies, 2 enemies between the fourth and fifth pipe, 1 question block between pipes 3 and 4, 1 question block between the fourth and fifth pipe and 3 cannons between pipe 2 and pipe 3",PASS,,185 columns | 8.42 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R080,random,"5 pipes, 2 enemies, 3 coins, 2 cannons, 2 enemies between the fourth and the fifth pipes, 2 cannons before the 1st pipe and 3 coins between the 2nd and 3rd pipe",PASS,,153 columns | 6.82 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R081,random,"3 pipes, 3 cannons, 1 question block, 3 coins, 1 question block between the second and third pipe, 2 cannons between pipe 2 and pipe 3, 3 coins between pipes 2 and 3 and 1 cannon behind the last pipe",PASS,,121 columns | 5.2 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R082,random,"2 pipes, 2 coins, 2 question blocks, 1 question block in front of the first pipe, 2 coins between the first and the second pipes and 1 question block behind the last pipe",PASS,,121 columns | 5.17 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R083,random,"6 pipes, 7 coins, 1 question block, 1 coin between pipes 2 and 3, 1 question block behind the last pipe, 3 coins between pipes 4 and 5 and 3 coins after the sixth pipe",PASS,,153 columns | 6.82 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R084,random,"4 pipes, 1 question block, 1 cannon, 2 enemies, 1 question block after the fourth pipe, 1 cannon between the first and the second pipes and 2 enemies between the 3rd and 4th pipe",PASS,,121 columns | 5.22 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R085,random,"5 pipes, 3 enemies, 2 coins, 2 coins between pipes 2 and 3 and 3 enemies behind the last pipe",PASS,,121 columns | 5.24 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R086,random,"5 pipes, 1 enemy, 1 question block, 1 question block behind the last pipe and 1 enemy between pipe 4 and pipe 5",PASS,,89 columns | 3.66 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R087,random,"4 pipes, 2 question blocks, 3 enemies, 3 enemies before the first pipe and 2 question blocks between pipes 1 and 2",PASS,,121 columns | 5.3 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R088,random,"3 pipes, 3 cannons, 2 question blocks, 3 enemies, 3 enemies between pipes 2 and 3, 1 question block after the last pipe, 3 cannons before pipe 1 and 1 question block before pipe 1",PASS,,153 columns | 29.58 s to generate and verify | seed 1234 | steps 25 | attempts 6
+R089,random,"4 pipes, 3 cannons, 3 enemies, 2 cannons after the last pipe, 1 cannon before the first pipe and 3 enemies after pipe 4",PASS,,89 columns | 3.61 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R090,random,"5 pipes, 3 enemies, 3 cannons, 3 coins, 3 coins between the first and second pipe, 1 cannon between pipe 4 and pipe 5, 3 enemies between the 2nd and 3rd pipe and 2 cannons between the 1st and 2nd pipe",PASS,,185 columns | 8.42 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R091,random,"2 pipes, 3 coins, 2 enemies, 2 cannons, 1 question block, 2 cannons before the 1st pipe, 1 question block after the second pipe, 3 coins after pipe 2 and 2 enemies before the first pipe",PASS,,57 columns | 2.08 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R092,random,"2 pipes, 2 cannons, 3 coins, 2 cannons before the first pipe and 3 coins between pipe 1 and pipe 2",PASS,,121 columns | 5.18 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R093,random,"4 pipes, 5 coins, 2 enemies, 2 coins behind the last pipe, 3 coins between pipes 1 and 2 and 2 enemies between the 1st and 2nd pipe",PASS,,121 columns | 5.2 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R094,random,"5 pipes, 4 coins, 1 cannon, 1 cannon between pipes 2 and 3, 3 coins behind the last pipe and 1 coin in front of the first pipe",PASS,,121 columns | 5.22 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R095,random,"3 pipes, 2 question blocks, 3 enemies, 3 cannons, 3 cannons before the first pipe, 2 question blocks between the first and second pipe and 3 enemies behind the last pipe",PASS,,153 columns | 6.8 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R096,random,"2 pipes, 2 cannons, 3 question blocks, 3 question blocks before pipe 1 and 2 cannons between the 1st and 2nd pipe",PASS,,121 columns | 5.21 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R097,random,"3 pipes, 4 enemies, 1 coin, 2 cannons, 2 enemies before the 1st pipe, 2 cannons in front of the first pipe, 2 enemies between the first and second pipe and 1 coin between the second and the third pipes",PASS,,153 columns | 6.81 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R098,random,"6 pipes, 4 coins, 3 cannons, 3 cannons between pipes 5 and 6, 2 coins between the fifth and the sixth pipes and 2 coins before pipe 1",PASS,,121 columns | 5.25 s to generate and verify | seed 1234 | steps 25 | attempts 0
+R099,random,"6 pipes, 2 question blocks, 1 cannon, 2 question blocks between pipe 4 and pipe 5 and 1 cannon between pipes 1 and 2",PASS,,121 columns | 5.24 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T000,teacher,make a level with 3 pipes,PASS,,57 columns | 2.8 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T001,teacher,I want exactly 4 pipes and 2 goombas,PASS,,57 columns | 2.37 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T002,teacher,give me five pipes,PASS,,57 columns | 2.33 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T003,teacher,"a level with 2 pipes, 3 coins and 1 enemy",PASS,,57 columns | 6.1 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T004,teacher,one pipe and one enemy please,PASS,,57 columns | 2.29 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T005,teacher,Level with 6 coins,PASS,,57 columns | 2.28 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T006,teacher,3 Goombas,PASS,,57 columns | 2.27 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T007,teacher,two cannons and a pipe,PASS,,57 columns | 2.29 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T008,teacher,4 question blocks,PASS,,57 columns | 2.38 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T009,teacher,a level with 7 coins and 2 question blocks,PASS,,57 columns | 2.32 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T010,teacher,"exactly one pipe, exactly two enemies, exactly three coins",PASS,,57 columns | 2.28 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T011,teacher,5 enemies and 5 pipes,PASS,,57 columns | 2.33 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T012,teacher,i want 2 koopas and 2 tubes,PASS,,57 columns | 2.56 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T013,teacher,3 warp pipes,PASS,,57 columns | 2.29 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T014,teacher,make it with 10 coins,PASS,,57 columns | 2.29 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T015,teacher,"4 bad guys, 2 pipes",PASS,,57 columns | 2.43 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T016,teacher,2 pipes 3 enemies 4 coins,PASS,,57 columns | 3.33 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T017,teacher,one cannon,PASS,,57 columns | 2.29 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T018,teacher,six enemies,PASS,,57 columns | 2.25 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T019,teacher,no pipes and 3 enemies,PASS,,57 columns | 2.27 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T020,teacher,3 coins but no enemies,PASS,,57 columns | 2.33 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T021,teacher,flat level with 2 pipes,PASS,,57 columns | 2.33 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T022,teacher,a flat level,PASS,,57 columns | 2.31 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T023,teacher,empty level,PASS,,57 columns | 2.24 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T024,teacher,"3 pipes and 2 enemies, 2 enemies before the first pipe",PASS,,57 columns | 2.27 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T025,teacher,"4 pipes, put 2 coins after the last pipe",PASS,,57 columns | 2.31 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T026,teacher,3 pipes with 1 enemy between the first and second pipe,PASS,,57 columns | 2.25 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T027,teacher,"5 pipes, 3 coins between pipe 2 and pipe 3",PASS,,89 columns | 4.03 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T028,teacher,"3 pipes and 4 enemies, 1 enemy before the first pipe and 3 enemies after the last pipe",PASS,,89 columns | 4.03 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T029,teacher,"2 pipes, 2 enemies in front of the first pipe and 1 enemy behind the last pipe",PASS,,57 columns | 2.28 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T030,teacher,"4 pipes and 3 coins, 1 coin before each of the first three pipes",PASS,,121 columns | 5.82 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T031,teacher,"3 pipes, 2 enemies between the second and third pipe",PASS,,57 columns | 2.32 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T032,teacher,"4 pipes: 2 coins before pipe 1, 1 enemy between pipe 3 and pipe 4",PASS,,89 columns | 4.09 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T033,teacher,"3 pipes, 1 cannon before the first pipe and 2 coins after the last pipe",PASS,,57 columns | 2.3 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T034,teacher,"2 pipes and 3 question blocks, all question blocks between the pipes",PASS,,57 columns | 2.27 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T035,teacher,"5 pipes, 1 enemy after every pipe",PASS,,185 columns | 9.39 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T036,teacher,"3 pipes and 3 enemies, one enemy before each pipe",PASS,,121 columns | 5.78 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T037,teacher,"4 pipes, 2 enemies between the 1st and 2nd pipe, 2 coins between the 3rd and 4th pipe",PASS,,121 columns | 23.05 s to generate and verify | seed 1234 | steps 25 | attempts 6
+T038,teacher,3 pipes and 1 enemy right before the first pipe,PASS,,57 columns | 2.38 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T039,teacher,"2 pipes and 5 coins, 5 coins between them",PASS,,57 columns | 2.31 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T040,teacher,"4 pipes, 3 enemies before the first pipe, 2 enemies after the last pipe",PASS,,89 columns | 4.09 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T041,teacher,3 pipes and 2 coins before the second pipe,PASS,,57 columns | 2.25 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T042,teacher,"6 pipes, 1 coin between each pair of pipes",PASS,,185 columns | 8.2 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T043,teacher,"2 pipes, one goomba before the first pipe, one koopa after the second pipe",PASS,,57 columns | 1.87 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T044,teacher,"a pipe, then 3 coins, then 2 enemies",PASS,,57 columns | 1.88 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T045,teacher,2 enemies then 2 pipes,PASS,,57 columns | 1.89 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T046,teacher,3 coins followed by a cannon,PASS,,57 columns | 1.88 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T047,teacher,"2 pipes, then 2 coins, then 1 cannon",PASS,,57 columns | 1.88 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T048,teacher,"start with 2 enemies, then 3 pipes",PASS,,57 columns | 1.92 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T049,teacher,1 pipe and after that 4 coins,PASS,,57 columns | 1.88 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T050,teacher,"flat ground with a cannon, then 2 pipes, then 3 coins",PASS,,57 columns | 1.88 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T051,teacher,MAKE 3 PIPES AND 2 ENEMIES,PASS,,57 columns | 1.9 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T052,teacher,3 pipes and 2 enemys,PASS,,57 columns | 1.91 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T053,teacher,"  two   pipes ,  three coins  ",PASS,,57 columns | 1.9 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T054,teacher,Please generate a level that has 2 pipes and 4 coins.,PASS,,57 columns | 5.35 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T055,teacher,Can you make 3 enemies and 1 pipe for me?,PASS,,57 columns | 2.03 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T056,teacher,level: 2 pipes; 3 coins; 1 enemy,PASS,,57 columns | 1.88 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T057,teacher,"3 pipes, 2 enemies, and 5 coins!",PASS,,57 columns | 1.9 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T058,teacher,a level with two pipes and also one cannon,PASS,,57 columns | 1.91 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T059,teacher,just 2 pipes,PASS,,57 columns | 1.91 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T060,teacher,only 3 coins,PASS,,57 columns | 2.02 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T061,teacher,2 pipes and 2 enemies and 2 coins and 2 cannons,PASS,,57 columns | 1.99 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T062,teacher,"I'd like a level that contains four pipes, two goombas and six coins",PASS,,57 columns | 7.3 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T063,teacher,level with 1 pipe 1 coin 1 enemy 1 cannon 1 question block,PASS,,57 columns | 1.89 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T064,teacher,zero pipes and 4 enemies,PASS,,57 columns | 1.89 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T065,teacher,"8 coins, no enemies, no pipes",PASS,,57 columns | 1.89 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T066,teacher,9 coins,PASS,,57 columns | 1.88 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T067,teacher,three tubes and three bad guys,PASS,,57 columns | 1.98 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T068,teacher,"one koopa, one goomba, one pipe",PASS,,57 columns | 2.02 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T069,teacher,a pipe,PASS,,57 columns | 1.96 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T070,teacher,"3 pipes and 3 enemies, 1 enemy before the first pipe, 1 enemy between the first and second pipe and 1 enemy after the last pipe",PASS,,121 columns | 4.87 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T071,teacher,"4 pipes and 6 coins, 3 coins between the first and second pipe and 3 coins between the third and fourth pipe",PASS,,153 columns | 6.34 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T072,teacher,"2 pipes, 1 enemy before the first pipe, 1 coin between them, 1 cannon after the last pipe",PASS,,121 columns | 4.97 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T073,teacher,"5 pipes: 1 coin before pipe 1, 1 coin before pipe 3, 1 coin after pipe 5",PASS,,121 columns | 5.0 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T074,teacher,"3 pipes, then 2 enemies after the last pipe",PASS,,57 columns | 1.99 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T075,teacher,"3 pipes and 2 coins, both coins before the first pipe",PASS,,57 columns | 2.01 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T076,teacher,"4 pipes, and the 2 enemies go right after the last pipe",PASS,,57 columns | 4.9 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T077,teacher,2 pipes. 2 coins before the first pipe. 3 enemies after the last pipe.,PASS,,57 columns | 2.0 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T078,teacher,2 coins then 1 pipe then 2 enemies,PASS,,57 columns | 1.99 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T079,teacher,"2 coins, 1 pipe, then 2 enemies",PASS,,57 columns | 1.94 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T080,teacher,"first a cannon, then 2 coins, then 2 pipes",PASS,,57 columns | 1.94 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T081,teacher,floor with 2 gaps,PASS,,57 columns | 1.99 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T082,teacher,3 pits,PASS,,57 columns | 1.92 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T083,teacher,a flat level with 2 pipes and no gaps,PASS,,57 columns | 1.9 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T084,teacher,a castle with lava,PASS,,57 columns | 1.9 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T085,teacher,make a level like world 1-1,PASS,,57 columns | 1.9 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T086,teacher,3 pipes and then the 4th pipe is gone,PASS,,57 columns | 1.98 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T087,teacher,2 pipes with the third enemy before the fifth pipe,PASS,,57 columns | 1.98 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T088,teacher,lots of enemies,PASS,,57 columns | 2.01 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T089,teacher,100 pipes,PASS,,57 columns | 2.01 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T090,teacher,between 2 and 4 pipes,PASS,,57 columns | 2.01 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T091,teacher,at most 3 enemies,PASS,,57 columns | 2.01 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T092,teacher,enemies on top of the pipes,PASS,,57 columns | 1.99 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T093,teacher,a hard level,PASS,,57 columns | 1.99 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T094,teacher,ice level with snowmen,PASS,,57 columns | 1.99 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T095,teacher,5 pipes and 3 enemies between the first and last pipe,PASS,,57 columns | 1.99 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T096,teacher,,PASS,,57 columns | 1.99 s to generate and verify | seed 1234 | steps 25 | attempts 0
+T097,teacher,asdfgh qwerty,PASS,,57 columns | 1.99 s to generate and verify | seed 1234 | steps 25 | attempts 0

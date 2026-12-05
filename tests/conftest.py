@@ -26,3 +26,16 @@ def batch_via_single(monkeypatch):
         return np.stack([FL.sample_window(bundle, caption, w, steps, r, gen_seed + i, known_cols, device) for i in range(n)])
 
     monkeypatch.setattr(FL, "sample_window_batch", emulate)
+
+
+def pytest_collection_modifyitems(config, items):
+    """Tests that TRAIN or fine-tune need the full-precision MiniLM copy in models/minilm (git-ignored, ~90 MB, scripts/fetch_models.py).  A fresh unzip does not
+    have it (the app uses the bundled copy in app/model/minilm), so those tests are skipped with that reason instead of failing."""
+    import pytest
+    if (ROOT / "models/minilm/model.safetensors").exists():
+        return
+    needs = ("test_optimizer_has_adapter_and_not_minilm", "test_factory_default_is_the_frozen_minilm_path", "test_tuned_minilm_trains_only_its_top_layers",
+             "test_both_concatenates_the_two_token_sets", "test_conditional_trainer_runs_and_updates_adapter")
+    for it in items:
+        if it.name.startswith(needs):
+            it.add_marker(pytest.mark.skip(reason="needs models/minilm: run `python scripts/fetch_models.py` once (network)"))

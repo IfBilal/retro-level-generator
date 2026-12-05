@@ -2,3 +2,7 @@
 pytest==9.2.0
 hypothesis==6.170.16
 ruff==0.17.6
+# building the report, slides and PPTX (scripts/build_report.py, build_slides.py, build_pptx.py); then: playwright install chromium
+markdown==3.11.4
+python-pptx==1.0.2
+playwright==1.65.3

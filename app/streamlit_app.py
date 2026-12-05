@@ -238,8 +238,8 @@ def about() -> None:
     st.markdown(
         "**Model:** a small U-Net denoising-diffusion model (18.3 M parameters) over 16x16 tile windows with a frozen "
         "MiniLM text encoder; levels are built by sliding-window outpainting with a stride of 8 columns.\n\n"
-        "**Data:** the MarioDiffusion corpus (Super Mario Bros 1 and 2, VGLC). Idea and caption grammar credit: Lee & Simo-Serra "
-        "(MIT). The caption detector and this checker were written from the descriptions, not ported.\n\n"
+        "**Data:** the MarioDiffusion corpus (Super Mario Bros 1 and 2, VGLC). Idea and caption grammar credit: MarioDiffusion, "
+        "Schrum et al., arXiv 2507.00184 (MIT). The caption detector and this checker were written from the descriptions, not ported.\n\n"
         "**Art:** Kenney Pixel Platformer (CC0) and Phaser 3.90.0 (MIT). No Nintendo sprites are included.\n\n"
         "**Honest limits:** the model sees 31 training levels; 'route found' means *our checker found a path under the game's "
         "physics*, with enemies assumed killable by a stomp; prompts outside the training vocabulary are clamped or ignored "

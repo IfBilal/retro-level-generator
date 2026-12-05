@@ -128,8 +128,44 @@ def concept_table() -> str:
                                                   [(r["concept"], r["support"], r["precision"], r["recall"], r["f1"], r["exact_match"], r["bucket_mae"]) for r in rows])
 
 
+def team() -> list:
+    """Members from report/team.yaml (kept out of git: names and roll numbers are personal data); [] when the file is absent."""
+    p = REP / "team.yaml"
+    if not p.exists():
+        return []
+    import yaml
+    return (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("members", [])
+
+
+def exact_values(v: dict) -> None:
+    """Numbers of the exact-count / exact-place section (scripts/make_exact_figures.py writes the summary)."""
+    s = J("reports/exact_count_eval/SUMMARY.json")
+    if not s:
+        return
+    names = {"rand80": "coins, enemies, cannons", "rand100": "coins, enemies, cannons (second set)", "rand_qb3": "with question blocks (same 100 sentences scored 98/100 before the last fix)",
+             "rand_post": "fresh seed after all later changes"}
+    v["stress_table"] = md_table(["random fully specific sentences", "exact", "app said 'match' but was wrong"],
+                                 [(names[k], f"{r['exact']}/{r['n']}", r["met_but_wrong"]) for k, r in s["stress"].items()])
+    v["web_total"] = f"{s['web_total']['ok']}/{s['web_total']['n']}"
+    v["web_teacher"] = f"{s['web']['teacher']['ok']}/{s['web']['teacher']['n']}"
+    v["web_random"] = f"{s['web']['random']['ok']}/{s['web']['random']['n']}"
+    v["probe_min"] = f"{s['probe_min']:.0%}"
+    g = s["grid"]
+    v["raw16_both"] = f"{g['4 pipes + 3 enemies|raw16']['rate']:.0%}"
+    v["raw80_both"] = f"{g['4 pipes + 3 enemies|raw80']['rate']:.0%}"
+    for w in (80, 112):
+        r = g[f"4 pipes + 3 enemies (digits)|app{w}"]
+        v[f"app{w}_both"], v[f"app{w}_s"] = f"{r['hits']}/{r['n']}", f"{r['median_s']:.1f}"
+    v["e3_orphan_gen"] = f"{s['e3']['generated_windows']['windows_with_orphan_halves']:.0%}"
+    v["e3_orphan_real"] = f"{s['e3']['real_train_windows']['windows_with_orphan_halves']:.0%}"
+
+
 def values() -> dict:
     v = {}
+    exact_values(v)
+    m_ = team()
+    v["team_line"] = ("**Group (two members):** " + "; ".join(f"{x['name']} ({x['roll']})" for x in m_)) if m_ else ""
+    v["team_html"] = ("<p class=big2>" + " &nbsp;&middot;&nbsp; ".join(f"{x['name']} ({x['roll']})" for x in m_) + "</p>") if m_ else ""
     fz = J("FROZEN.json") or {}
     v["frozen_step"], v["frozen_w"], v["frozen_sha"] = fmt(fz.get("step")), fmt(fz.get("w")), (fz.get("checkpoint_sha256") or "n/a")[:16]
     v["frozen_schedule"] = fmt(fz.get("schedule"))
@@ -230,7 +266,7 @@ def render(md: str, vals: dict) -> str:
 CSS = """body{font-family:Georgia,serif;max-width:860px;margin:24px auto;padding:0 20px;line-height:1.45;font-size:11.5pt;color:#111}
 h1,h2,h3{font-family:Arial,sans-serif;color:#1b2a49}h1{font-size:22pt}h2{font-size:15pt;border-bottom:1px solid #ccd;padding-bottom:3px;margin-top:26px}
 table{border-collapse:collapse;margin:10px 0;font-size:9.5pt}td,th{border:1px solid #bbb;padding:3px 7px}th{background:#eef}
-code,pre{font-family:Consolas,monospace;font-size:9.5pt;background:#f4f4f6}pre{padding:8px;overflow-x:auto}img{max-width:100%}
+code,pre{font-family:Consolas,monospace;font-size:9.5pt;background:#f4f4f6}pre{padding:8px;white-space:pre-wrap;word-break:break-word}img{max-width:100%}
 .figcap{font-size:9pt;color:#444;margin-top:-6px}"""
 
 

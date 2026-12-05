@@ -263,3 +263,10 @@ Still limits: unsupported shapes are refused with a rewrite hint; dense sentence
 ## 2026-11-30 full accuracy report from the real web app
 `reports/accuracy_report/ACCURACY_REPORT.pdf` (+ `results.csv`): 198 prompts typed into the real Streamlit page (98 hand-written teacher-style incl. 14 that must be refused/flagged, 100 fresh random fully specific ones), each judged on the game the page draws; 198/198 correct. One page per prompt: what it asks, asked-vs-found per place, the app's level picture annotated with pipe numbers and what sits in each gap. Rebuild with `scripts/build_accuracy_report.py`.
 False alarms found and fixed through it: filler words (give, generate, can you ...), "right before/after", plain "a koopa and a goomba" no longer say "not everything applied".
+
+## 2026-12-05 rubric pass (two-member group)
+- CRITICAL fix: the submission zip excluded every folder named `models`, dropping `src/text2mario/models` (the U-Net). Now only the top-level `models/` is excluded; `tests/test_submission_zip.py` guards it.
+- Report: new section 6c (error analysis, raw-model vs app figures, stress and real-web-page results, how to read them), user/need/measure table, widths up to 176, updated limitations. Slides: new "Exact counts and places" slide (13 slides).
+- `scripts/make_exact_figures.py` builds fig17-19 and `reports/exact_count_eval/SUMMARY.json` from saved measurements. About page attribution corrected (Schrum et al.). README user guide; VIVA_GUIDE two-member split and count trace.
+- Training-only tests skip in a fresh unzip without models/minilm. requirements-dev lists the document tools (installed today with the owner's approval).
+- Member names and roll numbers live in `report/team.yaml` (git-ignored: the repository is public); build report/slides/PPTX with it before zipping.

@@ -26,10 +26,18 @@ Report: `report/report.pdf` · slides: `slides/slides.pdf` · evidence of evalua
 ```bash
 uv venv --python 3.12 .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 uv pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu    # or the CUDA wheel of the same minor
-uv pip install -r requirements-dev.txt streamlit
+uv pip install -r requirements-dev.txt streamlit                                  # GPU laptop actually used for the demo: torch 2.14.1+cu126, streamlit 1.67.0
 streamlit run app/streamlit_app.py --server.address 127.0.0.1   # (or scripts/run_app.sh) uses the exported bundle in app/model/ (or set T2M_CKPT=path/to/step_XXXX.pt)
 ```
 Without a GPU the app switches to CPU fast mode automatically. The exported bundle in `app/model/` already contains the (fp16) MiniLM encoder, so the app needs no download and runs offline.
+
+One command for the live demo (preflight, warm-up, app): `scripts/demo_local.sh` (guide: [docs/DEMO_LOCAL.md](docs/DEMO_LOCAL.md)).
+
+## Using the app (user guide)
+1. Type a sentence, or click an example. Exact numbers and places work: `4 pipes, 3 coins between the first and second pipe, 2 enemies after the last pipe`.
+2. Press **Generate & Play**. A green message confirms what was matched on the tiles; anything unmet or not understood is listed.
+3. Click the game: arrows / WASD to move, Space to jump, Shift to run, R to restart. The tabs offer the picture, details and downloads.
+4. **Only what I describe** (default on) keeps unmentioned objects out. Unsupported requests (themes such as castle or lava) are refused with a hint.
 
 ## Rebuild everything
 ```bash
@@ -46,6 +54,9 @@ Deployed on Streamlit Community Cloud: https://retro-level-generator-24i301524i3
 ## Prompt adherence (end-to-end audit)
 The app is audited against what a sentence asks for: counts ("one pipe"), ordering ("X, then Y"), negation ("no pipes") and unsatisfiable input. Before the audit only 116/630 generated levels matched; now 630/630 (same prompts and seeds), 630/630 on pristine seeds and 100/100 on held-out prompts.
 Counts are planned across the 16-column windows and verified on the raw level, never edited; what could not be met is said in the page. Report: [reports/audit/AUDIT_REPORT.md](reports/audit/AUDIT_REPORT.md); evidence index: [evidence/audit/INDEX.md](evidence/audit/INDEX.md); reproduce with `python scripts/audit_adherence.py --label try --seeds fresh`.
+
+## Exact counts and places
+Report section 6c; one page per tested sentence in [reports/accuracy_report/ACCURACY_REPORT.pdf](reports/accuracy_report/ACCURACY_REPORT.pdf); root-cause analysis in [reports/exact_count_eval/RCA.md](reports/exact_count_eval/RCA.md).
 
 ## Honest status
 Several gates failed and are documented with their evidence and fallbacks, not hidden: G-P3 (unconditional baseline; waiver), G-P4 (P4.04), G-P5 (seam ratio),

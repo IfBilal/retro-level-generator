@@ -51,7 +51,9 @@ def main():
     plan = {"gates": [p for p in (ROOT / "reports/gates").glob("*/RESULT.json")], "metrics": [ROOT / "reports/final/RESULTS.md", ROOT / "reports/final/metrics.json"],
             "test_run": [ROOT / "reports/final/eval_plan.json", ROOT / "reports/final/test_invocations.jsonl", ROOT / "FROZEN.json"],
             "testing": [ROOT / "reports/testing/pytest_summary.json", ROOT / "reports/testing/pytest_fast.log", ROOT / "reports/testing/pytest_slow.log"],
-            "app": [ROOT / "reports/app/latency.json"], "normalizer": [ROOT / "reports/normalizer/dev.json"], "eda": [ROOT / "reports/eda/AUDIT.json"]}
+            "app": [ROOT / "reports/app/latency.json"], "normalizer": [ROOT / "reports/normalizer/dev.json"], "eda": [ROOT / "reports/eda/AUDIT.json"],
+            "exact_counts": [ROOT / "reports/exact_count_eval/RCA.md", ROOT / "reports/exact_count_eval/SUMMARY.json", ROOT / "reports/exact_count_eval/rca/RCA_TABLES.md",
+                             ROOT / "reports/accuracy_report/ACCURACY_REPORT.pdf", ROOT / "reports/accuracy_report/results.csv", ROOT / "reports/exact_count_eval/ui_browser/RESULTS.md"]}
     for sub, files in plan.items():
         for f in files:
             if f.exists():

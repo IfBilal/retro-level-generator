@@ -1,4 +1,4 @@
-"""Build slides/slides.pdf (12 slides) from the saved results: python scripts/build_slides.py
+"""Build slides/slides.pdf (13 slides) from the saved results: python scripts/build_slides.py
 
 Explain-me:
   What: 12 landscape slides (problem, motivation, solution, technique, implementation, testing, results qualitative + quantitative,
@@ -17,7 +17,7 @@ FIG = "../report/figures/"
 SLIDES = [
     ("text2mario", """<p class=big>Type a sentence, play a verified Mario level</p>
       <p>A text-conditioned diffusion model, a playability checker, a browser game and a Streamlit app.</p>
-      <p class=small>AI2002 Software Category, Path A. All numbers on these slides are generated from saved result files.</p>"""),
+      {{team_html}}<p class=small>AI2002 Software Category, Path A. All numbers on these slides are generated from saved result files.</p>"""),
     ("1. The problem and who it is for", """<ul><li>A platformer level is a tile grid; a first draft by hand is slow.</li>
       <li>Random generators are hard to steer; learned ones ignore words and rarely check that the level can be finished.</li>
       <li><b>Users:</b> indie/hobby level designers (steerable drafts, export), students of procedural generation (inspectable pipeline), demo users (play it).</li>
@@ -26,7 +26,7 @@ SLIDES = [
     ("2. Objectives and scope", """<ul><li>O-1 content follows the prompt (C-score) &nbsp; O-2 valid structures (no broken pipes/cannons)</li>
       <li>O-3 verify beatability <i>and measure how far to trust it</i> &nbsp; O-4 do not copy training windows</li>
       <li>O-5 honest evaluation on unseen levels (level-grouped split, one-shot test) &nbsp; O-6 deployed Streamlit app</li>
-      <li>Scope: one game family (SMB1/SMB2 tiles), 16 rows, widths 16-112, five quantity buckets, no positions.</li></ul>"""),
+      <li>Scope: one game family (SMB1/SMB2 tiles), 16 rows, widths 16-176; exact counts and before / between / after pipe positions.</li></ul>"""),
     ("3. Data and leakage prevention", """<ul><li>MarioDiffusion corpus: 7,687 windows (16x16, 13 tile classes) from 42 levels; captions in a fixed grammar.</li>
       <li>Split <b>by level</b>: 31 train / 5 dev / 6 test (windows overlap by 15 of 16 columns); near-duplicate families kept together; hash-locked.</li>
       <li>Our caption detector reproduces <b>7,687 / 7,687</b> stored captions (written from the grammar, not ported).</li>
@@ -45,18 +45,21 @@ SLIDES = [
       <li><b>Counts are checked on the raw tiles</b> (one pipe means one pipe); the page says which counts were not met, and nothing is edited.</li>
       <li>Input validation with readable errors; CPU fast mode (25 steps) automatic without a GPU; cloud profile with a time budget.</li>
       <li>Measured (median): {{lat_cuda_48_fast_p50}} s for 48 columns and {{lat_cuda_112_fast_p50}} s for 112 columns in fast mode on the RTX 3060 Ti; full quality takes {{lat_cuda_48_p50}} s / {{lat_cuda_112_p50}} s; CPU fast mode {{lat_cpu_48_p50}} s / {{lat_cpu_112_p50}} s. The 10 s target is not met at 112 columns.</li></ul>"""),
-    ("8. Quantitative results (unseen test levels, one shot)", """<table><tr><th></th><th>P-test</th><th>P-rand</th></tr>
+    ("8. Exact counts and places", """<img src="{FIG}fig19_exact_layer.png" style="width:100%"><div style="display:flex;gap:14px"><img src="{FIG}fig18_raw_vs_app.png" style="width:52%">
+      <ul style="width:46%"><li>The raw model cannot count (encoder probe &ge; {{probe_min}}: the text is understood).</li><li>Plan per window &rarr; draw candidates &rarr; verify the tiles.</li>
+      <li>Real web page: <b>{{web_total}}</b> typed sentences correct (supported shapes; others are refused).</li></ul></div>"""),
+    ("9. Quantitative results (unseen test levels, one shot)", """<table><tr><th></th><th>P-test</th><th>P-rand</th></tr>
       <tr><td>C-score</td><td>{{t_c_score}}</td><td>{{r_c_score}}</td></tr><tr><td>exact match</td><td>{{t_exact_match}}</td><td>{{r_exact_match}}</td></tr>
       <tr><td>broken rate</td><td>{{t_broken_rate}}</td><td>{{r_broken_rate}}</td></tr><tr><td>floor validity</td><td>{{t_floor_valid}}</td><td>{{r_floor_valid}}</td></tr>
       <tr><td>copy rate</td><td>{{t_copy_rate}}</td><td>{{r_copy_rate}}</td></tr></table>
       <p class=small>Prompt-ignoring reference (null): {{t_ref_null_other_level}}. Intervals resample the {{t_n_levels}} test levels (wide). Dev: a retrieval baseline (look up the best training window) scores C = 0.949 vs the model's 0.794 &mdash; the model's value is novelty (copy rate 0.08 vs 1.0), not adherence.</p>"""),
-    ("9. Qualitative results", """<div style="display:flex;gap:12px"><img src="{FIG}fig08_cond_samples.png" style="width:48%"><img src="{FIG}fig13_showcase_stairs.png" style="width:48%"></div>
+    ("10. Qualitative results", """<div style="display:flex;gap:12px"><img src="{FIG}fig08_cond_samples.png" style="width:40%;height:auto;align-self:flex-start"><img src="{FIG}fig13_showcase_stairs.png" style="width:40%;height:auto;align-self:flex-start"></div>
       <p class=small>Left: dev samples at w* (16x16 windows); right: a generated 57-column level from the showcase (prompt: &ldquo;flat ground, one pipe, then several coins and a staircase&rdquo;). Contrast test (pipes vs enemies/gaps/stairs) and failure gallery are in the report.</p>"""),
-    ("10. What did not work (and what we did about it)", """<ul><li><b>G-P3 failed</b>: broken structures fall with training while copying rises; aux-CE trades one for the other. We chose cosine, documented a waiver, and judged the conditional model on its own metrics.</li>
+    ("11. What did not work (and what we did about it)", """<ul><li><b>G-P3 failed</b>: broken structures fall with training while copying rises; aux-CE trades one for the other. We chose cosine, documented a waiver, and judged the conditional model on its own metrics.</li>
       <li><b>G-P5b failed</b>: the reference solver is not a usable oracle here; fallback S<sub>noplay</sub>.</li>
       <li>Four bugs found by tests/e2e runs and fixed with regression tests.</li>
       <li><b>The app ignored counts</b> (an end-to-end audit): only {{adh_base_overall}} generated levels matched their prompt (the example prompt: {{adh_base_example}}) because the scene caption went to every window; after count planning + raw-level verification {{adh_final_overall}} match (example: {{adh_final_example}}).</li></ul><img src="{FIG}fig03_p3_tradeoff.png" style="height:210px">"""),
-    ("11. Limitations and conclusion", """<ul><li>31 training levels; coarse captions (no positions, 5 buckets); one game family; 5 dev / 6 test levels &rarr; wide intervals; no human playability study.</li>
+    ("12. Limitations and conclusion", """<ul><li>31 training levels; the model's captions have no positions and 5 buckets (exactness comes from planning); one game family; 5 dev / 6 test levels &rarr; wide intervals; no human playability study.</li>
       <li>"Verified" = a conservative physics claim by our checker, not a proof for every player.</li>
       <li>Deployed on Streamlit Community Cloud (CPU only): candidate windows are costlier there, so count matching is weaker than on a GPU (measured in reports/audit/AUDIT_REPORT.md).</li>
       <li><b>Conclusion:</b> a complete, honestly evaluated text-to-level system; failures are reported with evidence and fallbacks.</li></ul>"""),
@@ -65,7 +68,7 @@ CSS = """@page{size:1280px 720px;margin:0}body{margin:0;font-family:Arial,sans-s
 .slide{width:1280px;height:720px;box-sizing:border-box;padding:42px 60px;page-break-after:always;position:relative;background:#fff;overflow:hidden}
 h1{font-size:34px;margin:0 0 18px;border-bottom:3px solid #4477aa;padding-bottom:8px}li{font-size:23px;margin:9px 0;line-height:1.3}
 .big{font-size:44px;font-weight:bold;margin-top:120px}.small,li.small{font-size:17px;color:#444}table{border-collapse:collapse;font-size:21px}
-td,th{border:1px solid #99a;padding:6px 14px}th{background:#eef}.num{position:absolute;bottom:14px;right:24px;font-size:14px;color:#888}img{display:block;margin-top:12px}"""
+.big2{font-size:24px}td,th{border:1px solid #99a;padding:6px 14px}th{background:#eef}.num{position:absolute;bottom:14px;right:24px;font-size:14px;color:#888}img{display:block;margin-top:12px}"""
 
 
 def main():

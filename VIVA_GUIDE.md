@@ -1,6 +1,6 @@
 # Viva and live-demo guide (rubric rows 8, 9, 11)
 
-Every member should be able to explain every part. This guide is a map, not a script: run the commands yourself and say what you see.
+Two members; **both** must be able to explain every part (the examiner may ask either one anything). This guide is a map, not a script: run the commands yourself and say what you see.
 
 ## 1. The 60-second explanation
 We turn a typed sentence into a playable Mario-style level. (1) A rule-based **normalizer** rewrites the sentence into the exact caption grammar the model was trained on.
@@ -24,14 +24,32 @@ C-score -> framing -> checker verdict. Be ready to say what each shape is: **13*
 | Training speed / memory | 0.111 s per step, 0.77 GiB peak | `runs/hw_probe/hw_report.json` |
 | Frozen model | C-main step 18,000, guidance w = 7.5, cosine schedule | `FROZEN.json` |
 | Test result (unseen levels) | C-score 0.819 [0.767, 0.861] vs prompt-ignoring null 0.463 | `reports/final/RESULTS.md` |
-| Latency (fast mode) | 4.8 s for 48 columns, 12.9 s for 112 (median, RTX 3060 Ti) | `reports/app/latency.json` |
+| Latency (fast mode) | gate measurement on the RTX 3060 Ti: `reports/app/latency.json`; demo laptop (RTX 4050): about 3-4 s for a plain sentence, 8 s for a dense one | `docs/DEMO_LOCAL.md` |
+| Exact counts | raw model on '4 pipes + 3 enemies': 3 % of windows; the app: 30/30 at widths 80 and 112 | report 6c |
+| Real web page | 198/198 typed sentences correct | `reports/accuracy_report/` |
+
+## 3b. Trace a count-and-place sentence (the demo the examiner will ask for)
+```
+PYTHONPATH=src python -c "from text2mario.text.normalizer import normalize; n=normalize('4 pipes, 3 coins between the first and second pipe, 2 enemies after the last pipe'); [print(s.want) for s in n.scenes]"
+```
+Say: (1) the parser (`text/positional.py`) turns the sentence into ordered parts: pipe, coins, pipes, enemies; (2) `generate/adherence.py: check_feasible` refuses or widens what cannot fit; (3) `plan_caption` tells each 16-column window only what it must ADD;
+(4) the model draws many candidates and the first exact one is kept (`generate/full_level.py`); (5) `evaluate_both` counts the raw and shown tiles; (6) the page says "match" or lists what is unmet.
 
 ## 4. Be ready for the awkward questions (the honest answers)
+- *"Can your model count?"* No, and we measured it: the raw model is exact for '4 pipes + 3 enemies' in 3 % of windows; the text encoder is not the cause (linear probe at least 99 %). Exact numbers come from planning, drawing many candidates and checking. Every tile still comes from the model.
+- *"Then is it rule-based / hardcoded?"* No. Rules only read the sentence and judge the result. Change the seed and the level changes; turn `adherence.enabled: false` (drill 21) and you see the bare model.
+- *"Does every sentence work?"* No. Supported: counts of pipes, enemies, coins, cannons, question blocks and floor gaps; before / after / between numbered pipes; "then" order. Others are refused or flagged on the page.
+- *"Who did what, and did you use AI tools?"* Answer truthfully, as the course rules require. Be able to explain and change any file you present.
 - *"Did everything pass?"* No. G-P3 (unconditional baseline: broken structures and copying move in opposite directions with training; waiver written), G-P4's contrast check (omitting "enemies" does not remove them: captions never say absence), G-P5's seam ratio (1.54 > 1.3), and G-P5b (the reference solver MarioEval.jar disagrees with our checker, agreement 0.663, and fails a 1-tile wall in synthetic levels). Each is in `reports/gates/*/RESULT.json`.
 - *"Is 'verified' true?"* It means our checker found a route under the game's physics with enemies assumed stompable. A re-planning bot that cannot stomp finishes 40-70 % of such levels, so the app says "route found (not a guarantee)".
 - *"Why is the test number good but the random-prompt number bad?"* P-test prompts are captions of real held-out windows; P-rand is seven random topics, mostly unseen combinations. On P-rand the C-score (0.348) is below an always-empty level. Say so; it is in the report.
 - *"Did you tune on the test set?"* No. Selection used dev only; `FROZEN.json` was written before `scripts/eval_test.py` ran once (the first attempt crashed on a 49-token prompt, changed nothing, and is logged).
 - *"What would you do next?"* Choose the auxiliary-cross-entropy variant (looked better on dev, evaluated after the freeze), widen the data, add position words to the grammar, improve seam handling (stride 4).
+
+## 4b. Split for the walk-throughs (each presents their half, then swap)
+| Member A | Member B |
+|---|---|
+| data, split, detector; diffusion maths; U-Net; trainer; evaluation | text path and parser; planner and verifier; sampler and full levels; checker, game, app, deployment |
 
 ## 5. Live-modification drills (doc 36 §5) mapped to this repository
 All generation and app numbers are in **`configs/generate/app.yaml`**; model and training numbers are in `configs/base.yaml` and the run overlays.
@@ -45,7 +63,7 @@ All generation and app numbers are in **`configs/generate/app.yaml`**; model and
 | 6 | add a metric | `src/text2mario/eval/structure.py` + add it in `eval/devloop.py` (`out[...]`) | appears in `reports/dev_eval/*.json` after `python scripts/eval_dev.py CKPT` |
 | 7 | DDIM steps 50 -> 20 | `modes.full.steps` (or `modes.fast.steps`) | latency vs C-score |
 | 8 | resampling jumps 2 -> 0 | `modes.full.resample_r` | seam appearance, `scripts/gate_p5.py --n 10` |
-| 9 | add width 64 | `widths: [16, 48, 64, 80, 112]` (must satisfy (w-16) % stride == 0) | the slider shows it; 7 windows |
+| 9 | add width 64 | `widths: [16, 48, 64, 80, 112, 144, 176]` (must satisfy (w-16) % stride == 0) | the slider shows it; 7 windows |
 | 10 | checker jump rise | `jump_velocity` in `app/static/game/physics.json`, then `python scripts/derive_physics.py` | `checker_max_rise` changes; physics hash changes; `pytest -q tests/test_checker.py` |
 | 11 | dropout | `model.dropout` in `configs/base.yaml` | `python scripts/verify_env.py`: parameter count unchanged |
 | 12 | null-caption probability | `aug.null_p` in `configs/base.yaml` | `pytest -q tests/test_text.py -k null_rate` fails/passes |
@@ -70,4 +88,4 @@ All generation and app numbers are in **`configs/generate/app.yaml`**; model and
 
 ## 6. Demo checklist (each member's laptop)
 `streamlit run app/streamlit_app.py` (works offline; CPU fast mode is automatic without a GPU) -> click an example -> Generate & Play -> click the game -> arrows/WASD, Space, Shift. Fallback: the **Gallery** page shows pre-made levels.
-Before the viva run `pytest -q -m "not slow"` (about 35 s) and have `reports/final/RESULTS.md`, `FROZEN.json` and `reports/gates/` open.
+Start with `scripts/demo_local.sh` (preflight + warm-up). Open the app a few minutes early if you use the cloud (it sleeps when idle). Before the viva run `pytest -q -m "not slow"` (1-3 minutes) and have `reports/final/RESULTS.md`, `FROZEN.json` and `reports/gates/` open.

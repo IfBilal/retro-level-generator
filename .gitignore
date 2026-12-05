@@ -24,3 +24,4 @@ reports/streamlit_local.*
 reports/*.err
 reports/*.log
 reports/audit/_mutation_backup/
+/report/team.yaml
