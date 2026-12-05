@@ -15,3 +15,4 @@ def test_zip_contains_all_source_app_and_deliverables():
     for must in ("README.md", "requirements.txt", "FROZEN.json", "report/report.pdf", "slides/slides.pptx", "app/model/t2m_ema.safetensors", "data/splits/split_v1.json"):
         assert must in inside, must
     assert not any(r.startswith(("models/", "runs/", "data/raw/")) or r.endswith(".pt") for r in inside)
+    assert not inside & {"HANDOVER.md", "PROGRESS.md", "CLAUDE.md", "NEW_LAPTOP.md", "HANDOFF.md"}, "internal working notes must stay out of the submission"

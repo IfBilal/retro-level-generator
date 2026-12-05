@@ -31,6 +31,23 @@ def stress(label):
     return {"n": len(judged), "exact": sum(bool(r["ok_player"]) for r in judged), "met_but_wrong": sum(r.get("app_says") == "met" and not r["ok_player"] for r in judged)}
 
 
+def failure_sheet():
+    """fig20: the saved one-shot failure gallery (4 x 5 cells, 128 px picture under an 18 px title whose long prompts overprint) cut into its pictures,
+    enlarged and numbered.  Reads only the saved image; the test set is not touched."""
+    from PIL import Image, ImageDraw
+    src = Image.open(ROOT / "reports/final/failure_gallery.png").convert("RGB")
+    cw, ch = src.width // 4, src.height // 5
+    out = Image.new("RGB", (5 * 264, 4 * 278), "white")
+    d = ImageDraw.Draw(out)
+    for i in range(20):
+        x, y = (i % 4) * cw, (i // 4) * ch
+        pic = src.crop((x, y + ch - 128, x + 128, y + ch)).resize((256, 256), Image.NEAREST)
+        ox, oy = (i % 5) * 264, (i // 5) * 278
+        out.paste(pic, (ox, oy + 18))
+        d.text((ox + 2, oy + 4), f"#{i + 1}", fill="black")
+    out.save(FIG / "fig20_failures.png")
+
+
 def main():
     rca = json.loads((EX / "rca/rca.json").read_text())
     probe = json.loads((EX / "rca/E4_probe.json").read_text())
@@ -93,6 +110,7 @@ def main():
     fig.tight_layout()
     fig.savefig(FIG / "fig19_exact_layer.png", dpi=DPI)
     plt.close(fig)
+    failure_sheet()
     (EX / "SUMMARY.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps({k: out[k] for k in ("stress", "web", "web_total", "probe_min")}, indent=1))
 

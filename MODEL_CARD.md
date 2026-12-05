@@ -3,7 +3,7 @@
 ## Model details
 - **What it is:** a text-conditioned denoising-diffusion model over 16x16 tile windows (13 tile classes, {-1, +1} one-hot), used by a sliding-window outpainter to build levels up to 112 columns wide.
 - **Architecture:** U-Net, 18,312,013 parameters (channel multipliers 1-2-4 from 64, GroupNorm residual blocks, self-attention at 8x8 and 4x4, cross-attention to text tokens). Text: frozen `all-MiniLM-L6-v2` + trainable adapter (66,048 parameters).
-- **Training:** AdamW, lr 2e-4 (1,000 warm-up, cosine to 1e-5), batch 64, bf16, EMA 0.999, 60,000 steps (cosine noise schedule, T = 1000, eps-prediction MSE, 10 % caption dropout for classifier-free guidance). One NVIDIA RTX 3060 Ti; peak memory below 1 GiB.
+- **Training:** AdamW, lr 2e-4 (1,000 warm-up, cosine to 1e-5), batch 64, bf16, EMA 0.999, planned 60,000 steps, early-stopped at 36,295, frozen at step 18,000 (cosine noise schedule, T = 1000, eps-prediction MSE, 10 % caption dropout for classifier-free guidance). One NVIDIA RTX 3060 Ti; peak memory below 1 GiB.
 - **Inference:** EMA weights, DDIM 50 steps (25 in CPU fast mode), CFG `eps_u + w (eps_c - eps_u)`, x0 clipping, stride-8 RePaint outpainting with 2 resampling jumps.
 - **Frozen release:** see `FROZEN.json` (checkpoint sha256, step, guidance w, config hash, physics hash, split lock hash). Exported inference bundle: `app/model/` (`EXPORT.json`).
 - **Authors / licence:** the project group; code under the repository licence; see `THIRD_PARTY_NOTICES.md` for the dataset, encoder, Phaser and Kenney assets.

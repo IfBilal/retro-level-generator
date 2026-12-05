@@ -77,7 +77,12 @@ def add_extras(norm) -> list[str]:
         covered.add("coin line")
     extras = [t for t in COUNTED if t not in covered]
     for sc in norm.scenes:
-        sc.extras = list(dict.fromkeys(list(sc.extras) + [t for t in extras if t not in sc.forbid]))
+        mine = [t for t in extras if t not in sc.forbid]
+        if str(sc.topics.get("floor", "full")) != "full":                       # the sentence ASKED for pits / islands of floor: gaps are then requested, never an 'extra'
+            mine = [t for t in mine if t != "floor gap"]
+        if "ceiling" in sc.topics:                                              # a ceiling ('underground') is built from block shapes the detector also reports as clusters
+            mine = [t for t in mine if t not in ("rectangular block cluster", "irregular block cluster", "loose block")]
+        sc.extras = list(dict.fromkeys(list(sc.extras) + mine))
     return extras
 
 

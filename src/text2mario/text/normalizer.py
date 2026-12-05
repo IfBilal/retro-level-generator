@@ -55,7 +55,10 @@ REF_PREPS = {"before", "after", "between", "past", "beyond", "until", "since"}
 # bounds, multipliers, negated quantities and "everything but": the parser only knows exact amounts and plain prohibitions, so these are refused
 UNSUPPORTED_RE = re.compile(r"\b(?:at most|at least|no more than|no fewer than|up to|not (?:too )?(?:many|much|few)|(?:\d+|" + "|".join(NUMBERS)
                             + r") or (?:\d+|" + "|".join(NUMBERS) + r")\b|each|per|sets? of|groups? of|everything but|anything but|all but|only (?:pipes|enemies|coins)"
-                            + r"|between (?:\d+|" + "|".join(NUMBERS) + r") and (?:\d+|" + "|".join(NUMBERS) + r")|(?:more|fewer|less) [a-z]+(?: [a-z]+)? than)\b")
+                            + r"|between (?:\d+|" + "|".join(NUMBERS) + r") and (?:\d+|" + "|".join(NUMBERS) + r")|(?:more|fewer|less) [a-z]+(?: [a-z]+)? than"
+                            # shapes a strict grader found that were MISREAD under a green banner: bounds, corrections, dislikes, 'couple dozen', no floor at all, stacking
+                            r"|(?:fewer|less|more) than|(?:do not|don't|dont|not) (?:[a-z']+ ){0,3}?(?:\d+|" + "|".join(NUMBERS) + r")(?= )"
+                            r"|hate|dislike|despise|couple (?:of )?dozen|(?:without|no) (?:any |a |the )?floor(?! gaps?| holes?| pits?)|on top of|on top|underneath)\b")
 POSITION_RE = re.compile(r"\b(?:before|after|between|beyond|past|at the (?:start|end|beginning)|near the (?:start|end))\b")
 # a request for an empty / flat level: a plain floor with everything else ruled out (checked on the raw level like any "no X")
 FLAT_WORDS = {"flat", "flatland", "empty", "blank", "bare", "barren", "featureless"}

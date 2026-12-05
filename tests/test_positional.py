@@ -504,3 +504,40 @@ def test_teacher_wordings_both_the_n_and_right_after():
     assert [s.want for s in n.scenes] == [{"pipe": [4, 4]}, {"enemy": [2, 2]}]
     n = normalize("2 pipes, both enemies between the pipes")
     assert [s.want for s in n.scenes] == [{"pipe": [1, 1]}, {"enemy": [2, 2]}, {"pipe": [1, 1]}]
+
+
+@pytest.mark.parametrize("text", ["do not give me two pipes, give me three", "zero gaps and a couple dozen enemies", "a level without any floor",
+                                  "not more than two pipes", "fewer than 3 pipes", "I hate pipes", "two enemies on top of a platform"])
+def test_shapes_that_were_misread_under_a_green_banner_are_refused(text):
+    with pytest.raises(ValueError):
+        A.check_feasible(normalize(text), 112)
+
+
+def test_pits_and_ceilings_are_not_contradicted_by_only_what_i_describe():
+    n = normalize("mostly pits with two islands of ground, then a coin line")
+    A.add_extras(n)
+    assert "floor gap" not in n.scenes[0].extras
+    n = normalize("an underground level: three platforms, then a cannon and two enemies")
+    A.add_extras(n)
+    assert all("irregular block cluster" not in sc.extras for sc in n.scenes)
+
+
+def test_route_attempts_in_the_log_never_exceed_the_schema_limit(monkeypatch):
+    """Regression: an example button crashed ('per-window attempts > 5') because count redraws and route redraws shared one counter."""
+    import numpy as np
+
+    from text2mario.generate import full_level as FL
+    from text2mario.render import schema
+
+    def no_floor(bundle, caption, w, steps, r, gen_seed, known_cols, device):
+        g = np.zeros((16, 16), np.uint8)
+        if known_cols is not None:
+            g[:, : known_cols.shape[1]] = known_cols
+        return g
+
+    monkeypatch.setattr(FL, "sample_window", no_floor)
+    monkeypatch.setattr(FL, "sample_window_batch", lambda b, c, w, st, r, sd, kc, dev, n: np.stack([no_floor(b, c, w, st, r, sd, kc, dev) for _ in range(n)]))
+    for seed in range(6):
+        lvl = FL.generate(None, "two pipes and three enemies", seed=seed, width=48, device="cpu")
+        assert all(a["attempt"] <= 5 for a in lvl["verification"]["attempt_log"] if a["status"] != "adherence")
+        schema.validate_level(lvl)

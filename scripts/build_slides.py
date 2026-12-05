@@ -31,7 +31,7 @@ SLIDES = [
       <li>Split <b>by level</b>: 31 train / 5 dev / 6 test (windows overlap by 15 of 16 columns); near-duplicate families kept together; hash-locked.</li>
       <li>Our caption detector reproduces <b>7,687 / 7,687</b> stored captions (written from the grammar, not ported).</li>
       <li>Tuning on dev only; test used once (guards in code and tests).</li></ul><img src="{FIG}fig11_tiles.png" style="height:70px">"""),
-    ("4. The technique: diffusion + text + guidance", """<ul><li>x_t = &radic;&#7869;<sub>t</sub> x<sub>0</sub> + &radic;(1-&#7869;<sub>t</sub>) &epsilon;; a U-Net predicts &epsilon; (MSE); DDIM-50 sampling with x<sub>0</sub> clipping.</li>
+    ("4. The technique: diffusion + text + guidance", """<ul><li>x_t = &radic;&alpha;&#772;<sub>t</sub> x<sub>0</sub> + &radic;(1-&alpha;&#772;<sub>t</sub>) &epsilon;; a U-Net predicts &epsilon; (MSE); DDIM-50 sampling with x<sub>0</sub> clipping.</li>
       <li>Frozen MiniLM tokens &rarr; trainable adapter (66,048 params) &rarr; cross-attention in the U-Net (18.3 M params).</li>
       <li>10 % caption dropout &rarr; classifier-free guidance &epsilon;<sub>u</sub> + w(&epsilon;<sub>c</sub> - &epsilon;<sub>u</sub>).</li>
       <li>Long levels: stride-8 windows with RePaint known-region replacement; framed start and flag.</li></ul>"""),
@@ -44,7 +44,7 @@ SLIDES = [
     ("7. The Streamlit app", """<ul><li>Prompt box + examples &rarr; <i>what the model will understand</i> (scenes, clamps, ignored words) &rarr; generate &rarr; badge + embedded offline game + downloads.</li>
       <li><b>Counts are checked on the raw tiles</b> (one pipe means one pipe); the page says which counts were not met, and nothing is edited.</li>
       <li>Input validation with readable errors; CPU fast mode (25 steps) automatic without a GPU; cloud profile with a time budget.</li>
-      <li>Measured (median): {{lat_cuda_48_fast_p50}} s for 48 columns and {{lat_cuda_112_fast_p50}} s for 112 columns in fast mode on the RTX 3060 Ti; full quality takes {{lat_cuda_48_p50}} s / {{lat_cuda_112_p50}} s; CPU fast mode {{lat_cpu_48_p50}} s / {{lat_cpu_112_p50}} s. The 10 s target is not met at 112 columns.</li></ul>"""),
+      <li>Measured (median): {{lat_cuda_48_fast_p50}} s for 48 columns and {{lat_cuda_112_fast_p50}} s for 112 columns in fast mode on the RTX 3060 Ti; full quality takes {{lat_cuda_48_p50}} s / {{lat_cuda_112_p50}} s; CPU fast mode {{lat_cpu_48_p50}} s / {{lat_cpu_112_p50}} s. The 10 s target is met at 112 columns in fast mode (median).</li></ul>"""),
     ("8. Exact counts and places", """<img src="{FIG}fig19_exact_layer.png" style="width:100%"><div style="display:flex;gap:14px"><img src="{FIG}fig18_raw_vs_app.png" style="width:52%">
       <ul style="width:46%"><li>The raw model cannot count (encoder probe &ge; {{probe_min}}: the text is understood).</li><li>Plan per window &rarr; draw candidates &rarr; verify the tiles.</li>
       <li>Real web page: <b>{{web_total}}</b> typed sentences correct (supported shapes; others are refused).</li></ul></div>"""),
@@ -57,9 +57,11 @@ SLIDES = [
       <p class=small>Left: dev samples at w* (16x16 windows); right: a generated 57-column level from the showcase (prompt: &ldquo;flat ground, one pipe, then several coins and a staircase&rdquo;). Contrast test (pipes vs enemies/gaps/stairs) and failure gallery are in the report.</p>"""),
     ("11. What did not work (and what we did about it)", """<ul><li><b>G-P3 failed</b>: broken structures fall with training while copying rises; aux-CE trades one for the other. We chose cosine, documented a waiver, and judged the conditional model on its own metrics.</li>
       <li><b>G-P5b failed</b>: the reference solver is not a usable oracle here; fallback S<sub>noplay</sub>.</li>
+      <li><b>G-P4 contrast check failed</b> (captions never say 'no X') and <b>G-P5 seams failed</b> (1.54 &gt; 1.3; worse with the count planner).</li>
       <li>Four bugs found by tests/e2e runs and fixed with regression tests.</li>
       <li><b>The app ignored counts</b> (an end-to-end audit): only {{adh_base_overall}} generated levels matched their prompt (the example prompt: {{adh_base_example}}) because the scene caption went to every window; after count planning + raw-level verification {{adh_final_overall}} match (example: {{adh_final_example}}).</li></ul><img src="{FIG}fig03_p3_tradeoff.png" style="height:210px">"""),
     ("12. Limitations and conclusion", """<ul><li>31 training levels; the model's captions have no positions and 5 buckets (exactness comes from planning); one game family; 5 dev / 6 test levels &rarr; wide intervals; no human playability study.</li>
+      <li>Visible seams between windows (gate failed); sparse levels.</li>
       <li>"Verified" = a conservative physics claim by our checker, not a proof for every player.</li>
       <li>Deployed on Streamlit Community Cloud (CPU only): candidate windows are costlier there, so count matching is weaker than on a GPU (measured in reports/audit/AUDIT_REPORT.md).</li>
       <li><b>Conclusion:</b> a complete, honestly evaluated text-to-level system; failures are reported with evidence and fallbacks.</li></ul>"""),

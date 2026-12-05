@@ -255,14 +255,14 @@ def generate(bundle, text: str, *, seed: int, w: float = 5.0, width: int = 48, s
         else:
             total += 1
             play_att[k] += 1
-            attempt_log.append({"window": int(k), "attempt": int(attempts[k]), "status": kind, "fail_col": int(res.fail_col or 0)})
+            attempt_log.append({"window": int(k), "attempt": int(play_att[k]), "status": kind, "fail_col": int(res.fail_col or 0)})   # ROUTE attempts only: count redraws have their own entries
         if out_of_time:
             reason = "time budget"
-            attempt_log[-1]["attempt"] = int(min(attempts[k], max_window_attempts))
+            attempt_log[-1]["attempt"] = int(min(attempt_log[-1]["attempt"], max_window_attempts))
             break
         if kind != "adherence" and (play_att[k] > max_window_attempts or total > max_total_attempts):
             reason = "attempt budget exhausted"
-            attempt_log[-1]["attempt"] = int(min(attempts[k], max_window_attempts))
+            attempt_log[-1]["attempt"] = int(min(attempt_log[-1]["attempt"], max_window_attempts))
             if not adh_pending:
                 break
             play_done = True                                       # keep the level as it is for the route, go on fixing counts

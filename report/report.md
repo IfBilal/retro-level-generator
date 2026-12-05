@@ -95,7 +95,7 @@ diffusion with cross-attention and guidance gives all three, trains stably on 5.
 (known-region replacement) gives long levels for free.
 
 **Key settings** (all in `configs/*.yaml`): AdamW, lr 2e-4 with 1,000 warm-up steps and cosine decay to 1e-5, weight decay 0.01 (not on norms/biases), gradient clip 1.0,
-batch 64, bf16 autocast, EMA 0.999 (evaluation always uses the EMA weights), 15,000 steps unconditional / 60,000 conditional, VRAM cap 4.5 GiB.
+batch 64, bf16 autocast, EMA 0.999 (evaluation always uses the EMA weights), 15,000 steps unconditional; the conditional run was planned for 60,000 steps and early-stopped at 36,295 (frozen model: step 18,000), VRAM cap 4.5 GiB.
 
 ## 4. Implementation
 
@@ -124,6 +124,17 @@ respawn, a flag and a HUD. A level becomes **one self-contained HTML file** (the
 must add, the sampler draws many candidates, the first exact one is kept, and the level is counted again on the raw and on the displayed tiles. "Only what I describe" (default on) also rules out every kind of object the sentence does not mention.
 Nothing is invented by a template: every tile comes from the diffusion model; display repair removes broken pipe halves and shows used question blocks as "?" blocks, and the page says so.
 
+![The app](figures/fig22_app.png)
+*Figure 22. The Streamlit app after generating a counted, positioned sentence: confirmation of the counts, the playable level and the tabs.*
+
+| input typed | what the app does |
+|---|---|
+| `full floor with two pipes and a few enemies` | builds it, confirms the counts, playable |
+| `4 pipes, 3 coins between the first and second pipe, 2 enemies after the last pipe` | widens the level if needed, confirms each place |
+| `a castle with lava` | refused with the list of things it can build |
+| `fewer than 3 pipes` | refused: only exact amounts and plain 'no X' |
+| empty or over-long text, seed or width out of range | readable validation message |
+
 **Application.** Streamlit: prompt box with examples, a preview of what the model will understand (canonical scenes, clamps, ignored words), guidance and width controls, seed,
 a high-quality toggle (50 steps with resampling; fast mode, 25 steps, is the default and is forced without a GPU), generation with a "route found by the checker (not a guarantee)" badge, the embedded game, and downloads. Input validation rejects empty, over-long or
 control-character prompts and out-of-range settings with a readable message instead of a stack trace.
@@ -134,7 +145,7 @@ Full quality (50 steps, resampling) takes 12.7 s and 35.4 s median, dominated by
 (same operations, no launch overhead: about 4.6 times faster per window, `src/text2mario/diffusion/graph.py`, `tests/test_cuda_graph.py`); on a CPU it is not (17.6 s, and the cloud profile stops at 90 s).
 The long p95 comes from levels the checker cannot verify, which use the whole retry budget.
 
-**Engineering.** 607 automated tests (fast suite) cover data, split leakage, detector, schedules, U-Net, sampler, trainer, text path, normalizer, C-score golden vectors,
+**Engineering.** 616 automated tests (fast suite) cover data, split leakage, detector, schedules, U-Net, sampler, trainer, text path, normalizer, C-score golden vectors,
 checker micro-levels, level schema/export, full-level generation with a stub sampler, and input validation; end-to-end tests drive the real game in headless Chromium.
 Bugs found by this process and fixed (each with a regression test): an LRU-cache eviction that crashed long training runs, a CPU/CUDA generator mismatch that crashed resampling,
 a pluralisation bug that corrupted caption augmentation ("bad guies"), and a detector crash on generated rows without floor.
@@ -183,7 +194,7 @@ its own, stricter-in-practice metrics below. We did not train longer to hide the
 
 ### 5.2 Phase 4: text-conditioned model (C-main) and guidance
 
-C-main (cosine, 60,000 steps) is evaluated on the 115 dev prompts x 3 seeds. Selection among milestones uses
+C-main (cosine; planned 60,000 steps, early-stopped at 36,295 because the dev composite peaked at step 18,000) is evaluated on the 115 dev prompts x 3 seeds. Selection among milestones uses
 *S_noplay = 0.5 C + 0.25 (1 - broken) + 0.25 min(1, novelty/reference)* because the playability term may only be used after the checker is validated (it was not, section 5.4).
 The frozen model is step **18000** (cosine) with guidance **w = 7.500**.
 
@@ -221,7 +232,7 @@ Retrieval **beats the model on prompt adherence** (it returns a real window with
 The model's contribution is *novelty at a small structural cost*: median nearest-training distance equal to that of real held-out windows (13), a copy rate below 0.10, and arbitrarily long levels by outpainting. We therefore claim no adherence advantage over lookup.
 
 ![CFG sweep](figures/fig06_cfg.png)
-*Figure 6. Guidance strength: adherence rises with w, structure quality and copying move the other way.*
+*Figure 6. Guidance strength on dev: adherence is not monotonic in w (the C-score peaks near w = 3); the frozen w = 7.5 was chosen by the pre-declared selection score, which also weighs broken structures and copying (table below).*
 
 ![Conditional samples](figures/fig08_cond_samples.png)
 *Figure 8. Dev samples of the frozen model at the selected guidance (first 64 of 345; prompts are P-dev captions).*
@@ -252,7 +263,7 @@ Auxiliary cross-entropy therefore reproduces, in the conditional model, the Phas
 
 100 dev levels (50 prompts x 2 seeds, 112 columns, 50 steps, r = 2): seam ratio 1.5435 (95% CI 1.389 to 2.084) FAIL (limit 1.3; real dev levels with pseudo-seams: 1.141),
 broken structures after the display repair 0 PASS, verify-loop limits {'max_window': 5, 'max_total': 9} PASS. Pre-repair broken rate 0.340, verified rate 0.780,
-95.819 s per level on average (p95 283.936 s). Gate G-P5: **FAIL / partial**: the verify-loop limits hold and, after the display repair (which deletes every component the detector classifies as broken), no broken structure remains; the seam check fails. The first escalation step of the plan (more RePaint resampling jumps, r = 5) lowered the seam ratio only from 1.47 to 1.38 on 12 paired levels (still above 1.3, within noise, 1.8x the cost; `reports/gates/P5/seam_ladder_r.json`); stride 4 and direct wide sampling were not tried. The real dev levels with pseudo-seams scatter between 0.75 and 1.6 under the same estimator, so the metric itself is noisy with 31 training levels.
+95.819 s per level on average (p95 283.936 s). Gate G-P5: **FAIL / partial**: the verify-loop limits hold and, after the display repair (which deletes every component the detector classifies as broken), no broken structure remains; the seam check fails. The first escalation step of the plan (more RePaint resampling jumps, r = 5) lowered the seam ratio only from 1.47 to 1.38 on 12 paired levels (still above 1.3, within noise, 1.8x the cost; `reports/gates/P5/seam_ladder_r.json`); stride 4 was tried later and stayed above 1.3; direct wide sampling was not tried. The exact-count planner added afterwards made seams worse on the same 20 jobs (mean seam ratio 1.42 to 1.91, `reports/audit/AUDIT_REPORT.md` sections 6-7): a cost of exact counts that is not fixed. The real dev levels with pseudo-seams scatter between 0.75 and 1.6 under the same estimator, so the metric itself is noisy with 31 training levels.
 
 ![Generated level, best seam](figures/fig12_render_best_035.png)
 ![Generated level, worst seam](figures/fig12_render_worst_032.png)
@@ -297,7 +308,7 @@ run twice. Intervals resample the **6 held-out levels**; with so few levels they
 | rare-concept exact match | 0.577 | 0.182 |
 
 Reference rows (the same prompts, a generator that ignores them): null 0.463, always-empty 0.495, always "full floor" 0.566,
-always the modal caption 0.626. A C-score must always be read against these (an *empty* level already scores about 0.55 because absent topics earn credit).
+always the modal caption 0.626. A C-score must always be read against these (an *empty* level already scores about 0.5 because absent topics earn credit).
 P-casual-test (30 held-out casual prompts through the normalizer): scene-count accuracy 0.967, C-score of generated scenes against the expected captions 0.748.
 
 **Per held-out level (P-test)**
@@ -332,14 +343,14 @@ P-casual-test (30 held-out casual prompts through the normalizer): scene-count a
 | loose block | 168 | 0.640 | 0.655 | 0.647 | 0.256 | 0.945 |
 | enem | 333 | 0.964 | 0.877 | 0.918 | 0.366 | 0.712 |
 
-![Failure gallery](../reports/final/failure_gallery.png)
-*Figure 21. The 20 lowest-scoring test samples (prompt and C-score above each).*
+![Failure gallery](figures/fig20_failures.png)
+*Figure 21. The 20 lowest-scoring test samples, numbered from the worst (cut from the saved one-shot gallery).*
 
 **Error analysis.** Held-out levels score well on prompts built from real windows (C-score far above the prompt-ignoring null and above every constant generator) but a second set of *random seven-topic* prompts (P-rand) is a stress test the model fails: its C-score is below an always-empty generator, because unseen topic combinations produce broken structures (each costs 2/18 of the C-score) and over-generated phrases. P-rand has no source levels, so it has no level-clustered interval and no cross-level null. The per-concept table shows rare and countable concepts are weakest; the failure gallery shows the 20 worst samples; `reports/final/NOTES.md` records the one crashed-then-repeated run of the test script.
 
 ### 6b. Prompt adherence of a whole level (app level; added by the end-to-end audit)
 
-The metrics above score single windows. The app, however, builds whole levels, and a user checks counts: "one pipe" must be one pipe. An audit of the real pipeline
+The metrics above score single windows. (The 630-prompt audit below was run on 22 Nov, before the app's 'Only what I describe' option existed; section 6c covers the current default.) The app, however, builds whole levels, and a user checks counts: "one pipe" must be one pipe. An audit of the real pipeline
 (`reports/audit/`, harness `scripts/audit_adherence.py`, counter `src/text2mario/eval/count_audit.py`, targets written before measuring in `reports/audit/TARGETS.md`) found
 that the unmodified app matched the prompt in only **116/630** generated levels (the example prompt "flat ground, one pipe, then several coins and a staircase": 3/40).
 The root cause was not the model alone: the scene caption was sent to **every** 16-column window (one pipe per window), the caption can only say five quantity buckets, and the
@@ -396,13 +407,13 @@ Counting definition, ownership of columns by scene and quantity ranges are in le
 One page per sentence, with the level picture, is in `reports/accuracy_report/ACCURACY_REPORT.pdf`.
 
 **How to read these numbers.** The hand-written sentences were also used to find and fix parser faults, and 8 of them were re-run after the last fixes, so they show behaviour, not generalisation.
-The random sets use fresh seeds, but they follow the sentence shapes the grammar supports. Sentences outside those shapes are refused or flagged, not guessed. This measures the whole system, not the neural network alone; section 6 gives the model's own numbers.
+The random sets use fresh seeds, but they follow the sentence shapes the grammar supports. Negations with numbers, bounds ('fewer than'), dislikes and stacking requests are refused; other unusual wording can still be misread, so the page shows what was understood before and after generating. This measures the whole system, not the neural network alone; section 6 gives the model's own numbers.
 
 ## 7. Testing and reliability
 
 | Evidence | Where |
 |---|---|
-| 607 fast automated tests passing | `tests/`, `reports/testing/pytest_summary.json` |
+| 616 fast automated tests passing | `tests/`, `reports/testing/pytest_summary.json` |
 | representative inputs: normalizer dev set, 12 C-score golden vectors, checker micro-levels, 4 example prompts end to end | `tests/`, `reports/gates/*` |
 | invalid and boundary inputs: empty / whitespace / None / over-long / control-character prompts, out-of-range seed / w / width, malformed levels (9 schema violations) | `tests/test_level_schema.py` |
 | consistency: same prompt + seed + settings gives the same level (identical: True); a different seed changes 0.057 of the cells; one window sampled alone or inside a batch is identical (1.000 of cells); checker and normalizer deterministic | `scripts/check_determinism.py`, `reports/gates/determinism.json`, `tests/test_full_level.py`, `tests/test_checker.py` |
@@ -432,7 +443,7 @@ The random sets use fresh seeds, but they follow the sentence shapes the grammar
 ## 9. Conclusion
 
 We built and evaluated a complete text-to-level system: a diffusion model with text conditioning and classifier-free guidance, a normalizer that makes free text usable, outpainting for long levels,
-a planning and verification layer that makes counts and places exact for the supported sentence shapes, a checker that backs a "route found" badge, a game that runs the same physics, and a Streamlit app around all of it, with a level-grouped, one-shot evaluation. Where gates failed (G-P3, G-P5b, the
+a planning and verification layer that makes counts and places exact for the supported sentence shapes, a checker that backs a "route found" badge, a game that runs the same physics, and a Streamlit app around all of it, with a level-grouped, one-shot evaluation. Where gates failed (G-P3, G-P4 contrast check, G-P5 seams, G-P5b, the
 checker's real-level target) the report says so, shows the evidence, and applies the documented fallback instead of weakening the claim.
 
 ## Appendix A. Reproduction

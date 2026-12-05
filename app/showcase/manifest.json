@@ -23,11 +23,18 @@
      "hi": 4,
      "got": 3,
      "met": true
+    },
+    {
+     "topic": "floor gap",
+     "lo": 0,
+     "hi": 0,
+     "got": 0,
+     "met": true
     }
    ],
    "bot_reached_flag": false,
    "human_played": false,
-   "seconds": 11.19
+   "seconds": 6.97
   },
   {
    "prompt": "flat ground, one pipe, then several coins and a staircase",
@@ -53,6 +60,13 @@
     },
     {
      "topic": "coin",
+     "lo": 0,
+     "hi": 0,
+     "got": 0,
+     "met": true
+    },
+    {
+     "topic": "floor gap",
      "lo": 0,
      "hi": 0,
      "got": 0,
@@ -89,7 +103,7 @@
    ],
    "bot_reached_flag": false,
    "human_played": false,
-   "seconds": 13.05
+   "seconds": 6.68
   },
   {
    "prompt": "an underground level: three platforms, then a cannon and two enemies",
@@ -97,14 +111,14 @@
    "w": 7.5,
    "file": "showcase_02.level.json",
    "verified": true,
-   "counts": "unmet",
+   "counts": "met",
    "counts_detail": [
     {
      "topic": "platform",
      "lo": 3,
      "hi": 3,
-     "got": 2,
-     "met": false
+     "got": 3,
+     "met": true
     },
     {
      "topic": "cannon",
@@ -131,8 +145,8 @@
      "topic": "enemy",
      "lo": 2,
      "hi": 2,
-     "got": 1,
-     "met": false
+     "got": 2,
+     "met": true
     },
     {
      "topic": "platform",
@@ -144,7 +158,7 @@
    ],
    "bot_reached_flag": false,
    "human_played": false,
-   "seconds": 72.31
+   "seconds": 123.71
   },
   {
    "prompt": "mostly pits with two islands of ground, then a coin line",
@@ -185,7 +199,7 @@
    ],
    "bot_reached_flag": null,
    "human_played": false,
-   "seconds": 70.58
+   "seconds": 36.56
   },
   {
    "prompt": "two pipes followed by a coin line",
@@ -240,7 +254,7 @@
    ],
    "bot_reached_flag": true,
    "human_played": false,
-   "seconds": 12.81
+   "seconds": 6.68
   },
   {
    "prompt": "a few question blocks and several enemies",
@@ -267,7 +281,7 @@
    ],
    "bot_reached_flag": null,
    "human_played": false,
-   "seconds": 42.37
+   "seconds": 22.05
   },
   {
    "prompt": "full floor. one ascending staircase. two towers.",
@@ -299,9 +313,9 @@
      "met": true
     }
    ],
-   "bot_reached_flag": true,
+   "bot_reached_flag": false,
    "human_played": false,
-   "seconds": 12.95
+   "seconds": 6.71
   },
   {
    "prompt": "lots of coins and a couple of goombas",
@@ -328,7 +342,7 @@
    ],
    "bot_reached_flag": false,
    "human_played": false,
-   "seconds": 12.86
+   "seconds": 8.23
   },
   {
    "prompt": "begin with a platform and end with stairs going down",
@@ -376,7 +390,7 @@
    ],
    "bot_reached_flag": false,
    "human_played": false,
-   "seconds": 12.99
+   "seconds": 6.7
   },
   {
    "prompt": "three pipes and no enemies",
@@ -403,7 +417,7 @@
    ],
    "bot_reached_flag": false,
    "human_played": false,
-   "seconds": 13.08
+   "seconds": 6.74
   },
   {
    "prompt": "full floor with a few gaps and one cannon",
@@ -419,11 +433,18 @@
      "hi": 1,
      "got": 1,
      "met": true
+    },
+    {
+     "topic": "floor gap",
+     "lo": 0,
+     "hi": 0,
+     "got": 0,
+     "met": true
     }
    ],
    "bot_reached_flag": false,
    "human_played": false,
-   "seconds": 12.97
+   "seconds": 6.74
   },
   {
    "prompt": "several platforms, then two pipes and a tower",
@@ -478,7 +499,7 @@
    ],
    "bot_reached_flag": false,
    "human_played": false,
-   "seconds": 24.44
+   "seconds": 12.71
   }
  ]
 }

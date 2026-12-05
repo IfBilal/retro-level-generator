@@ -44,19 +44,25 @@ def smooth(y, k=10):
 
 
 def fig_pipeline():
-    fig, ax = plt.subplots(figsize=(12, 3.2))
+    steps = ["Typed sentence", "Prompt normalizer\n(rules + lexicon)", "Scene captions\n+ count plan", "MiniLM (frozen)\n+ adapter", "U-Net denoiser\n18.3 M, CFG, DDIM",
+             "Sliding windows\n16x16, stride 8", "Verify counts,\nframe, sanitize", "Playability\nchecker (A*)", "Playable game\n(Phaser, offline)"]
+    pos = [(0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (4, 0), (3, 0), (2, 0), (1, 0)]            # two rows, read as a U-turn, so the labels stay legible on a page
+    fig, ax = plt.subplots(figsize=(10, 3.6))
     ax.axis("off")
-    boxes = ["Typed sentence", "Prompt normalizer\n(rules + lexicon)", "Scene captions\n(training grammar)", "MiniLM (frozen)\n+ adapter",
-             "U-Net denoiser\n(18.3 M params)\nCFG, DDIM-50", "Sliding windows\n16x16, stride 8\nRePaint outpainting", "Framing +\nsanitizer", "Playability\ncheckerL3", "Playable game\n(Phaser, offline)"]
-    boxes[7] = "Playability\nchecker (A*)"
-    n = len(boxes)
-    for i, t in enumerate(boxes):
-        x = i * (1.0 / n) + 0.005
-        ax.add_patch(FancyBboxPatch((x, 0.35), 0.1, 0.4, boxstyle="round,pad=0.005", fc="#dbe9ff" if i not in (4, 7) else "#ffe3b3", ec="#335", transform=ax.transAxes))
-        ax.text(x + 0.05, 0.55, t, ha="center", va="center", fontsize=7.5, transform=ax.transAxes)
-        if i < n - 1:
-            ax.annotate("", xy=(x + 0.108, 0.55), xytext=(x + 0.1, 0.55), xycoords="axes fraction", arrowprops={"arrowstyle": "->"})
-    ax.text(0.5, 0.12, "failed check -> re-sample the window where the search got stuck (max 5 per window, 20 per level)", ha="center", fontsize=8, transform=ax.transAxes)
+    for i, (t, (cx, cy)) in enumerate(zip(steps, pos)):
+        x, y = cx * 2.2, cy * 1.7
+        ax.add_patch(FancyBboxPatch((x, y), 1.7, 0.9, boxstyle="round,pad=0.05", fc="#ffe3b3" if i in (4, 7) else "#dbe9ff", ec="#335"))
+        ax.text(x + 0.85, y + 0.45, t, ha="center", va="center", fontsize=9.5)
+        if i < len(steps) - 1:
+            nx, ny = pos[i + 1][0] * 2.2, pos[i + 1][1] * 1.7
+            if ny == y:
+                d = 1 if nx > x else -1
+                ax.annotate("", xy=(nx - 0.07 if d > 0 else nx + 1.77, y + 0.45), xytext=(x + 1.77 if d > 0 else x - 0.07, y + 0.45), arrowprops={"arrowstyle": "->"})
+            else:
+                ax.annotate("", xy=(x + 0.85, ny + 0.97), xytext=(x + 0.85, y - 0.07), arrowprops={"arrowstyle": "->"})
+    ax.text(0.0, -0.45, "failed check: re-sample the window where the count or the route failed (hard budgets)", fontsize=9)
+    ax.set_xlim(-0.2, 10.8)
+    ax.set_ylim(-0.7, 2.8)
     fig.savefig(FIG / "fig01_pipeline.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
     note("fig01_pipeline", True)

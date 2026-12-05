@@ -1,12 +1,9 @@
 # text2mario: type a sentence, play a verified level
 
-**New machine / lost GPU session: read `NEW_LAPTOP.md` first.**
-
 **Live app (Streamlit Community Cloud): https://retro-level-generator-24i301524i3166-seb-aiproj.streamlit.app/**
 
 Text-to-Mario-level diffusion project (Path A, Streamlit): a typed sentence becomes a full, framed, **checked** and **playable** level.
-Specs and the day-by-day plan are in [docs/](docs/) (start at [docs/README.md](docs/README.md)); the grading rubric is
-[docs/Rubrics_SoftwareCategory.pdf](docs/Rubrics_SoftwareCategory.pdf); the running log is [PROGRESS.md](PROGRESS.md).
+The decisions ledger and caption grammar are in `docs/docs/`.
 Report: `report/report.pdf` · slides: `slides/slides.pdf` · evidence of evaluation: `evidence/` · model/data cards: [MODEL_CARD.md](MODEL_CARD.md), [DATA_CARD.md](DATA_CARD.md).
 
 ## What is here
@@ -23,6 +20,7 @@ Report: `report/report.pdf` · slides: `slides/slides.pdf` · evidence of evalua
 | Tests (fast suite + headless-browser end-to-end) | `tests/` |
 
 ## Run the app
+With plain `pip` (Python 3.12): `python -m venv .venv && source .venv/bin/activate`, then `pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu` (or, on an NVIDIA laptop, `pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126`), then `pip install -r requirements.txt`, then `PYTHONPATH=src streamlit run app/streamlit_app.py`. The same with `uv`:
 ```bash
 uv venv --python 3.12 .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 uv pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu    # or the CUDA wheel of the same minor

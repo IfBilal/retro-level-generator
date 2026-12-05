@@ -18,6 +18,9 @@ EXCLUDE_DIRS = {".hypothesis", ".git", ".venv", "venv", "runs", "__pycache__", "
 EXCLUDE_NAMES = {".env"}
 EXCLUDE_SUFFIX = {".pt", ".pyc", ".tmp"}
 FORBIDDEN = ("data/raw/", "runs/", "step_00")
+# internal working notes of the development repository (session logs, hand-overs, planning and rehearsal notes): not part of the submitted project
+INTERNAL = {"HANDOVER.md", "HANDOFF.md", "NEW_LAPTOP.md", "PROGRESS.md", "CLAUDE.md", "VIVA_GUIDE.md", "docs/CLAUDE.md", "docs/README.md", "docs/STATUS.md"}
+KEEP_SPECS = ("docs/docs/00_", "docs/docs/12_")                    # the decisions ledger the report cites, and the caption grammar the normalizer evaluation reads
 
 
 def files():
@@ -31,7 +34,10 @@ def files():
             continue
         if rel.parts[:2] == ("assets", "kenney") and p.suffix == ".png" and p.name.startswith("tile_"):
             continue                                              # single-tile PNGs are redundant with the packed sheets
-        yield p, str(rel).replace("\\", "/")
+        r = str(rel).replace("\\", "/")
+        if r in INTERNAL or (r.startswith("docs/docs/") and not r.startswith(KEEP_SPECS)):
+            continue
+        yield p, r
 
 
 def main():

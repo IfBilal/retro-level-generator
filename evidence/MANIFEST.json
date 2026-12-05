@@ -219,7 +219,7 @@
   "figures/eda_concepts.png": "54933bb709b9587a001031132de067b28bc08d2a68346a2cd1482138bc8ed224",
   "figures/eda_tiles.png": "e083a4603771ba43759cb863150aef44884cd7c69a8b9bc67bb389cc7988bb0f",
   "figures/failure_gallery.png": "8097d7c309cdf968a3465ebc923b53147cb2e0d54cb418283239e1dfdd451c9f",
-  "figures/fig01_pipeline.png": "ff7d0436bc54552a91301e5b6861ac4362ef499afc17a3929ce8e0cfc47bdfc2",
+  "figures/fig01_pipeline.png": "e977b5d1340d6c6c7badabd87ea948953fb2b9ce1e64ae6723d257fafa308993",
   "figures/fig02_training_loss.png": "e2d503c7d1b7a81fe76f13a27142356aff40e80b2a5c84a7d93dc58d0689e4e2",
   "figures/fig03_p3_tradeoff.png": "ee4a4d769a8fb0ac86e116f23fdf9a226c4a3490c6199f70f1c9a1064faa26c8",
   "figures/fig04_val_buckets.png": "c06d4d7476741ad73e5673e012a2ba9be18beb69a67796f5aed865821d4ed704",
@@ -241,6 +241,8 @@
   "figures/fig17_raw_counting.png": "503c283c5c296db80db9160c2a6ea3f25902bf93ac1eeeeb894d42fbee4977c3",
   "figures/fig18_raw_vs_app.png": "8eede909dddd4e558503c6f37e58d7ba5d1d6eea22d03dd11bf263e4ac906d7c",
   "figures/fig19_exact_layer.png": "404a0410df00d03faee0775770199343de956e91501aeacc922f855dd6400c36",
+  "figures/fig20_failures.png": "820d56f8033f729ce15d5b419060123085c133532d854c5d5c8182d5710741dc",
+  "figures/fig22_app.png": "ed69cbdb09c38e57712652adaef7299e5ca8632a71326eb1ab932ad6f8beaaa6",
   "gates/P1/RESULT.json": "160529f895709b428a4e8970ddbf352f0afef7fcf83aab3b427ae3c1eab45cdd",
   "gates/P2/RESULT.json": "6089c285039672c15cdd57a568d599e6dc9205ea8be7eb7921f3541910071fa1",
   "gates/P3/RESULT.json": "e8c05dde9c7959ceefd73a3e714bea58051428a5a6aa9c319e2513fed7e6ac8e",
@@ -290,15 +292,9 @@
   "test_run/FROZEN.json": "3207ee4ea7cc42cc42e4f2ddab3bc572e7914c50c9c2744bfee3cb30883fa1d8",
   "test_run/eval_plan.json": "85142d90ad9be7d16f270160b5dcc1c2fedbd80667d3be364003350cf64bf27f",
   "test_run/test_invocations.jsonl": "4a4f99a1f569751a5bb2382940c1b88a4fd76d4e8d4585fd56ee60d32ef75ac8",
-  "testing/pytest_fast.log": "8e359f25eb86c0dbade2dc3c321dfc3fadbafafe910fd8c20aec9521313de854",
-  "testing/pytest_slow.log": "bfce1a46c4b78f72108e937d811b331e5c8da1605480bc4f8d787becd2f9fc05",
-  "testing/pytest_summary.json": "7b8c31404569f5bc47d369cbe3d5008138a09064f0b3b96e03ddde022b86d07d"
+  "testing/pytest_fast.log": "94087176fd77ff1f176f3675984364fef14e8e17a85be864aee0a98ca391c0e9",
+  "testing/pytest_slow.log": "0db121348d20a9c482a97e6fc95e350782cca7ed7095af0e03493bd7d89dec46",
+  "testing/pytest_summary.json": "931d71641896a9acfa5236480c2e3d59aeb44b4ac8a4e8a4a240113184dc3eda"
  },
- "pytest": {
-  "passed": 607,
-  "failed": 0,
-  "total": 607,
-  "summary_line": "607 passed, 1 skipped, 20 deselected in 56.10s",
-  "slow_suite": "20 passed, 608 deselected in 145.39s (0:02:25)"
- }
+ "pytest": null
 }

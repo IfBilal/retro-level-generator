@@ -1,7 +1,7 @@
 {
- "passed": 607,
+ "passed": 616,
  "failed": 0,
- "total": 607,
- "summary_line": "607 passed, 1 skipped, 20 deselected in 56.10s",
- "slow_suite": "20 passed, 608 deselected in 145.39s (0:02:25)"
+ "total": 616,
+ "summary_line": "616 passed, 1 skipped, 20 deselected in 63.19s (0:01:03)",
+ "slow_suite": "20 passed, 617 deselected in 153.59s (0:02:33)"
 }
