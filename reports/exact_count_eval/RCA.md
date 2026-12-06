@@ -58,7 +58,9 @@ built; a stray "unknown words" fragment; the default width 48 refused sentences 
 
 (final measurements: see the end of this file)
 
-## 5. Final measurements (RTX 4050, fast mode, frozen model, "Only what I describe" on)
+## 5. Final measurements (RTX 4050, fast mode, frozen model)
+
+Settings differ by row: the 630-prompt re-audit script (`audit_adherence.py`) cannot switch "Only what I describe" on, so it ran with it **off**; the exact-count and position grid scripts default to **off** (`--only-described on` switches it on); the random-specification and teacher-style runs and the web-page runs use it **on**. Read each row with that in mind.
 
 | Evaluation | Result |
 |---|---|

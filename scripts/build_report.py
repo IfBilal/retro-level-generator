@@ -118,6 +118,30 @@ def per_level_table() -> str:
                                                      [(r["level"], r["n_samples"], r["c_score"], r["exact_match"], r["broken_rate"], r["floor_valid"]) for r in rows])
 
 
+def plain_value(v):
+    """A gate check value for the report: dicts such as {'pipes': 8, 'enemy_presence': 5} become 'pipes 8, enemy presence 5' (no raw Python in the text)."""
+    if isinstance(v, dict):
+        return ", ".join(f"{str(k).replace('_', ' ')} {plain_value(x)}" for k, x in v.items())
+    return f"{v}"
+
+
+def example_window() -> str:
+    """One real training window drawn as text with its stored caption (first window of the train split that has a pipe, an enemy and a coin)."""
+    try:
+        import numpy as np
+        import pandas as pd
+        sys.path.insert(0, str(ROOT / "src"))
+        from text2mario.data import tiles as T
+        df = pd.read_parquet(ROOT / "data/processed/index.parquet")
+        split = json.loads((ROOT / "data/splits/split_v1.json").read_text())["splits"]["train"]
+        sc = np.load(ROOT / "data/processed/scenes_u8.npy")
+        pick = df[df.level_id.isin(split) & df.caption.str.contains("pipe") & df.caption.str.contains("enem") & df.caption.str.contains("coin")].iloc[0]
+        rows = ["".join(T.CHARS[int(v)] for v in r) for r in sc[int(pick.idx)]]
+        return "```\n" + "\n".join(rows) + "\n```\nCaption: `" + str(pick.caption).strip() + "` (" + str(pick.level_name) + ", window " + str(int(pick.idx)) + ").\n"
+    except Exception:  # noqa: BLE001 - data folder not present: say so instead of failing the build
+        return "(example window not shown: data/processed is not present)\n"
+
+
 def concept_table() -> str:
     p = ROOT / "reports/final/per_concept_P-test.csv"
     if not p.exists():
@@ -125,7 +149,7 @@ def concept_table() -> str:
     import csv
     rows = list(csv.DictReader(open(p)))
     return "**Per concept (P-test)**" + NL + NL + md_table(["concept", "support", "precision", "recall", "F1", "exact match", "bucket MAE"],
-                                                  [(r["concept"], r["support"], r["precision"], r["recall"], r["f1"], r["exact_match"], r["bucket_mae"]) for r in rows])
+                                                  [({"enem": "enemy"}.get(r["concept"], r["concept"]), r["support"], r["precision"], r["recall"], r["f1"], r["exact_match"], r["bucket_mae"]) for r in rows])
 
 
 def section() -> str:
@@ -158,6 +182,10 @@ def exact_values(v: dict) -> None:
     v["web_total"] = f"{s['web_total']['ok']}/{s['web_total']['n']}"
     v["web_teacher"] = f"{s['web']['teacher']['ok']}/{s['web']['teacher']['n']}"
     v["web_random"] = f"{s['web']['random']['ok']}/{s['web']['random']['n']}"
+    rr = J("reports/accuracy_report/rerun_service.json")
+    v["rerun_line"] = ("**After the last code changes (6 Dec)** the same sentences were run again through the service call that the page uses (not through the browser): "
+                       f"counts met on the raw level for {rr['summary']['met']}, refused with a message for {rr['summary']['refused']}, unmet for {rr['summary']['unmet']} of {rr['n']} "
+                       "(`reports/accuracy_report/rerun_service.json`, `scripts/rerun_accuracy_service.py`). The page report itself was measured on 30 Nov, before those changes.") if rr else ""
     v["probe_min"] = f"{s['probe_min']:.0%}"
     g = s["grid"]
     v["raw16_both"] = f"{g['4 pipes + 3 enemies|raw16']['rate']:.0%}"
@@ -199,7 +227,7 @@ def values() -> dict:
     v["p4_w"] = fmt(d4.get("best_w"))
     v["p4_null"], v["p4_delta"] = fmt(d4.get("cscore_null_dev")), fmt(d4.get("delta_vs_null"))
     for ch in p4.get("checks", []):
-        v[f"p4_{ch['id'].split('.')[1]}"] = f"{ch['value']}" + (f" (95% CI {ch['ci95'][0]:.3f} to {ch['ci95'][1]:.3f})" if "ci95" in ch else "") + (" PASS" if ch["pass"] else " FAIL")
+        v[f"p4_{ch['id'].split('.')[1]}"] = plain_value(ch['value']) + (f" (95% CI {ch['ci95'][0]:.3f} to {ch['ci95'][1]:.3f})" if "ci95" in ch else "") + (" PASS" if ch["pass"] else " FAIL")
     a = d4.get("at_w_star", {})
     for k in ("c_score", "exact_match", "broken_rate", "floor_valid", "novelty_med", "copy_rate", "tile_js", "rare_exact_match"):
         v[f"dev_{k}"] = fmt(a.get(k))
@@ -207,7 +235,7 @@ def values() -> dict:
     d5 = p5.get("diagnostics", {})
     v["p5_pass"] = "PASS" if p5.get("pass") else ("FAIL / partial" if p5 else "n/a (not run)")
     for ch in p5.get("checks", []):
-        v[f"p5_{ch['id'].split('.')[1]}"] = f"{ch['value']}" + (f" (95% CI {ch['ci95'][0]:.3f} to {ch['ci95'][1]:.3f})" if "ci95" in ch else "") + (" PASS" if ch["pass"] else " FAIL")
+        v[f"p5_{ch['id'].split('.')[1]}"] = plain_value(ch['value']) + (f" (95% CI {ch['ci95'][0]:.3f} to {ch['ci95'][1]:.3f})" if "ci95" in ch else "") + (" PASS" if ch["pass"] else " FAIL")
     for k in ("verified_rate", "pre_repair_broken_rate", "seconds_per_level_mean", "seconds_per_level_p95", "real_dev_pseudo_seam_ratio_mean"):
         v[f"p5_{k}"] = fmt(d5.get(k))
     cal = J("reports/gates/P5b/calibration.json") or {}
@@ -236,8 +264,11 @@ def values() -> dict:
         v[f"x1_{k}"] = fmt(val)
     pytest = J("reports/testing/pytest_summary.json") or {}
     v["tests_total"], v["tests_pass"] = fmt(pytest.get("total")), fmt(pytest.get("passed"))
+    v["tests_failed"] = fmt(pytest.get("failed"))
+    v["tests_slow"] = "slow end-to-end suite: " + str(pytest.get("slow_suite", "not run")).split(" in ")[0]
     v["p3_table"], v["cfg_table"], v["x1_table"] = p3_table(), cfg_table(), x1_table()
     v["per_level_table"], v["concept_table"], v["baseline_table"] = per_level_table(), concept_table(), baseline_table()
+    v["example_window"] = example_window()
     ref_nov = (J("reports/references/REFERENCES.json") or {}).get("novelty_ref_median_stride8", 13.0)
     for tag, key in (("C-main", "main"), ("C-x01", "x01")):
         r = J(f"reports/dev_eval/{tag}_0024000_p_dev_w5.json")

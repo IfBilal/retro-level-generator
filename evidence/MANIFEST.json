@@ -210,7 +210,7 @@
   "dev_eval/selection_C-main.json": "ac7a73cf9152f67ac1bbcf61e4c69312ae3cc83e8db4ab3497a0201ab6ea73de",
   "eda/AUDIT.json": "f5bceaa83eebbfc07c38dd38461af5f3004ce5d7979bbb2b1f41fb0721ce087e",
   "exact_counts/ACCURACY_REPORT.pdf": "7d96fc48f26765a6102d5f461e78ad782bc0a038f36094f3d4fd33b9db22205b",
-  "exact_counts/RCA.md": "d82371e3babad80b0b447b3949dac83fef45d3f2096129a5bb1b8f7e5fee9753",
+  "exact_counts/RCA.md": "311a27fafab4b8e58fdbde48e1fcad82a9ff5e8c2fd113a2998c62f5aa5029b8",
   "exact_counts/RCA_TABLES.md": "cee701760cbfa495f545f41650d36c25d743379962299f0de3e88efb5e66efff",
   "exact_counts/RESULTS.md": "c868edf9ee7e6f74a5101d46d6248331ce503c1111dbd3da51ec97496e650d92",
   "exact_counts/SUMMARY.json": "7abca315258413b60ef1638d11e3cfb756f59fa0ba5d73e968b6d26f562bddd3",
@@ -274,7 +274,7 @@
   "gates/P5b_details/jar_cache.json": "01318c8ac9de0b6e59c691b4267e4a3a82e97b19e454f18c0b0aded75b67c8fd",
   "gates/P5b_details/replay_levels_p5.json": "a785e5d6b49a696fb44feac8f6b14bf68efe1391268518639f2dd251a7000356",
   "gates/P5b_details/replay_levels_p5_final.json": "8f93be56e6e54e92fa456076ccc3b84a0c15f11576c3e0dba024fa6311fe3361",
-  "gates/P5b_details/replay_levels_showcase.json": "851ba2f8586178b9c4b5fdf5715d5cd3212af9b062a1479ca23b3dde8251dfbb",
+  "gates/P5b_details/replay_levels_showcase.json": "9b0f320046bc06eaf278fa2f7420f9cb3cabe433541adc257df0510d9330d9a0",
   "gates/P5b_details/replay_real_windows.json": "723236786b5d0fb4bcddbd3073bfc5a1737639942baa382e17ec3eba9781b990",
   "gates/P6/RESULT.json": "9b7a03cd4763188f428d3ccaae30a87226065ef53043e7ee0a06c856cf1ceaec",
   "gates/P7/RESULT.json": "600810ffabe02c04a2e51f4dc3ac37d0c67d0e22e20b33d94df2ec1410552af6",
@@ -292,9 +292,15 @@
   "test_run/FROZEN.json": "3207ee4ea7cc42cc42e4f2ddab3bc572e7914c50c9c2744bfee3cb30883fa1d8",
   "test_run/eval_plan.json": "85142d90ad9be7d16f270160b5dcc1c2fedbd80667d3be364003350cf64bf27f",
   "test_run/test_invocations.jsonl": "4a4f99a1f569751a5bb2382940c1b88a4fd76d4e8d4585fd56ee60d32ef75ac8",
-  "testing/pytest_fast.log": "1aff8d01367b5a187e942838feb1a6e75d63b92a35bff0b558d3e550d55b5eab",
-  "testing/pytest_slow.log": "68720497f85813333fe47fd6ae1aae421e78f5cebcee087d3b2a66e1102a1631",
-  "testing/pytest_summary.json": "e846efd685e5b58379926d692cbb640b1edef81e7422b5e7d479ab7b08f4c573"
+  "testing/pytest_fast.log": "1deb043a0e46c17365cb3205c6fd82ce180f7f0a9dad7c616ab6acec1c6022fd",
+  "testing/pytest_slow.log": "3d560e8870843b35588e5caa8867ba5fc43ad0c1cf7bd7541e2e2ba472586c7a",
+  "testing/pytest_summary.json": "5cf79aed4dd29dac291c674490697cf678d3de0d841a83879de4a1868b01104f"
  },
- "pytest": null
+ "pytest": {
+  "passed": 636,
+  "failed": 0,
+  "total": 636,
+  "summary_line": "636 passed, 1 skipped, 21 deselected in 70.20s (0:01:10)",
+  "slow_suite": "21 passed, 637 deselected in 153.34s (0:02:33)"
+ }
 }

@@ -270,3 +270,14 @@ False alarms found and fixed through it: filler words (give, generate, can you .
 - `scripts/make_exact_figures.py` builds fig17-19 and `reports/exact_count_eval/SUMMARY.json` from saved measurements. About page attribution corrected (Schrum et al.). README user guide; VIVA_GUIDE two-member split and count trace.
 - Training-only tests skip in a fresh unzip without models/minilm. requirements-dev lists the document tools (installed today with the owner's approval).
 - Member names and roll numbers live in `report/team.yaml` (git-ignored: the repository is public); build report/slides/PPTX with it before zipping.
+
+## 2026-12-06 second strict-grader pass: fixes
+Grader (fresh subagent, 88.5/105 on file-gradable rows) findings fixed, each with a regression test in `tests/test_rubric_fixes.py` (+ one UI test):
+- "N bricks / blocks": the app counts only real breakable-block tiles (`adherence.brick_columns`); ground bumps no longer count as blocks. The detector used for metrics is unchanged.
+- "3 flying enemies" kept the number (an unknown adjective between number and noun is skipped and listed as not understood); colour/size words (big, red, long, short ...) and difficulty words are listed instead of dropped silently.
+- Refused with a hint: "three pipes or four", "in the first half"; upside-down pipes are refused at once.
+- Plain "before the pipe", "after the pipes", "with 3 coins before it" (one pipe), and a "no X between ..." clause that repeats positive clauses now become ordered scenes.
+- A rejected sentence clears the previous level (no old green banner under an error).
+- Slides: new testing slide (14 slides); app screenshot; report: methodology equations, U-Net table, alternatives with references, labelled data example, near-duplicate note (1.7 / 1.9 %), per-concept error analysis, figures numbered in order and captioned, setup versions aligned.
+- Evidence refreshed: showcase replay 10/10; the 198 web-report sentences re-run through the service on the new code (`reports/accuracy_report/rerun_service.json`, `scripts/rerun_accuracy_service.py`).
+How to see it: `pytest tests/test_rubric_fixes.py`; type "5 bricks" or "3 flying enemies" in the app.

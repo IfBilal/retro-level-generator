@@ -138,10 +138,31 @@ def rewrite(text: str) -> Rewrite | None:
     text = _canon_words(text)
     if not re.search(r"\b(before|after|between)\b", text):
         return None
+    text = _plain_reference(text)
     clauses = _clauses(text)
     if not clauses:
         return None
     return _build(text, clauses)
+
+
+_NO_CLAUSE = re.compile(rf"(?:(?:,|;|and)\s+)?(?:with\s+)?(?:no|zero|0)\s+(?P<ent>{_NOUN})\s+{_COP}(?:between\s+the\s+(?:{_ORDW})\s+and\s+(?:the\s+)?(?:{_ORDW}|last)|(?:before|after)\s+the\s+(?:{_ORDW}|last))\s+(?P<ref>{_NOUN})")
+
+
+def _plain_reference(text: str) -> str:
+    """Everyday ways to name the reference that carry no ordinal: "before the pipe" = before the first pipe, "after the pipes" = after the last pipe,
+    "one pipe with 3 coins before it" (a single pipe) and a "no X between the first and second pipe" clause that only repeats what the positive clauses of the
+    same object already fix (the rewritten sentence puts nothing anywhere else)."""
+    text = re.sub(r"\bbefore\s+the\s+(pipes?)\b", lambda m: "before the first pipe", text)
+    text = re.sub(r"\bafter\s+the\s+(pipes?)\b", lambda m: "after the last pipe", text)
+    if len(re.findall(r"\bpipes?\b", text)) == 1:                      # exactly one pipe is named: 'it' can only mean that pipe
+        text = re.sub(r"\bbefore\s+it\b", "before the first pipe", text)
+        text = re.sub(r"\bafter\s+it\b", "after the last pipe", text)
+    for m in list(_NO_CLAUSE.finditer(text)):
+        ent = _topic(m.group("ent"))
+        others = [x for x in re.finditer(rf"(?:\d+|{_NUM})\s+{re.escape(m.group('ent').strip())}", text) if not (m.start() <= x.start() < m.end())]
+        if ent and others and not re.search(r"\b(?:\d+|" + "|".join(N.NUMBERS) + rf")\s+{re.escape(m.group('ent').strip())}s?\b(?!\s+(?:before|after|between))", text.replace(m.group(0), "")):
+            text = text.replace(m.group(0), "", 1)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 _LEFTOVER = re.compile(r"\b(?:before|after|between|beyond|past|rest|remaining|others?|first|second|third|last|\d+(?:st|nd|rd|th)|start|end|beginning)\b")

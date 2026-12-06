@@ -101,7 +101,7 @@ WARNING_TEXT = {      # normalizer warning code -> plain sentence for the person
 
 
 # Warnings that mean "part of the sentence did NOT shape the level".  The success banner must not say "counts match" without them.
-NOT_FOLLOWED = ("POSITION_NOT_PLANNED", "POSITION_MIDDLE", "UNKNOWN_WORDS", "POSITIONAL_IGNORED", "THEME_UNSUPPORTED", "EMPTY_SCENE", "DUPLICATE_TOPIC", "CLAMPED")
+NOT_FOLLOWED = ("POSITION_NOT_PLANNED", "POSITION_MIDDLE", "UNKNOWN_WORDS", "POSITIONAL_IGNORED", "THEME_UNSUPPORTED", "STYLE_HINT", "EMPTY_SCENE", "DUPLICATE_TOPIC", "CLAMPED")
 
 
 def unfollowed_notes(norm: Normalized) -> list[str]:

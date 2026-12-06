@@ -41,8 +41,24 @@ def count_as(topic: str) -> list[str]:
 def anchors(grid: np.ndarray) -> dict[str, list[int]]:
     """Requested topic -> sorted leftmost columns of the objects found in `grid` (detector definition, see eval/count_audit.py)."""
     det = detector_objects(grid) if grid.shape[1] >= 1 else {}
+    if grid.shape[1] >= 1:
+        det["loose block"] = brick_columns(grid)
     out = {t: sorted(a for d in count_as(t) for a in det.get(d, [])) for t in COUNTED}
     return out
+
+
+def brick_columns(grid: np.ndarray) -> list[int]:
+    """Column of every loose BRICK the player sees: a breakable-block tile that the detector reports as a loose block (one object per tile).
+    The detector's own 'loose block' also counts ground bumps (tile X above the floor), which is right for the training captions but is terrain,
+    not a block: "5 bricks" must never be answered with five bumps (strict-grader finding L1).  Metrics keep using the detector unchanged."""
+    from text2mario.captions.detector import detect
+    from text2mario.data import tiles as T
+    g = np.asarray(grid)
+    cols = []
+    for d in detect(g):
+        if d.topic == "loose block" and d.cells:
+            cols += [c for r, c in d.cells if int(g[r, c]) == T.BREAKABLE]
+    return sorted(cols)
 
 
 def region_bounds(scene_of: list[int], width: int) -> list[tuple[int, int]]:
@@ -150,6 +166,9 @@ _NUMBERED_PLACE = re.compile(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|
 
 def check_feasible(norm, width: int) -> None:
     """Raise ValueError (a user-facing sentence) when the request cannot be met at this width."""
+    if any("upside down pipe" in sc.want for sc in norm.scenes):               # measured: 60-90 s of resampling on a GPU, then unmet; the cloud CPU never finishes it
+        raise ValueError("Upside-down (hanging) pipes are not supported: the model almost never draws them where asked, so a level for this sentence "
+                         "could not be checked in reasonable time. Ask for ordinary pipes, for example '2 pipes'.")
     for w in norm.warnings:
         if w.startswith("CONTRADICTION_ORDINAL:"):
             _, t, n_ref, n_have = w.split(":")

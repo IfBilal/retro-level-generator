@@ -224,3 +224,16 @@ def test_app_flat_level_gets_a_short_confirmation_not_a_list_of_fourteen_zeros(m
     assert not at.exception, at.exception
     texts = " ".join(s.value for s in at.success)
     assert "Flat level confirmed" in texts and "asked none, got 0; cannon" not in texts
+
+
+def test_a_rejected_sentence_removes_the_previous_levels_green_banner(monkeypatch):
+    _stub_sampler(monkeypatch, draws_pipes=True)
+    at = fresh()
+    at.text_area(key="prompt").set_value("one pipe")
+    go(at)
+    assert at.success                                         # a level and its banner are on the page
+    at.text_area(key="prompt").set_value("one pipe and no pipes")
+    go(at)
+    assert not at.exception, at.exception
+    assert any("rules out the same thing" in e.value for e in at.error)
+    assert not at.success and not any("Route found" in s.value for s in at.success)    # nothing from the earlier level remains under the error

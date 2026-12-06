@@ -1,7 +1,7 @@
 {
  "n": 10,
  "success_rate": 1.0,
- "mean_replans_when_won": 0.5,
+ "mean_replans_when_won": 0.8,
  "enemies_removed": true,
  "failures": [],
  "rows": [
@@ -9,7 +9,7 @@
    "level": "showcase_00.level.json",
    "won": true,
    "replans": 1,
-   "seconds": 13.7
+   "seconds": 15.5
   },
   {
    "level": "showcase_01.level.json",
@@ -21,31 +21,31 @@
    "level": "showcase_02.level.json",
    "won": true,
    "replans": 0,
-   "seconds": 14.7
+   "seconds": 14.9
   },
   {
    "level": "showcase_04.level.json",
    "won": true,
    "replans": 0,
-   "seconds": 16.6
+   "seconds": 16.7
   },
   {
    "level": "showcase_06.level.json",
    "won": true,
-   "replans": 0,
-   "seconds": 16.3
+   "replans": 2,
+   "seconds": 22.6
   },
   {
    "level": "showcase_07.level.json",
    "won": true,
-   "replans": 0,
-   "seconds": 18.6
+   "replans": 1,
+   "seconds": 20.2
   },
   {
    "level": "showcase_08.level.json",
    "won": true,
    "replans": 1,
-   "seconds": 16.6
+   "seconds": 16.5
   },
   {
    "level": "showcase_09.level.json",
@@ -57,13 +57,13 @@
    "level": "showcase_10.level.json",
    "won": true,
    "replans": 1,
-   "seconds": 13.7
+   "seconds": 16.3
   },
   {
    "level": "showcase_11.level.json",
    "won": true,
    "replans": 1,
-   "seconds": 14.9
+   "seconds": 15.1
   }
  ]
 }

@@ -1,0 +1,1816 @@
+{
+ "summary": {
+  "met": 186,
+  "unmet": 0,
+  "refused": 12
+ },
+ "n": 198,
+ "rows": [
+  {
+   "id": "R000",
+   "group": "random",
+   "prompt": "3 pipes, 2 enemies, 1 enemy between the 1st and 2nd pipe and 1 enemy before the 1st pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 4.0
+  },
+  {
+   "id": "R001",
+   "group": "random",
+   "prompt": "2 pipes, 3 enemies, 1 coin, 3 cannons, 1 coin between pipes 1 and 2, 3 enemies after pipe 2 and 3 cannons behind the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R002",
+   "group": "random",
+   "prompt": "6 pipes, 5 question blocks, 1 cannon, 1 cannon between pipe 2 and pipe 3, 2 question blocks between pipes 4 and 5 and 3 question blocks before the 1st pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.8
+  },
+  {
+   "id": "R003",
+   "group": "random",
+   "prompt": "6 pipes, 3 cannons, 1 question block, 1 enemy, 1 question block behind the last pipe, 1 enemy between pipes 4 and 5 and 3 cannons between pipe 5 and pipe 6",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.8
+  },
+  {
+   "id": "R004",
+   "group": "random",
+   "prompt": "6 pipes, 1 question block, 3 cannons, 3 coins, 3 coins between pipe 4 and pipe 5, 3 cannons before the 1st pipe and 1 question block in front of the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.4
+  },
+  {
+   "id": "R005",
+   "group": "random",
+   "prompt": "5 pipes, 1 coin, 4 cannons, 3 question blocks, 3 cannons between the 4th and 5th pipe, 1 cannon before pipe 1, 3 question blocks between the first and second pipe and 1 coin between the third and the fourth pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.3
+  },
+  {
+   "id": "R006",
+   "group": "random",
+   "prompt": "5 pipes, 6 coins, 2 cannons, 3 question blocks, 2 cannons after the fifth pipe, 3 coins between the second and the third pipes, 3 question blocks between the 2nd and 3rd pipe and 3 coins after the fifth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.3
+  },
+  {
+   "id": "R007",
+   "group": "random",
+   "prompt": "2 pipes, 6 question blocks, 1 enemy, 1 enemy between the 1st and 2nd pipe, 3 question blocks behind the last pipe, 1 question block between the 1st and 2nd pipe and 2 question blocks in front of the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R008",
+   "group": "random",
+   "prompt": "4 pipes, 1 enemy, 3 cannons, 1 enemy between pipe 2 and pipe 3 and 3 cannons in front of the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R009",
+   "group": "random",
+   "prompt": "5 pipes, 2 cannons, 1 question block, 1 question block before pipe 1 and 2 cannons after the fifth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.6
+  },
+  {
+   "id": "R010",
+   "group": "random",
+   "prompt": "4 pipes, 2 cannons, 5 question blocks, 1 enemy, 2 question blocks after the last pipe, 2 cannons between the second and third pipe, 1 enemy before pipe 1 and 3 question blocks between pipe 3 and pipe 4",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.8
+  },
+  {
+   "id": "R011",
+   "group": "random",
+   "prompt": "6 pipes, 4 question blocks, 2 question blocks between the 1st and 2nd pipe and 2 question blocks between the 3rd and 4th pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.4
+  },
+  {
+   "id": "R012",
+   "group": "random",
+   "prompt": "2 pipes, 3 cannons, 2 question blocks, 2 question blocks between the first and the second pipes and 3 cannons between the first and the second pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.6
+  },
+  {
+   "id": "R013",
+   "group": "random",
+   "prompt": "6 pipes, 3 enemies, 2 cannons, 1 coin, 2 cannons between the second and the third pipes, 1 coin after the sixth pipe and 3 enemies between pipe 2 and pipe 3",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R014",
+   "group": "random",
+   "prompt": "3 pipes, 1 enemy, 1 cannon, 1 question block, 1 question block before pipe 1, 1 enemy in front of the first pipe and 1 cannon between the 2nd and 3rd pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R015",
+   "group": "random",
+   "prompt": "6 pipes, 1 coin, 1 enemy, 1 enemy between pipe 2 and pipe 3 and 1 coin before the 1st pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 10.6
+  },
+  {
+   "id": "R016",
+   "group": "random",
+   "prompt": "4 pipes, 1 question block, 1 cannon, 3 enemies, 1 enemy after the fourth pipe, 1 question block after pipe 4, 2 enemies between the second and third pipe and 1 cannon between the 2nd and 3rd pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R017",
+   "group": "random",
+   "prompt": "6 pipes, 4 question blocks, 3 coins, 2 cannons, 2 question blocks between pipes 2 and 3, 2 question blocks after the last pipe, 3 coins between pipes 3 and 4 and 2 cannons between pipes 4 and 5",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.4
+  },
+  {
+   "id": "R018",
+   "group": "random",
+   "prompt": "4 pipes, 1 coin, 3 cannons, 1 coin between pipe 3 and pipe 4 and 3 cannons between the 1st and 2nd pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R019",
+   "group": "random",
+   "prompt": "5 pipes, 1 question block, 3 coins, 1 question block between the third and fourth pipe and 3 coins between pipe 1 and pipe 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R020",
+   "group": "random",
+   "prompt": "4 pipes, 2 question blocks, 3 enemies, 3 enemies after the fourth pipe and 2 question blocks after the fourth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "R021",
+   "group": "random",
+   "prompt": "3 pipes, 1 cannon, 4 enemies, 3 enemies before the first pipe, 1 enemy between the 2nd and 3rd pipe and 1 cannon between pipes 1 and 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R022",
+   "group": "random",
+   "prompt": "5 pipes, 4 enemies, 2 question blocks, 1 coin, 1 coin between pipe 2 and pipe 3, 2 question blocks between the 1st and 2nd pipe, 2 enemies between pipes 3 and 4 and 2 enemies before the 1st pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.0
+  },
+  {
+   "id": "R023",
+   "group": "random",
+   "prompt": "2 pipes, 2 cannons, 3 question blocks, 1 coin, 3 enemies, 1 coin behind the last pipe, 3 enemies after pipe 2, 3 question blocks before the first pipe and 2 cannons before pipe 1",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 19.9
+  },
+  {
+   "id": "R024",
+   "group": "random",
+   "prompt": "3 pipes, 1 question block, 3 cannons, 1 coin, 1 coin before pipe 1, 1 cannon between pipe 1 and pipe 2, 2 cannons between pipes 2 and 3 and 1 question block before pipe 1",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R025",
+   "group": "random",
+   "prompt": "3 pipes, 3 question blocks, 1 enemy, 3 question blocks before the first pipe and 1 enemy between pipes 1 and 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R026",
+   "group": "random",
+   "prompt": "4 pipes, 1 coin, 2 question blocks, 2 question blocks behind the last pipe and 1 coin between pipes 3 and 4",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.6
+  },
+  {
+   "id": "R027",
+   "group": "random",
+   "prompt": "3 pipes, 4 coins, 3 cannons, 3 cannons after pipe 3, 2 coins after pipe 3 and 2 coins between the first and the second pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R028",
+   "group": "random",
+   "prompt": "6 pipes, 3 coins, 1 question block, 2 cannons, 3 coins after the last pipe, 1 question block between the second and third pipe and 2 cannons before the 1st pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 12.8
+  },
+  {
+   "id": "R029",
+   "group": "random",
+   "prompt": "2 pipes, 2 coins, 2 question blocks, 2 coins before the 1st pipe and 2 question blocks behind the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "R030",
+   "group": "random",
+   "prompt": "5 pipes, 7 question blocks, 2 cannons, 2 question blocks after the last pipe, 3 question blocks between pipe 1 and pipe 2, 2 question blocks between the second and the third pipes and 2 cannons between pipes 4 and 5",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.4
+  },
+  {
+   "id": "R031",
+   "group": "random",
+   "prompt": "2 pipes, 1 question block, 3 coins, 1 cannon, 1 enemy, 3 coins after pipe 2, 1 question block between the first and the second pipes, 1 cannon behind the last pipe and 1 enemy behind the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R032",
+   "group": "random",
+   "prompt": "5 pipes, 3 enemies, 3 question blocks, 1 cannon, 3 question blocks between the 2nd and 3rd pipe, 1 cannon between the third and fourth pipe and 3 enemies between the fourth and fifth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.3
+  },
+  {
+   "id": "R033",
+   "group": "random",
+   "prompt": "3 pipes, 2 question blocks, 4 coins, 1 enemy, 1 coin between pipe 1 and pipe 2, 1 enemy between the second and the third pipes, 3 coins between pipes 2 and 3 and 2 question blocks before the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R034",
+   "group": "random",
+   "prompt": "3 pipes, 3 cannons, 2 enemies, 1 question block, 1 question block before pipe 1, 2 enemies before the 1st pipe, 1 cannon between pipe 2 and pipe 3 and 2 cannons before the 1st pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R035",
+   "group": "random",
+   "prompt": "2 pipes, 1 coin, 2 question blocks, 2 cannons, 2 enemies, 1 coin after the second pipe, 2 cannons after the second pipe, 2 question blocks after the last pipe and 2 enemies between the 1st and 2nd pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R036",
+   "group": "random",
+   "prompt": "3 pipes, 1 enemy, 6 question blocks, 3 question blocks between the second and third pipe, 1 question block behind the last pipe, 2 question blocks before the 1st pipe and 1 enemy before the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R037",
+   "group": "random",
+   "prompt": "5 pipes, 2 enemies, 1 enemy behind the last pipe and 1 enemy between the third and fourth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.6
+  },
+  {
+   "id": "R038",
+   "group": "random",
+   "prompt": "5 pipes, 4 coins, 3 enemies, 1 coin between the 4th and 5th pipe, 3 coins between the 3rd and 4th pipe and 3 enemies before the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R039",
+   "group": "random",
+   "prompt": "4 pipes, 2 coins, 1 coin before the 1st pipe and 1 coin between the 3rd and 4th pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.6
+  },
+  {
+   "id": "R040",
+   "group": "random",
+   "prompt": "5 pipes, 3 cannons, 3 enemies, 2 cannons between the third and fourth pipe, 3 enemies between the 1st and 2nd pipe and 1 cannon after the fifth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 30.9
+  },
+  {
+   "id": "R041",
+   "group": "random",
+   "prompt": "5 pipes, 3 question blocks, 5 enemies, 3 cannons, 2 enemies between the 2nd and 3rd pipe, 3 enemies between pipes 1 and 2, 3 cannons before the 1st pipe and 3 question blocks between the fourth and fifth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.3
+  },
+  {
+   "id": "R042",
+   "group": "random",
+   "prompt": "4 pipes, 2 question blocks, 3 enemies, 2 question blocks between the second and third pipe, 2 enemies between the 3rd and 4th pipe and 1 enemy between the 1st and 2nd pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R043",
+   "group": "random",
+   "prompt": "5 pipes, 3 question blocks, 2 enemies, 3 question blocks between pipe 2 and pipe 3 and 2 enemies between the first and the second pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R044",
+   "group": "random",
+   "prompt": "2 pipes, 2 cannons, 3 enemies, 1 cannon between pipes 1 and 2, 3 enemies after pipe 2 and 1 cannon after the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R045",
+   "group": "random",
+   "prompt": "6 pipes, 4 cannons, 1 question block, 2 cannons between the 2nd and 3rd pipe, 1 question block before the first pipe and 2 cannons between pipes 3 and 4",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R046",
+   "group": "random",
+   "prompt": "2 pipes, 3 cannons, 2 enemies, 2 enemies behind the last pipe and 3 cannons between the first and the second pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R047",
+   "group": "random",
+   "prompt": "3 pipes, 1 cannon, 1 question block, 1 question block between pipe 1 and pipe 2 and 1 cannon between pipes 1 and 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "R048",
+   "group": "random",
+   "prompt": "3 pipes, 3 coins, 3 enemies, 2 enemies in front of the first pipe, 1 enemy between the 1st and 2nd pipe and 3 coins between the first and the second pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R049",
+   "group": "random",
+   "prompt": "2 pipes, 1 cannon, 3 question blocks, 3 question blocks after the second pipe and 1 cannon behind the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.6
+  },
+  {
+   "id": "R050",
+   "group": "random",
+   "prompt": "4 pipes, 6 coins, 2 question blocks, 2 question blocks between the first and second pipe, 3 coins between the second and the third pipes and 3 coins between the first and second pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R051",
+   "group": "random",
+   "prompt": "6 pipes, 4 enemies, 3 enemies between pipes 4 and 5 and 1 enemy between the third and fourth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R052",
+   "group": "random",
+   "prompt": "5 pipes, 4 question blocks, 1 cannon, 1 cannon between pipes 3 and 4, 1 question block after the last pipe and 3 question blocks between pipes 1 and 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.8
+  },
+  {
+   "id": "R053",
+   "group": "random",
+   "prompt": "4 pipes, 3 enemies, 2 question blocks, 1 coin, 1 cannon, 1 coin after pipe 4, 1 cannon after the last pipe, 3 enemies between the 1st and 2nd pipe and 2 question blocks between pipes 3 and 4",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 29.1
+  },
+  {
+   "id": "R054",
+   "group": "random",
+   "prompt": "6 pipes, 6 cannons, 1 coin, 2 enemies, 2 enemies between the 2nd and 3rd pipe, 3 cannons between pipes 3 and 4, 1 coin between pipes 1 and 2 and 3 cannons between pipe 1 and pipe 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.3
+  },
+  {
+   "id": "R055",
+   "group": "random",
+   "prompt": "4 pipes, 3 cannons, 3 coins, 2 coins between pipe 1 and pipe 2, 1 cannon between the third and fourth pipe, 1 coin between pipes 3 and 4 and 2 cannons between pipes 1 and 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R056",
+   "group": "random",
+   "prompt": "4 pipes, 4 coins, 1 coin between pipe 3 and pipe 4 and 3 coins before the 1st pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R057",
+   "group": "random",
+   "prompt": "5 pipes, 1 cannon, 2 coins, 3 question blocks, 1 coin between pipes 4 and 5, 1 coin between the first and the second pipes, 3 question blocks between pipes 2 and 3 and 1 cannon after pipe 5",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.3
+  },
+  {
+   "id": "R058",
+   "group": "random",
+   "prompt": "6 pipes, 3 enemies, 1 cannon, 1 question block, 1 question block after pipe 6, 1 cannon between pipe 3 and pipe 4 and 3 enemies before the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R059",
+   "group": "random",
+   "prompt": "6 pipes, 1 coin, 4 enemies, 1 coin between pipes 5 and 6, 3 enemies between the third and fourth pipe and 1 enemy between the second and the third pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R060",
+   "group": "random",
+   "prompt": "5 pipes, 4 coins, 2 coins between pipes 4 and 5 and 2 coins in front of the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.5
+  },
+  {
+   "id": "R061",
+   "group": "random",
+   "prompt": "5 pipes, 3 enemies, 5 cannons, 1 question block, 1 question block between the 4th and 5th pipe, 2 cannons behind the last pipe, 3 cannons between the 2nd and 3rd pipe and 3 enemies between the 3rd and 4th pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.4
+  },
+  {
+   "id": "R062",
+   "group": "random",
+   "prompt": "2 pipes, 1 cannon, 3 enemies, 3 question blocks, 1 cannon between pipe 1 and pipe 2, 3 enemies after pipe 2 and 3 question blocks before the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R063",
+   "group": "random",
+   "prompt": "4 pipes, 3 coins, 2 enemies, 2 enemies before the first pipe and 3 coins between pipe 1 and pipe 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R064",
+   "group": "random",
+   "prompt": "2 pipes, 3 enemies, 3 cannons, 3 enemies before the 1st pipe and 3 cannons before the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 10.4
+  },
+  {
+   "id": "R065",
+   "group": "random",
+   "prompt": "4 pipes, 3 question blocks, 2 coins, 4 enemies, 2 coins between the second and third pipe, 3 question blocks between the third and fourth pipe, 2 enemies between the first and the second pipes and 2 enemies after the fourth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 38.5
+  },
+  {
+   "id": "R066",
+   "group": "random",
+   "prompt": "2 pipes, 1 enemy, 3 coins, 1 enemy between pipes 1 and 2 and 3 coins between pipes 1 and 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "R067",
+   "group": "random",
+   "prompt": "2 pipes, 1 cannon, 1 question block, 2 coins, 3 enemies, 3 enemies after pipe 2, 2 coins after the last pipe, 1 question block after pipe 2 and 1 cannon between the first and second pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R068",
+   "group": "random",
+   "prompt": "2 pipes, 3 question blocks, 2 coins, 3 question blocks after the last pipe and 2 coins between the first and the second pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R069",
+   "group": "random",
+   "prompt": "4 pipes, 1 cannon, 3 enemies, 3 coins, 2 coins before pipe 1, 3 enemies between pipe 1 and pipe 2, 1 coin between the second and third pipe and 1 cannon after the fourth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R070",
+   "group": "random",
+   "prompt": "6 pipes, 1 cannon, 2 coins, 1 enemy, 1 enemy between the third and fourth pipe, 1 cannon between the fifth and the sixth pipes and 2 coins in front of the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R071",
+   "group": "random",
+   "prompt": "3 pipes, 6 question blocks, 1 enemy, 3 coins, 3 coins between the 1st and 2nd pipe, 3 question blocks after the last pipe, 1 enemy behind the last pipe and 3 question blocks in front of the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R072",
+   "group": "random",
+   "prompt": "2 pipes, 1 coin, 3 cannons, 2 question blocks, 3 cannons after the second pipe, 1 coin after pipe 2 and 2 question blocks in front of the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.5
+  },
+  {
+   "id": "R073",
+   "group": "random",
+   "prompt": "6 pipes, 1 cannon, 5 enemies, 2 question blocks, 1 cannon between the fourth and fifth pipe, 3 enemies between the 5th and 6th pipe, 2 enemies between the first and second pipe and 2 question blocks between the 2nd and 3rd pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.3
+  },
+  {
+   "id": "R074",
+   "group": "random",
+   "prompt": "6 pipes, 1 coin, 1 question block, 1 coin between the 5th and 6th pipe and 1 question block between pipe 4 and pipe 5",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R075",
+   "group": "random",
+   "prompt": "2 pipes, 3 cannons, 2 enemies, 2 coins, 2 coins between the 1st and 2nd pipe, 1 enemy before the first pipe, 1 enemy behind the last pipe and 3 cannons after pipe 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R076",
+   "group": "random",
+   "prompt": "2 pipes, 1 coin, 2 cannons, 5 enemies, 3 enemies between pipe 1 and pipe 2, 1 coin before the first pipe, 2 enemies behind the last pipe and 2 cannons after pipe 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R077",
+   "group": "random",
+   "prompt": "4 pipes, 1 question block, 3 coins, 3 coins after the fourth pipe and 1 question block behind the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "R078",
+   "group": "random",
+   "prompt": "6 pipes, 3 cannons, 1 question block, 3 enemies, 3 enemies behind the last pipe, 1 question block between pipes 4 and 5 and 3 cannons between the second and third pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R079",
+   "group": "random",
+   "prompt": "6 pipes, 2 question blocks, 3 cannons, 2 enemies, 2 enemies between the fourth and fifth pipe, 1 question block between pipes 3 and 4, 1 question block between the fourth and fifth pipe and 3 cannons between pipe 2 and pipe 3",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.3
+  },
+  {
+   "id": "R080",
+   "group": "random",
+   "prompt": "5 pipes, 2 enemies, 3 coins, 2 cannons, 2 enemies between the fourth and the fifth pipes, 2 cannons before the 1st pipe and 3 coins between the 2nd and 3rd pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R081",
+   "group": "random",
+   "prompt": "3 pipes, 3 cannons, 1 question block, 3 coins, 1 question block between the second and third pipe, 2 cannons between pipe 2 and pipe 3, 3 coins between pipes 2 and 3 and 1 cannon behind the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R082",
+   "group": "random",
+   "prompt": "2 pipes, 2 coins, 2 question blocks, 1 question block in front of the first pipe, 2 coins between the first and the second pipes and 1 question block behind the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R083",
+   "group": "random",
+   "prompt": "6 pipes, 7 coins, 1 question block, 1 coin between pipes 2 and 3, 1 question block behind the last pipe, 3 coins between pipes 4 and 5 and 3 coins after the sixth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R084",
+   "group": "random",
+   "prompt": "4 pipes, 1 question block, 1 cannon, 2 enemies, 1 question block after the fourth pipe, 1 cannon between the first and the second pipes and 2 enemies between the 3rd and 4th pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R085",
+   "group": "random",
+   "prompt": "5 pipes, 3 enemies, 2 coins, 2 coins between pipes 2 and 3 and 3 enemies behind the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R086",
+   "group": "random",
+   "prompt": "5 pipes, 1 enemy, 1 question block, 1 question block behind the last pipe and 1 enemy between pipe 4 and pipe 5",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.6
+  },
+  {
+   "id": "R087",
+   "group": "random",
+   "prompt": "4 pipes, 2 question blocks, 3 enemies, 3 enemies before the first pipe and 2 question blocks between pipes 1 and 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R088",
+   "group": "random",
+   "prompt": "3 pipes, 3 cannons, 2 question blocks, 3 enemies, 3 enemies between pipes 2 and 3, 1 question block after the last pipe, 3 cannons before pipe 1 and 1 question block before pipe 1",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 29.1
+  },
+  {
+   "id": "R089",
+   "group": "random",
+   "prompt": "4 pipes, 3 cannons, 3 enemies, 2 cannons after the last pipe, 1 cannon before the first pipe and 3 enemies after pipe 4",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.5
+  },
+  {
+   "id": "R090",
+   "group": "random",
+   "prompt": "5 pipes, 3 enemies, 3 cannons, 3 coins, 3 coins between the first and second pipe, 1 cannon between pipe 4 and pipe 5, 3 enemies between the 2nd and 3rd pipe and 2 cannons between the 1st and 2nd pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.3
+  },
+  {
+   "id": "R091",
+   "group": "random",
+   "prompt": "2 pipes, 3 coins, 2 enemies, 2 cannons, 1 question block, 2 cannons before the 1st pipe, 1 question block after the second pipe, 3 coins after pipe 2 and 2 enemies before the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "R092",
+   "group": "random",
+   "prompt": "2 pipes, 2 cannons, 3 coins, 2 cannons before the first pipe and 3 coins between pipe 1 and pipe 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R093",
+   "group": "random",
+   "prompt": "4 pipes, 5 coins, 2 enemies, 2 coins behind the last pipe, 3 coins between pipes 1 and 2 and 2 enemies between the 1st and 2nd pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R094",
+   "group": "random",
+   "prompt": "5 pipes, 4 coins, 1 cannon, 1 cannon between pipes 2 and 3, 3 coins behind the last pipe and 1 coin in front of the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R095",
+   "group": "random",
+   "prompt": "3 pipes, 2 question blocks, 3 enemies, 3 cannons, 3 cannons before the first pipe, 2 question blocks between the first and second pipe and 3 enemies behind the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R096",
+   "group": "random",
+   "prompt": "2 pipes, 2 cannons, 3 question blocks, 3 question blocks before pipe 1 and 2 cannons between the 1st and 2nd pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "R097",
+   "group": "random",
+   "prompt": "3 pipes, 4 enemies, 1 coin, 2 cannons, 2 enemies before the 1st pipe, 2 cannons in front of the first pipe, 2 enemies between the first and second pipe and 1 coin between the second and the third pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "R098",
+   "group": "random",
+   "prompt": "6 pipes, 4 coins, 3 cannons, 3 cannons between pipes 5 and 6, 2 coins between the fifth and the sixth pipes and 2 coins before pipe 1",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "R099",
+   "group": "random",
+   "prompt": "6 pipes, 2 question blocks, 1 cannon, 2 question blocks between pipe 4 and pipe 5 and 1 cannon between pipes 1 and 2",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "T000",
+   "group": "teacher",
+   "prompt": "make a level with 3 pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T001",
+   "group": "teacher",
+   "prompt": "I want exactly 4 pipes and 2 goombas",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T002",
+   "group": "teacher",
+   "prompt": "give me five pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T003",
+   "group": "teacher",
+   "prompt": "a level with 2 pipes, 3 coins and 1 enemy",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.2
+  },
+  {
+   "id": "T004",
+   "group": "teacher",
+   "prompt": "one pipe and one enemy please",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T005",
+   "group": "teacher",
+   "prompt": "Level with 6 coins",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T006",
+   "group": "teacher",
+   "prompt": "3 Goombas",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T007",
+   "group": "teacher",
+   "prompt": "two cannons and a pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T008",
+   "group": "teacher",
+   "prompt": "4 question blocks",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T009",
+   "group": "teacher",
+   "prompt": "a level with 7 coins and 2 question blocks",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T010",
+   "group": "teacher",
+   "prompt": "exactly one pipe, exactly two enemies, exactly three coins",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T011",
+   "group": "teacher",
+   "prompt": "5 enemies and 5 pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T012",
+   "group": "teacher",
+   "prompt": "i want 2 koopas and 2 tubes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T013",
+   "group": "teacher",
+   "prompt": "3 warp pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T014",
+   "group": "teacher",
+   "prompt": "make it with 10 coins",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T015",
+   "group": "teacher",
+   "prompt": "4 bad guys, 2 pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T016",
+   "group": "teacher",
+   "prompt": "2 pipes 3 enemies 4 coins",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.8
+  },
+  {
+   "id": "T017",
+   "group": "teacher",
+   "prompt": "one cannon",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T018",
+   "group": "teacher",
+   "prompt": "six enemies",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T019",
+   "group": "teacher",
+   "prompt": "no pipes and 3 enemies",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T020",
+   "group": "teacher",
+   "prompt": "3 coins but no enemies",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T021",
+   "group": "teacher",
+   "prompt": "flat level with 2 pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T022",
+   "group": "teacher",
+   "prompt": "a flat level",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T023",
+   "group": "teacher",
+   "prompt": "empty level",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T024",
+   "group": "teacher",
+   "prompt": "3 pipes and 2 enemies, 2 enemies before the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T025",
+   "group": "teacher",
+   "prompt": "4 pipes, put 2 coins after the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T026",
+   "group": "teacher",
+   "prompt": "3 pipes with 1 enemy between the first and second pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T027",
+   "group": "teacher",
+   "prompt": "5 pipes, 3 coins between pipe 2 and pipe 3",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.6
+  },
+  {
+   "id": "T028",
+   "group": "teacher",
+   "prompt": "3 pipes and 4 enemies, 1 enemy before the first pipe and 3 enemies after the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.5
+  },
+  {
+   "id": "T029",
+   "group": "teacher",
+   "prompt": "2 pipes, 2 enemies in front of the first pipe and 1 enemy behind the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T030",
+   "group": "teacher",
+   "prompt": "4 pipes and 3 coins, 1 coin before each of the first three pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "T031",
+   "group": "teacher",
+   "prompt": "3 pipes, 2 enemies between the second and third pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T032",
+   "group": "teacher",
+   "prompt": "4 pipes: 2 coins before pipe 1, 1 enemy between pipe 3 and pipe 4",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.5
+  },
+  {
+   "id": "T033",
+   "group": "teacher",
+   "prompt": "3 pipes, 1 cannon before the first pipe and 2 coins after the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T034",
+   "group": "teacher",
+   "prompt": "2 pipes and 3 question blocks, all question blocks between the pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T035",
+   "group": "teacher",
+   "prompt": "5 pipes, 1 enemy after every pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.3
+  },
+  {
+   "id": "T036",
+   "group": "teacher",
+   "prompt": "3 pipes and 3 enemies, one enemy before each pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "T037",
+   "group": "teacher",
+   "prompt": "4 pipes, 2 enemies between the 1st and 2nd pipe, 2 coins between the 3rd and 4th pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 19.8
+  },
+  {
+   "id": "T038",
+   "group": "teacher",
+   "prompt": "3 pipes and 1 enemy right before the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T039",
+   "group": "teacher",
+   "prompt": "2 pipes and 5 coins, 5 coins between them",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T040",
+   "group": "teacher",
+   "prompt": "4 pipes, 3 enemies before the first pipe, 2 enemies after the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 3.6
+  },
+  {
+   "id": "T041",
+   "group": "teacher",
+   "prompt": "3 pipes and 2 coins before the second pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T042",
+   "group": "teacher",
+   "prompt": "6 pipes, 1 coin between each pair of pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 8.3
+  },
+  {
+   "id": "T043",
+   "group": "teacher",
+   "prompt": "2 pipes, one goomba before the first pipe, one koopa after the second pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T044",
+   "group": "teacher",
+   "prompt": "a pipe, then 3 coins, then 2 enemies",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T045",
+   "group": "teacher",
+   "prompt": "2 enemies then 2 pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T046",
+   "group": "teacher",
+   "prompt": "3 coins followed by a cannon",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T047",
+   "group": "teacher",
+   "prompt": "2 pipes, then 2 coins, then 1 cannon",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T048",
+   "group": "teacher",
+   "prompt": "start with 2 enemies, then 3 pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T049",
+   "group": "teacher",
+   "prompt": "1 pipe and after that 4 coins",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T050",
+   "group": "teacher",
+   "prompt": "flat ground with a cannon, then 2 pipes, then 3 coins",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T051",
+   "group": "teacher",
+   "prompt": "MAKE 3 PIPES AND 2 ENEMIES",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T052",
+   "group": "teacher",
+   "prompt": "3 pipes and 2 enemys",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T053",
+   "group": "teacher",
+   "prompt": "  two   pipes ,  three coins  ",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T054",
+   "group": "teacher",
+   "prompt": "Please generate a level that has 2 pipes and 4 coins.",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.3
+  },
+  {
+   "id": "T055",
+   "group": "teacher",
+   "prompt": "Can you make 3 enemies and 1 pipe for me?",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T056",
+   "group": "teacher",
+   "prompt": "level: 2 pipes; 3 coins; 1 enemy",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T057",
+   "group": "teacher",
+   "prompt": "3 pipes, 2 enemies, and 5 coins!",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T058",
+   "group": "teacher",
+   "prompt": "a level with two pipes and also one cannon",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T059",
+   "group": "teacher",
+   "prompt": "just 2 pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T060",
+   "group": "teacher",
+   "prompt": "only 3 coins",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T061",
+   "group": "teacher",
+   "prompt": "2 pipes and 2 enemies and 2 coins and 2 cannons",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T062",
+   "group": "teacher",
+   "prompt": "I'd like a level that contains four pipes, two goombas and six coins",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 7.1
+  },
+  {
+   "id": "T063",
+   "group": "teacher",
+   "prompt": "level with 1 pipe 1 coin 1 enemy 1 cannon 1 question block",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T064",
+   "group": "teacher",
+   "prompt": "zero pipes and 4 enemies",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T065",
+   "group": "teacher",
+   "prompt": "8 coins, no enemies, no pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T066",
+   "group": "teacher",
+   "prompt": "9 coins",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T067",
+   "group": "teacher",
+   "prompt": "three tubes and three bad guys",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T068",
+   "group": "teacher",
+   "prompt": "one koopa, one goomba, one pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T069",
+   "group": "teacher",
+   "prompt": "a pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T070",
+   "group": "teacher",
+   "prompt": "3 pipes and 3 enemies, 1 enemy before the first pipe, 1 enemy between the first and second pipe and 1 enemy after the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "T071",
+   "group": "teacher",
+   "prompt": "4 pipes and 6 coins, 3 coins between the first and second pipe and 3 coins between the third and fourth pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 6.7
+  },
+  {
+   "id": "T072",
+   "group": "teacher",
+   "prompt": "2 pipes, 1 enemy before the first pipe, 1 coin between them, 1 cannon after the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "T073",
+   "group": "teacher",
+   "prompt": "5 pipes: 1 coin before pipe 1, 1 coin before pipe 3, 1 coin after pipe 5",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 5.1
+  },
+  {
+   "id": "T074",
+   "group": "teacher",
+   "prompt": "3 pipes, then 2 enemies after the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T075",
+   "group": "teacher",
+   "prompt": "3 pipes and 2 coins, both coins before the first pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T076",
+   "group": "teacher",
+   "prompt": "4 pipes, and the 2 enemies go right after the last pipe",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T077",
+   "group": "teacher",
+   "prompt": "2 pipes. 2 coins before the first pipe. 3 enemies after the last pipe.",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T078",
+   "group": "teacher",
+   "prompt": "2 coins then 1 pipe then 2 enemies",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T079",
+   "group": "teacher",
+   "prompt": "2 coins, 1 pipe, then 2 enemies",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T080",
+   "group": "teacher",
+   "prompt": "first a cannon, then 2 coins, then 2 pipes",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T081",
+   "group": "teacher",
+   "prompt": "floor with 2 gaps",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T082",
+   "group": "teacher",
+   "prompt": "3 pits",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T083",
+   "group": "teacher",
+   "prompt": "a flat level with 2 pipes and no gaps",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T084",
+   "group": "teacher",
+   "prompt": "a castle with lava",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "I could not find anything I can build in that sentence (I know floors, gaps, pipes, enemies, coins, blocks, cannons, platforms and staircases; themes such as ca"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "id": "T085",
+   "group": "teacher",
+   "prompt": "make a level like world 1-1",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "I could not find anything I can build in that sentence (I know floors, gaps, pipes, enemies, coins, blocks, cannons, platforms and staircases; themes such as ca"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "id": "T086",
+   "group": "teacher",
+   "prompt": "3 pipes and then the 4th pipe is gone",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T087",
+   "group": "teacher",
+   "prompt": "2 pipes with the third enemy before the fifth pipe",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "The sentence refers to pipe number 5 but only asks for 2: there is no 5th pipe. Ask for at least 5 or refer to an earlier one."
+   ],
+   "seconds": 0.0
+  },
+  {
+   "id": "T088",
+   "group": "teacher",
+   "prompt": "lots of enemies",
+   "web_report_result": "PASS",
+   "status_now": "met",
+   "unmet": [],
+   "seconds": 2.0
+  },
+  {
+   "id": "T089",
+   "group": "teacher",
+   "prompt": "100 pipes",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "100 x pipe will not fit in 48 columns (at most about 6). Ask for fewer or choose a wider level."
+   ],
+   "seconds": 0.0
+  },
+  {
+   "id": "T090",
+   "group": "teacher",
+   "prompt": "between 2 and 4 pipes",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "I can only build exact amounts and plain 'no X', so I cannot follow 'between 2 and 4'. Please say it another way, for example '2 pipes' or 'no pipes'."
+   ],
+   "seconds": 0.0
+  },
+  {
+   "id": "T091",
+   "group": "teacher",
+   "prompt": "at most 3 enemies",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "I can only build exact amounts and plain 'no X', so I cannot follow 'at most'. Please say it another way, for example '2 pipes' or 'no pipes'."
+   ],
+   "seconds": 0.0
+  },
+  {
+   "id": "T092",
+   "group": "teacher",
+   "prompt": "enemies on top of the pipes",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "I can only build exact amounts and plain 'no X', so I cannot follow 'on top of'. Please say it another way, for example '2 pipes' or 'no pipes'."
+   ],
+   "seconds": 0.0
+  },
+  {
+   "id": "T093",
+   "group": "teacher",
+   "prompt": "a hard level",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "I could not find anything I can build in that sentence (I know floors, gaps, pipes, enemies, coins, blocks, cannons, platforms and staircases; themes such as ca"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "id": "T094",
+   "group": "teacher",
+   "prompt": "ice level with snowmen",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "I could not find anything I can build in that sentence (I know floors, gaps, pipes, enemies, coins, blocks, cannons, platforms and staircases; themes such as ca"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "id": "T095",
+   "group": "teacher",
+   "prompt": "5 pipes and 3 enemies between the first and last pipe",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "Between needs two neighbouring pipes, for example 'between the first and second pipe'."
+   ],
+   "seconds": 0.0
+  },
+  {
+   "id": "T096",
+   "group": "teacher",
+   "prompt": "",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "Please type a sentence describing the level (for example: 'full floor with two pipes')."
+   ],
+   "seconds": 0.0
+  },
+  {
+   "id": "T097",
+   "group": "teacher",
+   "prompt": "asdfgh qwerty",
+   "web_report_result": "PASS",
+   "status_now": "refused",
+   "unmet": [
+    "I could not find anything I can build in that sentence (I know floors, gaps, pipes, enemies, coins, blocks, cannons, platforms and staircases; themes such as ca"
+   ],
+   "seconds": 0.0
+  }
+ ]
+}

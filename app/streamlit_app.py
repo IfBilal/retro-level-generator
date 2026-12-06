@@ -170,8 +170,10 @@ def studio() -> None:
         if notes:
             st.caption("Overall: " + " ".join(notes))
     ok, msg = validate_prompt(st.session_state.prompt)
+    failed = False                              # a rejected or failed request must not leave the PREVIOUS level's green banners under the error
     if not ok:
         st.error(msg)
+        failed = go
     if go and ok:
         with st.spinner("Generating, checking, and re-sampling if needed..."):
             try:
@@ -180,8 +182,14 @@ def studio() -> None:
                 st.session_state.result_prompt = st.session_state.prompt
             except ValueError as e:                 # validation problems are shown, never a stack trace
                 st.error(str(e))
+                failed = True
             except Exception as e:  # noqa: BLE001 - unexpected failure: say so, keep the app alive
                 st.error(f"Generation failed ({type(e).__name__}). Please try another seed or a shorter prompt.")
+                failed = True
+    if failed:
+        st.session_state.result = None
+        st.session_state.result_prompt = None
+        return
     res = st.session_state.get("result")
     if res is None:
         st.info("Pick an example or type a sentence, then press Generate & Play. (On a phone the controls are in the side panel: tap the » arrow at the top left.)")

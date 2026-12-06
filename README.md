@@ -3,7 +3,7 @@
 **Live app (Streamlit Community Cloud): https://retro-level-generator-24i301524i3166-seb-aiproj.streamlit.app/**
 
 Text-to-Mario-level diffusion project (Path A, Streamlit): a typed sentence becomes a full, framed, **checked** and **playable** level.
-The decisions ledger and caption grammar are in `docs/docs/`.
+The decisions ledger and caption grammar are in `docs/docs/`. Code comments that cite a numbered "doc" refer to the group's planning notes; only the ledger (00) and the caption grammar (12) are part of the submission, and the report states every decision that matters.
 Report: `report/report.pdf` · slides: `slides/slides.pdf` · evidence of evaluation: `evidence/` · model/data cards: [MODEL_CARD.md](MODEL_CARD.md), [DATA_CARD.md](DATA_CARD.md).
 
 ## What is here

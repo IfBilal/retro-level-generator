@@ -61,30 +61,124 @@ No third-party code is imported; the reference solver <code>MarioEval.jar</code>
 <h2 id="2-dataset-and-preprocessing">2. Dataset and preprocessing</h2>
 <p><strong>Source and relevance.</strong> The MarioDiffusion corpus: 7,687 windows of 16x16 tiles from 42 levels (20 of <em>Super Mario Bros</em>, 22 of <em>The Lost Levels</em>), each with
 a machine-written caption (e.g. <code>full floor. a few enemies. two pipes.</code>). Levels are reconstructed from overlapping windows (window <em>i+1</em> is window <em>i</em> shifted one column),
-which recovers all 42 level chains byte-for-byte. Relevance: it is a public, level-structured corpus with captions in a fixed grammar of 16 concepts and 5 quantity buckets.</p>
+which recovers all 42 level chains byte-for-byte (and the original VGLC text files [10] reproduce them exactly). Relevance: it is a public, level-structured corpus with captions in a fixed grammar of 16 concepts and 5 quantity buckets.</p>
 <p><strong>Features and target.</strong> A window is a 16x16 grid over 13 tile classes (sky, four pipe parts, question block (full/empty), breakable block, ground, cannon top and
 support, enemy, coin). It is represented as a {-1, +1} one-hot tensor of shape 13x16x16, which is the diffusion variable <em>x0</em>. The conditioning input is the caption
-text; the target of the denoiser is the added noise. Preprocessing is done once and identically for training and inference: the same one-hot encoder, the same
+text; the target of the denoiser is the added noise. Levels in the source text are 14 to 16 rows tall; shorter ones are <strong>padded on top with sky to 16 rows</strong> (a pipe that touches the top row is extended upward through the padding, as the corpus builder did), so every window is 16x16. Preprocessing is done once and identically for training and inference: the same one-hot encoder, the same
 MiniLM encoder and adapter, and the same normalizer (the app calls the same code as training).</p>
+<p>A real window and its caption (from the training split; legend: <code>-</code> sky, <code>X</code> ground, <code>S</code> breakable block, <code>?</code> or <code>Q</code> question block, <code>&lt;&gt;[]</code> pipe, <code>E</code> enemy, <code>o</code> coin, <code>B</code>/<code>b</code> cannon):</p>
+<pre><code>----------------
+----------------
+----------------
+----------------
+----------------
+----------------
+----------------
+----------------
+----------------
+--------------oo
+----------------
+----------------
+---------------&lt;
+---------------[
+------E-EE-----[
+XXXXXXXXXXXXXXXX
+</code></pre>
+<p>Caption: <code>full floor. a few enemies. two coins. one coin line. one pipe.</code> (SMB1 3-2, window 978).</p>
 <p><img alt="EDA" src="figures/eda_concepts.png" />
-<em>Figure EDA. Concept prevalence (left) and the very different profile of each of the 42 levels (right); tiles and captions: <code>reports/eda/EDA.md</code>. Sky is 87 % of all cells and the rarest concepts are below 5 % of windows.</em></p>
+<em>Figure 1. Concept prevalence (left) and the very different profile of each of the 42 levels (right); tiles and captions: <code>reports/eda/EDA.md</code>. Sky is 87 % of all cells and the rarest concepts are below 5 % of windows.</em></p>
 <p><strong>Splitting and leakage prevention.</strong> The 42 levels are split <strong>by level</strong> (31 train, 5 dev, 6 test; 5,709 / 905 / 1,073 windows), never by window, because windows
 overlap by 15 of 16 columns. Near-duplicate level families (the two games share many levels) are kept in one split. The split is chosen by an exhaustive
 deterministic search (seed 20261117), hashed into <code>data/splits/LOCK</code>, and any edit raises an error. Tests assert that no level is in two splits, that the test windows can
 not be loaded before <code>FROZEN.json</code> exists, and that dev tooling refuses the test prompts. Hyper-parameters, checkpoints, the CFG scale and every threshold were
 chosen on <strong>dev only</strong>. The provided train/validate/test files of the original repository are never used.</p>
+<p><strong>Near-duplicates between splits.</strong> Keeping whole levels together does not remove every repeat: dev and test windows with a copy within 2 tiles in a training window make up <strong>1.7 % and 1.9 %</strong> (listed in <code>data/splits/reused_segments.json</code>). We kept them, because removing windows would break the level chains, and so test scores can be optimistic by at most that share of windows; the one-shot numbers should be read with this in mind.</p>
 <p><strong>Caption detector.</strong> The detector that reads a caption off any grid (used for metrics and for the normalizer's inverse) was written from the grammar description
 and reproduces <strong>7,687 / 7,687</strong> stored captions exactly (a strong check that our understanding of the data is right).</p>
-<h2 id="3-algorithm">3. Algorithm</h2>
+<h2 id="3-algorithm-and-methodology">3. Algorithm and methodology</h2>
 <p><strong>Diffusion in one paragraph.</strong> Forward process: <em>x_t = sqrt(abar_t) x_0 + sqrt(1 - abar_t) eps</em> with <em>eps ~ N(0, I)</em> over <em>T = 1000</em> steps; a network
 <em>eps_theta(x_t, t, c)</em> is trained to predict <em>eps</em> (mean-squared error), so <em>x_0</em> can be recovered as <em>(x_t - sqrt(1-abar_t) eps_hat) / sqrt(abar_t)</em>.
 Two noise schedules were compared: linear and cosine (both computed in float64; the oracle test "perfect eps gives exact reconstruction" passes for both).
 Sampling uses <strong>DDIM</strong> with 50 steps (eta = 0, deterministic), the predicted <em>x_0</em> is <strong>clipped to [-1, 1]</strong> at every step, and the final tile is the arg-max over the 13
 channels. The error in eps-space equals SNR-weighted error in x0-space, so the loss is tiny where the picture is easy; we therefore monitor the loss per noise bucket
 against a computed "context-free floor" (the best a denoiser could do looking at each pixel alone).</p>
+<p><strong>Equations used (all implemented in <code>src/text2mario/diffusion/</code>).</strong> With <em>abar_t</em> the cumulative product of (1 - beta_t):</p>
+<pre><code>forward:   q(x_t | x_0) = N( sqrt(abar_t) x_0 , (1 - abar_t) I )
+loss:      L = E || eps - eps_theta(x_t, t, c) ||^2
+           (c is replaced by the empty caption with probability 0.1)
+x0 guess:  x0_hat = clip((x_t - sqrt(1-abar_t) eps_hat) / sqrt(abar_t), -1, 1)
+guidance:  eps_hat = eps_u + w (eps_c - eps_u)        (w = 7.5 in the app)
+DDIM:      x_{t-1} = sqrt(abar_{t-1}) x0_hat + sqrt(1 - abar_{t-1}) eps_hat
+           (eta = 0; 50 of the 1000 steps)
+RePaint:   x_{t-1} = m * x_known_{t-1} + (1 - m) * x_ddim_{t-1}
+           x_known_{t-1} = sqrt(abar_{t-1}) x_known + sqrt(1 - abar_{t-1}) z,  z ~ N(0, I)
+</code></pre>
+<p><em>m</em> is 1 on the 8 known columns of an outpainting window and 0 on the 8 new ones; <em>x_known</em> is the one-hot tile tensor of the known columns.</p>
 <p><strong>Architecture (18,312,013 parameters).</strong> A U-Net over 16x16 inputs with channel multipliers (1, 2, 4) from 64 base channels: residual blocks with GroupNorm and a
 sinusoidal time embedding, self-attention at the 8x8 and 4x4 levels, and <strong>cross-attention to the text tokens</strong> at the same levels. Input: 13x16x16 noisy tiles,
 timestep, text context; output: 13x16x16 predicted noise. The last layers are zero-initialised, which gives an initial loss of about 1.0 (we verify it).</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>resolution</th>
+<th>channels</th>
+<th>blocks</th>
+<th>attention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>input convolution</td>
+<td>16x16</td>
+<td>13 -&gt; 64</td>
+<td>1 convolution</td>
+<td>none</td>
+</tr>
+<tr>
+<td>down level 1</td>
+<td>16x16</td>
+<td>64</td>
+<td>2 residual blocks, then downsample</td>
+<td>none</td>
+</tr>
+<tr>
+<td>down level 2</td>
+<td>8x8</td>
+<td>128</td>
+<td>2 residual blocks, then downsample</td>
+<td>self + cross</td>
+</tr>
+<tr>
+<td>down level 3</td>
+<td>4x4</td>
+<td>256</td>
+<td>2 residual blocks</td>
+<td>self + cross</td>
+</tr>
+<tr>
+<td>middle</td>
+<td>4x4</td>
+<td>256</td>
+<td>residual, attention, residual</td>
+<td>self + cross</td>
+</tr>
+<tr>
+<td>up levels 3, 2, 1</td>
+<td>4x4, 8x8, 16x16</td>
+<td>256, 128, 64</td>
+<td>3 residual blocks each (with skip connections), upsample between</td>
+<td>as the matching down level</td>
+</tr>
+<tr>
+<td>output convolution</td>
+<td>16x16</td>
+<td>64 -&gt; 13</td>
+<td>1 convolution (zero-initialised)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Text conditioning (adds 66,048 trainable parameters).</strong> The caption is encoded by a <strong>frozen</strong> MiniLM (all-MiniLM-L6-v2) into token states (no pooling), mapped by a small
 trainable adapter (MLP + LayerNorm) to the U-Net's 128-d context. A test asserts that the optimiser holds exactly the U-Net and adapter parameters (18,378,061) and no MiniLM
 tensor. During training 10 % of captions are replaced by the empty caption, which is what makes <strong>classifier-free guidance</strong> possible:
@@ -92,6 +186,7 @@ tensor. During training 10 % of captions are replaced by the empty caption, whic
 <p><strong>Long levels by outpainting.</strong> A level is built from 16x16 windows with a stride of 8: window <em>k+1</em> keeps the right 8 columns of window <em>k</em> as a known region
 (RePaint: at every step the known region of <em>x_t</em> is replaced by its forward-noised known tiles, with 2 resampling jumps in the first 60 % of steps). The result is framed
 by 3 floor columns in front and a 6-column end template (stairs and flag).</p>
+<p><strong>Alternatives and why diffusion.</strong> Level generators in the literature include GANs searched in latent space [8], variational autoencoders, and autoregressive transformers over tile text such as MarioGPT [9]. We did <strong>not</strong> train these, so we cannot report measured differences; our reasons are design reasons. A GAN trained on 5.7k windows is unstable and tends to collapse onto few modes, and it has no built-in way to continue an existing level; a VAE decodes every sample from a smooth prior and tends to blur thin structures such as 2-wide pipes; an autoregressive model fixes the order of generation, so conditioning on text and on both sides of a gap is harder, while known-region replacement (RePaint [5]) lets a diffusion model continue a level naturally. The cost of diffusion is many network evaluations per sample (50 here), which our latency table (section 4) reports.</p>
 <p><strong>Why this is appropriate.</strong> The model must generate structured grids that are globally coherent (a pipe is a 2-wide object with a cap), controllable by text, and <em>diverse</em>;
 diffusion with cross-attention and guidance gives all three, trains stably on 5.7k windows with a small network (peak 0.77 GiB of GPU memory), and its sampling interface
 (known-region replacement) gives long levels for free.</p>
@@ -99,7 +194,7 @@ diffusion with cross-attention and guidance gives all three, trains stably on 5.
 batch 64, bf16 autocast, EMA 0.999 (evaluation always uses the EMA weights), 15,000 steps unconditional; the conditional run was planned for 60,000 steps and early-stopped at 36,295 (frozen model: step 18,000), VRAM cap 4.5 GiB.</p>
 <h2 id="4-implementation">4. Implementation</h2>
 <p><img alt="Pipeline" src="figures/fig01_pipeline.png" />
-<em>Figure 1. From a typed sentence to a playable, checked level.</em></p>
+<em>Figure 2. From a typed sentence to a playable, checked level.</em></p>
 <p><strong>Pipeline.</strong> <code>text/normalizer.py</code> (rules + lexicon: synonyms, number words, vague quantities, negation, multi-scene splitting, clamping to the buckets seen in training)
 → <code>text/conditioner.py</code> → <code>models/unet.py</code> + <code>diffusion/</code> → <code>generate/full_level.py</code> (windows, outpainting, framing) → <code>generate/sanitizer.py</code> (detect broken pipes/cannons on the
 <em>raw</em> grid; optional display repair) → <code>playability/checker.py</code> → resample the window where the search stalled (at most 5 attempts per window, 20 per level) →
@@ -111,12 +206,13 @@ envelopes from it. Enemies are treated as killable (stomp). "Verified" means <em
 <p><strong>Game.</strong> Phaser 3.90.0 (MIT) with Kenney Pixel Platformer sprites (CC0): tile collisions, run/jump with the shared physics, walking enemies with stomp, question blocks, coins, pits and
 respawn, a flag and a HUD. A level becomes <strong>one self-contained HTML file</strong> (the engine, level and sprites are inlined), so it works offline and as a download.</p>
 <p><strong>Exact counts and places.</strong> The model cannot count (section 6c), so a deterministic layer sits around it:</p>
-<p><img alt="Exact-count layer" src="figures/fig19_exact_layer.png" /></p>
+<p><img alt="Exact-count layer" src="figures/fig19_exact_layer.png" />
+<em>Figure 3. The exact-count layer around the model: the sentence is parsed into counted parts, each 16-column window is asked for what is still missing, candidates are drawn, and the raw and displayed tiles are counted again.</em></p>
 <p><code>text/positional.py</code> turns "3 coins between the first and second pipe, 2 enemies after the last pipe" into ordered parts of the level; <code>generate/adherence.py</code> plans what each 16-column window
 must add, the sampler draws many candidates, the first exact one is kept, and the level is counted again on the raw and on the displayed tiles. "Only what I describe" (default on) also rules out every kind of object the sentence does not mention.
 Nothing is invented by a template: every tile comes from the diffusion model; display repair removes broken pipe halves and shows used question blocks as "?" blocks, and the page says so.</p>
 <p><img alt="The app" src="figures/fig22_app.png" />
-<em>Figure 22. The Streamlit app after generating a counted, positioned sentence: confirmation of the counts, the playable level and the tabs.</em></p>
+<em>Figure 4. The Streamlit app after generating a counted, positioned sentence: confirmation of the counts, the playable level and the tabs.</em></p>
 <table>
 <thead>
 <tr>
@@ -155,7 +251,7 @@ control-character prompts and out-of-range settings with a readable message inst
 Full quality (50 steps, resampling) takes 12.7 s and 35.4 s median, dominated by the diffusion passes and by the checker exhausting unsolvable levels, so it is an opt-in toggle. The provisional target of 10 s for 112 columns on the GPU is <strong>met</strong> (8.6 s; G-P7 passes) after the app's window sampler started replaying a CUDA graph of the U-Net forward
 (same operations, no launch overhead: about 4.6 times faster per window, <code>src/text2mario/diffusion/graph.py</code>, <code>tests/test_cuda_graph.py</code>); on a CPU it is not (17.6 s, and the cloud profile stops at 90 s).
 The long p95 comes from levels the checker cannot verify, which use the whole retry budget.</p>
-<p><strong>Engineering.</strong> 616 automated tests (fast suite) cover data, split leakage, detector, schedules, U-Net, sampler, trainer, text path, normalizer, C-score golden vectors,
+<p><strong>Engineering.</strong> 636 automated tests (fast suite) cover data, split leakage, detector, schedules, U-Net, sampler, trainer, text path, normalizer, C-score golden vectors,
 checker micro-levels, level schema/export, full-level generation with a stub sampler, and input validation; end-to-end tests drive the real game in headless Chromium.
 Bugs found by this process and fixed (each with a regression test): an LRU-cache eviction that crashed long training runs, a CPU/CUDA generator mismatch that crashed resampling,
 a pluralisation bug that corrupted caption augmentation ("bad guies"), and a detector crash on generated rows without floor.</p>
@@ -291,13 +387,13 @@ Samples look like levels (Fig. 7). <strong>The gate G-P3 FAILED</strong>: no che
 </tbody>
 </table>
 <p><img alt="Trade-off" src="figures/fig03_p3_tradeoff.png" />
-<em>Figure 3. Broken structures fall with training while copying rises; auxiliary cross-entropy (lambda 0.001) removes broken structures faster but memorises much more.</em></p>
+<em>Figure 5. Broken structures fall with training while copying rises; auxiliary cross-entropy (lambda 0.001) removes broken structures faster but memorises much more.</em></p>
 <p><img alt="Training loss" src="figures/fig02_training_loss.png" />
-<em>Figure 2. Training loss of the runs (smoothed, log scale).</em></p>
+<em>Figure 6. Training loss of the runs (smoothed, log scale).</em></p>
 <p><img alt="Unconditional samples" src="figures/fig07_uncond_samples.png" />
 <em>Figure 7. 64 unconditional samples from the cosine baseline (EMA weights, DDIM-50).</em></p>
 <p><img alt="Nearest training windows" src="figures/fig10_nearest_train.png" />
-<em>Figure 10. Memorisation check: the samples closest to the training set, each beside its nearest training window.</em></p>
+<em>Figure 8. Memorisation check: the samples closest to the training set, each beside its nearest training window.</em></p>
 <p>The rollback matrix (R-3.4, R-3.6) prescribes auxiliary cross-entropy for broken structures and an earlier stop for copying. We tried both with dense checkpoints: the closest
 points are linear 14k (broken 0.066 / copy 0.148) and cosine 14k (0.070 / 0.137); at equal steps cosine is better on both axes, so <strong>cosine was chosen</strong> (ties go to cosine in the
 design). The gate is therefore recorded as <strong>failed, with a documented waiver</strong> (<code>reports/gates/P3/WAIVER.md</code>): the conditional model, which is the product, is judged by
@@ -328,7 +424,7 @@ The frozen model is step <strong>18000</strong> (cosine) with guidance <strong>w
 </tr>
 <tr>
 <td>P4.04 PDF contrast test (pipes vs enemies/gaps/stairs, 8 seeds)</td>
-<td>{'pipes': 8, 'enemy_presence': 5, 'gaps_stairs': 8} FAIL</td>
+<td>pipes 8, enemy presence 5, gaps stairs 8 FAIL</td>
 </tr>
 </tbody>
 </table>
@@ -462,11 +558,11 @@ median nearest-train Hamming 13.000 (real dev windows: 13), copy rate 0.084.</p>
 <p>Retrieval <strong>beats the model on prompt adherence</strong> (it returns a real window with exactly the right caption) and has no broken structures, but it can only repeat what it has seen: copy rate 1.0, novelty 0, and no levels longer than a stored window.
 The model's contribution is <em>novelty at a small structural cost</em>: median nearest-training distance equal to that of real held-out windows (13), a copy rate below 0.10, and arbitrarily long levels by outpainting. We therefore claim no adherence advantage over lookup.</p>
 <p><img alt="CFG sweep" src="figures/fig06_cfg.png" />
-<em>Figure 6. Guidance strength on dev: adherence is not monotonic in w (the C-score peaks near w = 3); the frozen w = 7.5 was chosen by the pre-declared selection score, which also weighs broken structures and copying (table below).</em></p>
+<em>Figure 9. Guidance strength on dev: adherence is not monotonic in w (the C-score peaks near w = 3); the frozen w = 7.5 was chosen by the pre-declared selection score, which also weighs broken structures and copying (table below).</em></p>
 <p><img alt="Conditional samples" src="figures/fig08_cond_samples.png" />
-<em>Figure 8. Dev samples of the frozen model at the selected guidance (first 64 of 345; prompts are P-dev captions).</em></p>
+<em>Figure 10. Dev samples of the frozen model at the selected guidance (first 64 of 345; prompts are P-dev captions).</em></p>
 <p><img alt="Contrast test" src="figures/fig09_contrast.png" />
-<em>Figure 9. The PDF contrast test (G-P4): top row, "full floor with a few pipes" (8 seeds); bottom row, "floor with one gap, several enemies, one staircase". Pipes and gap/stairs contrast clearly; the enemies do not.</em></p>
+<em>Figure 11. The PDF contrast test (G-P4): top row, "full floor with a few pipes" (8 seeds); bottom row, "floor with one gap, several enemies, one staircase". Pipes and gap/stairs contrast clearly; the enemies do not.</em></p>
 <p><strong>Ablation X1</strong> (auxiliary cross-entropy, lambda 0.001, on the conditional model; planned for 40k steps, <strong>stopped at 17,640</strong> to relieve memory pressure; dev set, same seeds): </p>
 <table>
 <thead>
@@ -567,7 +663,7 @@ the picture is a <strong>trade, not a win</strong>: X1 has C-score 0.823 against
 Auxiliary cross-entropy therefore reproduces, in the conditional model, the Phase-3 finding: fewer broken structures bought with more memorisation. Because the one-shot test had already been run on C-main (and the composite does not separate the two), <strong>C-main remains the reported model</strong>; this is a dev-only ablation (3 seeds, 5 dev levels), suggestive, not established.</p>
 <h3 id="53-phase-5-full-levels">5.3 Phase 5: full levels</h3>
 <p>100 dev levels (50 prompts x 2 seeds, 112 columns, 50 steps, r = 2): seam ratio 1.5435 (95% CI 1.389 to 2.084) FAIL (limit 1.3; real dev levels with pseudo-seams: 1.141),
-broken structures after the display repair 0 PASS, verify-loop limits {'max_window': 5, 'max_total': 9} PASS. Pre-repair broken rate 0.340, verified rate 0.780,
+broken structures after the display repair 0 PASS, verify-loop limits max window 5, max total 9 PASS. Pre-repair broken rate 0.340, verified rate 0.780,
 95.819 s per level on average (p95 283.936 s). Gate G-P5: <strong>FAIL / partial</strong>: the verify-loop limits hold and, after the display repair (which deletes every component the detector classifies as broken), no broken structure remains; the seam check fails. The first escalation step of the plan (more RePaint resampling jumps, r = 5) lowered the seam ratio only from 1.47 to 1.38 on 12 paired levels (still above 1.3, within noise, 1.8x the cost; <code>reports/gates/P5/seam_ladder_r.json</code>); stride 4 was tried later and stayed above 1.3; direct wide sampling was not tried. The exact-count planner added afterwards made seams worse on the same 20 jobs (mean seam ratio 1.42 to 1.91, <code>reports/audit/AUDIT_REPORT.md</code> sections 6-7): a cost of exact counts that is not fixed. The real dev levels with pseudo-seams scatter between 0.75 and 1.6 under the same estimator, so the metric itself is noisy with 31 training levels.</p>
 <p><img alt="Generated level, best seam" src="figures/fig12_render_best_035.png" />
 <img alt="Generated level, worst seam" src="figures/fig12_render_worst_032.png" />
@@ -589,7 +685,7 @@ after a slip or a death): 10 of 10 verified showcase levels and 8 of 20 verified
 feet and overshot narrow landings (it did not brake in the air the way the game allows), both fixed in the bot; what remains is a bot weaker than a human, plus the checker's assumption that a player can stop where they want in the air.
 The app and the game therefore say "route found by the checker (not a guarantee)" instead of "verified beatable". <strong>So "verified" is a statement about the checker under optimistic-but-documented assumptions, and its end-to-end reliability is the number above, not 100 %.</strong></p>
 <p><img alt="Checker" src="figures/fig05_checker.png" />
-<em>Figure 5. Left: share of real levels the checker solves. Right: the checker's accept/reject decisions against what the real engine can do.</em></p>
+<em>Figure 16. Left: share of real levels the checker solves. Right: the checker's accept/reject decisions against what the real engine can do.</em></p>
 <h2 id="6-final-evaluation-on-unseen-test-levels-one-shot">6. Final evaluation on unseen test levels (one shot)</h2>
 <p>The model, guidance, thresholds and evaluation plan were frozen before the test set was touched (<code>FROZEN.json</code>, checkpoint sha256 <code>f471e2a56c2c4432...</code>); <code>scripts/eval_test.py</code> refuses to
 run twice. Intervals resample the <strong>6 held-out levels</strong>; with so few levels they are wide, and per-level results are given as well.</p>
@@ -855,7 +951,7 @@ P-casual-test (30 held-out casual prompts through the normalizer): scene-count a
 <td>0.945</td>
 </tr>
 <tr>
-<td>enem</td>
+<td>enemy</td>
 <td>333</td>
 <td>0.964</td>
 <td>0.877</td>
@@ -865,8 +961,9 @@ P-casual-test (30 held-out casual prompts through the normalizer): scene-count a
 </tr>
 </tbody>
 </table>
+<p><strong>Reading the per-concept table.</strong> The model knows <em>what</em> belongs in a window much better than <em>how many</em>: presence is right for floor (F1 0.995), ceiling (0.962), coin (0.968), question block (0.938) and enemy (0.918), yet the exact quantity bucket is right for only 0.315 of coins, 0.344 of question blocks and 0.366 of enemies, and the bucket bias is positive (it over-generates: coins +0.57, cannons +0.57, pipes +0.42). The weakest concepts are the rare ones: descending staircase (F1 0.211, 12 windows), irregular block cluster (0.283; precision 0.179), rectangular cluster (0.528; precision 0.398), loose block (0.647; exact 0.256, bucket error 0.945) and tower (recall 0.643). Per level, C-score runs from 0.689 (SMB1 1-2) to 0.896 (SMB1 6-3), and the broken-structure rate from 0 (SMB1 6-3) to 0.246 (SMB2 D-1), so the result depends strongly on which stage is held out (only six levels).</p>
 <p><img alt="Failure gallery" src="figures/fig20_failures.png" />
-<em>Figure 21. The 20 lowest-scoring test samples, numbered from the worst (cut from the saved one-shot gallery).</em></p>
+<em>Figure 17. The 20 lowest-scoring test samples, numbered from the worst (cut from the saved one-shot gallery).</em></p>
 <p><strong>Error analysis.</strong> Held-out levels score well on prompts built from real windows (C-score far above the prompt-ignoring null and above every constant generator) but a second set of <em>random seven-topic</em> prompts (P-rand) is a stress test the model fails: its C-score is below an always-empty generator, because unseen topic combinations produce broken structures (each costs 2/18 of the C-score) and over-generated phrases. P-rand has no source levels, so it has no level-clustered interval and no cross-level null. The per-concept table shows rare and countable concepts are weakest; the failure gallery shows the 20 worst samples; <code>reports/final/NOTES.md</code> records the one crashed-then-repeated run of the test script.</p>
 <h3 id="6b-prompt-adherence-of-a-whole-level-app-level-added-by-the-end-to-end-audit">6b. Prompt adherence of a whole level (app level; added by the end-to-end audit)</h3>
 <p>The metrics above score single windows. (The 630-prompt audit below was run on 22 Nov, before the app's 'Only what I describe' option existed; section 6c covers the current default.) The app, however, builds whole levels, and a user checks counts: "one pipe" must be one pipe. An audit of the real pipeline
@@ -933,7 +1030,8 @@ within hard budgets. Nothing is edited: a count that cannot be met is reported t
 </tr>
 </tbody>
 </table>
-<p><img alt="Prompt adherence before and after the fix" src="figures/fig16_adherence.png" /></p>
+<p><img alt="Prompt adherence before and after the fix" src="figures/fig16_adherence.png" />
+<em>Figure 18. Whole-level prompt adherence before and after count planning (the end-to-end audit of section 6b).</em></p>
 <p>Counting definition, ownership of columns by scene and quantity ranges are in ledger section 7b (AD1-AD7). Remaining misses are listed in <code>reports/audit/AUDIT_REPORT.md</code>.</p>
 <h3 id="6c-exact-counts-and-exact-places-what-the-user-actually-asks-for">6c. Exact counts and exact places (what the user actually asks for)</h3>
 <p><strong>Error analysis first: why were levels wrong?</strong> Each stage was tested separately (<code>reports/exact_count_eval/RCA.md</code>).</p>
@@ -979,7 +1077,8 @@ within hard budgets. Nothing is edited: a count that cannot be met is reported t
 </tbody>
 </table>
 <p><img alt="Raw model counting" src="figures/fig17_raw_counting.png" /></p>
-<p><img alt="Raw model against the app" src="figures/fig18_raw_vs_app.png" /></p>
+<p><img alt="Raw model against the app" src="figures/fig18_raw_vs_app.png" />
+<em>Figure 19. The raw diffusion model counting. First image: how often a single window holds exactly the requested number of enemies, coins and pipes. Second image: the raw model against the full app for the sentence "4 pipes + 3 enemies" (share of levels with exactly that).</em></p>
 <p>"4 pipes + 3 enemies": the raw model is exact in 3% of single windows and 0% of 80-column levels; the app is exact in 30/30 (80 columns, median 3.9 s) and 30/30 (112 columns, median 5.6 s).</p>
 <p><strong>Random fully specific sentences</strong> (2-6 pipes, 2-4 placements such as "2 coins between pipe 3 and pipe 4"), judged on the level the player sees by a counter that does not use the parser:</p>
 <table>
@@ -1014,7 +1113,7 @@ within hard budgets. Nothing is edited: a count that cannot be met is reported t
 </tbody>
 </table>
 <p><strong>In the real web page.</strong> 198/198 sentences were typed into the running Streamlit app and judged on the game the page draws: 98/98 hand-written natural sentences (including ones that must be refused) and 100/100 random ones.
-One page per sentence, with the level picture, is in <code>reports/accuracy_report/ACCURACY_REPORT.pdf</code>.</p>
+One page per sentence, with the level picture, is in <code>reports/accuracy_report/ACCURACY_REPORT.pdf</code>. That run was done on 30 Nov. <strong>After the last code changes (6 Dec)</strong> the same sentences were run again through the service call that the page uses (not through the browser): counts met on the raw level for 186, refused with a message for 12, unmet for 0 of 198 (<code>reports/accuracy_report/rerun_service.json</code>, <code>scripts/rerun_accuracy_service.py</code>). The page report itself was measured on 30 Nov, before those changes.</p>
 <p><strong>How to read these numbers.</strong> The hand-written sentences were also used to find and fix parser faults, and 8 of them were re-run after the last fixes, so they show behaviour, not generalisation.
 The random sets use fresh seeds, but they follow the sentence shapes the grammar supports. Negations with numbers, bounds ('fewer than'), dislikes and stacking requests are refused; other unusual wording can still be misread, so the page shows what was understood before and after generating. This measures the whole system, not the neural network alone; section 6 gives the model's own numbers.</p>
 <h2 id="7-testing-and-reliability">7. Testing and reliability</h2>
@@ -1027,7 +1126,7 @@ The random sets use fresh seeds, but they follow the sentence shapes the grammar
 </thead>
 <tbody>
 <tr>
-<td>616 fast automated tests passing</td>
+<td>636 fast automated tests passing in the development tree (slow end-to-end suite: 21 passed, 637 deselected); in a fresh unzip of the submission some tests are skipped because they need the downloaded text encoder or raw data (the skip reason is printed)</td>
 <td><code>tests/</code>, <code>reports/testing/pytest_summary.json</code></td>
 </tr>
 <tr>
@@ -1039,7 +1138,7 @@ The random sets use fresh seeds, but they follow the sentence shapes the grammar
 <td><code>tests/test_level_schema.py</code></td>
 </tr>
 <tr>
-<td>consistency: same prompt + seed + settings gives the same level (identical: True); a different seed changes 0.057 of the cells; one window sampled alone or inside a batch is identical (1.000 of cells); checker and normalizer deterministic</td>
+<td>consistency: same prompt + seed + settings gives the same level (identical: True on one machine; on the cloud CPU the time-budgeted resampling can stop at a different point, so the same seed has been seen to give a different level there); a different seed changes 0.057 of the cells; one window sampled alone or inside a batch is identical (1.000 of cells); checker and normalizer deterministic</td>
 <td><code>scripts/check_determinism.py</code>, <code>reports/gates/determinism.json</code>, <code>tests/test_full_level.py</code>, <code>tests/test_checker.py</code></td>
 </tr>
 <tr>
@@ -1094,8 +1193,25 @@ The random sets use fresh seeds, but they follow the sentence shapes the grammar
 <p>We built and evaluated a complete text-to-level system: a diffusion model with text conditioning and classifier-free guidance, a normalizer that makes free text usable, outpainting for long levels,
 a planning and verification layer that makes counts and places exact for the supported sentence shapes, a checker that backs a "route found" badge, a game that runs the same physics, and a Streamlit app around all of it, with a level-grouped, one-shot evaluation. Where gates failed (G-P3, G-P4 contrast check, G-P5 seams, G-P5b, the
 checker's real-level target) the report says so, shows the evidence, and applies the documented fallback instead of weakening the claim.</p>
+<h2 id="references">References</h2>
+<ol>
+<li>J. Ho, A. Jain, P. Abbeel. Denoising Diffusion Probabilistic Models. NeurIPS 2020.</li>
+<li>J. Song, C. Meng, S. Ermon. Denoising Diffusion Implicit Models. ICLR 2021.</li>
+<li>A. Nichol, P. Dhariwal. Improved Denoising Diffusion Probabilistic Models (cosine schedule). ICML 2021.</li>
+<li>J. Ho, T. Salimans. Classifier-Free Diffusion Guidance. NeurIPS 2021 Workshop on Deep Generative Models.</li>
+<li>A. Lugmayr et al. RePaint: Inpainting using Denoising Diffusion Probabilistic Models. CVPR 2022.</li>
+<li>O. Ronneberger, P. Fischer, T. Brox. U-Net: Convolutional Networks for Biomedical Image Segmentation. MICCAI 2015.</li>
+<li>W. Wang et al. MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers. NeurIPS 2020 (all-MiniLM-L6-v2 from Sentence-Transformers, N. Reimers, I. Gurevych, EMNLP 2019).</li>
+<li>V. Volz et al. Evolving Mario Levels in the Latent Space of a Deep Convolutional Generative Adversarial Network. GECCO 2018.</li>
+<li>S. Sudhakaran et al. MarioGPT: Open-Ended Text2Level Generation through Large Language Models. NeurIPS 2023.</li>
+<li>A. Summerville et al. The VGLC: The Video Game Level Corpus. PCG Workshop, 2016.</li>
+<li>A. Schrum et al. MarioDiffusion: text-conditioned diffusion for Mario levels. arXiv:2507.00184, 2025 (dataset and idea).</li>
+<li>D. Kingma, M. Welling. Auto-Encoding Variational Bayes. ICLR 2014; I. Goodfellow et al. Generative Adversarial Nets. NeurIPS 2014.</li>
+</ol>
 <h2 id="appendix-a-reproduction">Appendix A. Reproduction</h2>
-<pre><code>uv venv --python 3.12 .venv &amp;&amp; uv pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cu132 &amp;&amp; uv pip install -r requirements-dev.txt
+<pre><code>python3.12 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu      # NVIDIA laptop used for the demo: torch==2.14.1 from https://download.pytorch.org/whl/cu126
+pip install -r requirements-dev.txt &amp;&amp; playwright install chromium
 python scripts/fetch_data.py &amp;&amp; python scripts/build_index.py &amp;&amp; python scripts/fetch_models.py &amp;&amp; python scripts/fetch_assets.py &amp;&amp; python scripts/make_atlas.py
 python -m text2mario.train.train --config configs/cond_main.yaml --run-dir runs/C-main      # PYTHONPATH=src
 python scripts/gate_p4.py --ckpt runs/C-main/step_XXXXXXX.pt &amp;&amp; python scripts/gate_p5.py --ckpt runs/C-main/step_XXXXXXX.pt

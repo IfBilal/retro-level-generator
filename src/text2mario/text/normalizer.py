@@ -45,6 +45,8 @@ ADJ = {"green", "red", "golden", "gold", "shiny", "big", "small", "tall", "short
        "awesome", "scary", "classic", "nice", "cute", "epic", "of", "the", "a", "an", "more", "another", "extra", "additional", "little",
        "few", "some", "bad", "nasty", "evil", "angry", "walking", "just", "plain", "simple",
        "separate", "individual", "distinct", "different", "isolated", "standalone", "all", "every", "any"}
+# describing words the parser knows but that no tile can express: they are reported as "not understood" instead of being dropped silently
+ATTRIBUTE_WORDS = {"green", "red", "golden", "gold", "shiny", "big", "small", "short", "long", "tiny", "huge", "little"}
 POSITIONAL = {"left", "right", "middle", "center", "centre", "top", "bottom", "above", "below", "under", "near", "next", "far", "corner",
               "high", "low", "over", "beginning", "ends"}
 # Position words.  The model is conditioned on what a 16-column window holds, not on where in the level it sits, so "before/after the Nth X" and
@@ -58,7 +60,7 @@ UNSUPPORTED_RE = re.compile(r"\b(?:at most|at least|no more than|no fewer than|u
                             + r"|between (?:\d+|" + "|".join(NUMBERS) + r") and (?:\d+|" + "|".join(NUMBERS) + r")|(?:more|fewer|less) [a-z]+(?: [a-z]+)? than"
                             # shapes a strict grader found that were MISREAD under a green banner: bounds, corrections, dislikes, 'couple dozen', no floor at all, stacking
                             r"|(?:fewer|less|more) than|(?:do not|don't|dont|not) (?:[a-z']+ ){0,3}?(?:\d+|" + "|".join(NUMBERS) + r")(?= )"
-                            r"|hate|dislike|despise|couple (?:of )?dozen|(?:without|no) (?:any |a |the )?floor(?! gaps?| holes?| pits?)|on top of|on top|underneath)\b")
+                            r"|(?:\d+|" + "|".join(NUMBERS) + r") (?!or\b)[a-z]+ or (?:\d+|" + "|".join(NUMBERS) + r")(?:\b)|(?:in|on|at|from|during) the (?:first|second|third|last|final|middle) (?:half|third|quarter)|(?:first|second|last) (?:half|third|quarter) (?:has|have|with|contains|gets|should)|hate|dislike|despise|couple (?:of )?dozen|(?:without|no) (?:any |a |the )?floor(?! gaps?| holes?| pits?)|on top of|on top|underneath)\b")
 POSITION_RE = re.compile(r"\b(?:before|after|between|beyond|past|at the (?:start|end|beginning)|near the (?:start|end))\b")
 # a request for an empty / flat level: a plain floor with everything else ruled out (checked on the raw level like any "no X")
 FLAT_WORDS = {"flat", "flatland", "empty", "blank", "bare", "barren", "featureless"}
@@ -294,8 +296,17 @@ def _qty_before(toks, i, taken, limit=4):
             j -= 1
             steps += 1
             continue
+        if w.isalpha() and len(w) > 2 and not _is_structural(w):
+            j -= 1                                   # an unknown describing word ("3 flying enemies"): keep looking for the number, the word itself is still reported as ignored
+            steps += 1
+            continue
         return None, False, i
     return None, False, i
+
+
+def _is_structural(w: str) -> bool:
+    """A word the quantity search understands (number words, negations, vague amounts): it may not be skipped as an unknown describing word."""
+    return w in NUMBERS or w in NEG or any(w in ph.split() for ph in VAGUE)
 
 
 def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
@@ -307,6 +318,7 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
     for a, b, *_ in spans:
         for k in range(a, b):
             consumed[k] = True
+    noun_tok = list(consumed)                    # tokens that are part of an object name ("tall tower" is one name, "big pipe" is not)
     neg_scope = False
     last_end = -1
     counts: dict[str, int] = {}
@@ -328,7 +340,8 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
             neg_scope = False
         if q is not None:
             for k in range(first, a):
-                consumed[k] = True
+                if not (toks[k].isalpha() and len(toks[k]) > 2 and not _is_structural(toks[k]) and toks[k] not in ADJ | POSITIONAL | STOP):
+                    consumed[k] = True               # an unknown word between the number and the noun stays unconsumed, so it is listed as not understood
         last_prev_end, last_end = max(last_end, 0), b
         if kind in ("floorfull", "giant", "floornoun", "ceilfull", "rowmarker"):
             if kind == "floorfull":
@@ -485,6 +498,7 @@ def _scene(seg: str, g_prefix: dict | None = None) -> Scene | None:
                 "as", "if", "while", "both", "each", "every", "any", "own", "go", "goes", "come", "comes", "put", "place", "placed", "something", "level"})
     vague_words = {w for ph in VAGUE for w in ph.split()}
     sc.ignored = [t for k, t in enumerate(toks) if not consumed[k] and t.isalpha() and len(t) > 2 and t not in known and t not in vague_words]
+    sc.ignored += [t for k, t in enumerate(toks) if t in ATTRIBUTE_WORDS and not noun_tok[k] and t not in sc.ignored]       # colour / size words: known, but nothing in the level can show them
     if sc.ignored:
         sc.warnings.append("UNKNOWN_WORDS")
     # ignored vocabulary
